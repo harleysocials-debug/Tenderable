@@ -475,6 +475,11 @@ input, select, textarea { font-family: inherit; }
 .nu-cats button { border:1px solid var(--line); background:var(--line2); padding:0.28rem 0.6rem; border-radius:20px; font:inherit; font-size:0.74rem; cursor:pointer; }
 .nu-cats button.on { background:#6366f1; border-color:#6366f1; color:white; }
 .nu-err { font-size:0.8rem; color:#b91c1c; min-height:1em; }
+.pin-eye-wrap { position:relative; display:block; }
+.pin-eye-wrap input { padding-right:2.6rem !important; width:100%; box-sizing:border-box; }
+.pin-eye { position:absolute; right:0.45rem; top:50%; transform:translateY(-50%); background:none; border:none; padding:0.3rem; cursor:pointer; color:#9ca3af; display:flex; align-items:center; border-radius:6px; }
+.pin-eye:hover { color:#4f46e5; }
+.pin-eye svg { width:18px; height:18px; }
 .nu-foot { padding:0.9rem 1.25rem; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:0.5rem; }
 .nu-done { text-align:center; padding:0.5rem 0 0.25rem; }
 .nu-done .tick { width:48px; height:48px; border-radius:50%; background:#dcfce7; color:#166534; font-size:1.4rem; display:flex; align-items:center; justify-content:center; margin:0 auto 0.75rem; }
@@ -5541,6 +5546,20 @@ async function saveNewUser(){
 }
 window.openNewUser=openNewUser; window.closeNewUser=closeNewUser; window.saveNewUser=saveNewUser; window.nuPin=nuPin;
 
+// Show/hide eye for PIN boxes
+var EYE_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_SHUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function addPinEye(inp){
+  if(!inp||inp.dataset.eye) return; inp.dataset.eye='1';
+  var w=document.createElement('span'); w.className='pin-eye-wrap';
+  inp.parentNode.insertBefore(w,inp); w.appendChild(inp);
+  var b=document.createElement('button'); b.type='button'; b.className='pin-eye'; b.title='Show PIN'; b.setAttribute('aria-label','Show PIN'); b.innerHTML=EYE_OPEN;
+  b.onclick=function(){ var show=inp.type==='password'; inp.type=show?'text':'password'; b.innerHTML=show?EYE_SHUT:EYE_OPEN; b.title=show?'Hide PIN':'Show PIN'; b.setAttribute('aria-label',b.title); inp.focus(); };
+  w.appendChild(b);
+}
+document.addEventListener('DOMContentLoaded',function(){ addPinEye($('login-pin')); addPinEye($('reg-pin')); });
+if(document.readyState!=='loading'){ setTimeout(function(){ addPinEye($('login-pin')); addPinEye($('reg-pin')); },0); }
+
 // ── Reset PIN ── PINs are stored hashed, so they can't be shown; the admin sets a new one instead.
 var _adminPinCache=null; // your admin PIN, remembered until the page is closed
 function openResetPin(uid){
@@ -5551,13 +5570,14 @@ function openResetPin(uid){
   ov.innerHTML='<div class="nu-box"><div class="nu-head"><h3>Reset PIN</h3><button class="detail-close" onclick="closeNewUser()">&#10005;</button></div>'
     +'<div class="nu-body" id="nu-body">'
     +adminWho(u)
-    +'<div style="font-size:0.82rem;color:var(--ink3);line-height:1.5;">PINs are stored securely and can\'t be looked up, so set a new one and share it with '+adminEsc(u.name.split(' ')[0])+'. Their old PIN stops working straight away.</div>'
+    +'<div style="font-size:0.82rem;color:var(--ink3);line-height:1.5;">'+(self?'Choose your new PIN. Your old PIN stops working straight away.':'PINs are stored securely and can\'t be looked up, so set a new one and share it with '+adminEsc(u.name.split(' ')[0])+'. Their old PIN stops working straight away.')+'</div>'
     +'<div class="form-group"><label class="form-label">New PIN</label><div class="nu-pin"><input class="form-input" id="rp-pin" inputmode="numeric" maxlength="6" value="'+nuPin()+'"><button type="button" class="admin-btn" title="New random PIN" onclick="document.getElementById(\'rp-pin\').value=nuPin()">&#8635;</button></div></div>'
     +(_adminPinCache&&!self?'':'<div class="form-group"><label class="form-label">'+(self?'Your current PIN':'Your admin PIN (to confirm it\'s you)')+'</label><input class="form-input" id="rp-admin" type="password" inputmode="numeric" maxlength="6" placeholder="Your PIN"></div>')
     +'<div class="nu-err" id="nu-err"></div></div>'
     +'<div class="nu-foot" id="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button><button class="btn btn-primary" id="rp-save">Set new PIN</button></div></div>';
   document.body.appendChild(ov);
   ov.addEventListener('input',function(){ $('nu-err').textContent=''; });
+  addPinEye($('rp-admin'));
   $('rp-save').onclick=function(){ saveResetPin(u); };
   setTimeout(function(){ var a=$('rp-admin'); (a||$('rp-pin')).focus(); },50);
 }
