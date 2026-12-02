@@ -134,7 +134,12 @@ input, select, textarea { font-family: inherit; }
 .brief-bar .ghost { background:rgba(255,255,255,0.1); color:white; }
 .brief-bar .ghost:hover { background:rgba(255,255,255,0.18); }
 .brief-bar .go { background:#6366f1; color:white; }
-.brief-bar .go:disabled { opacity:0.4; cursor:default; }
+.brief-bar .go:disabled, .brief-bar .ghost:disabled { opacity:0.4; cursor:default; }
+.brief-bar .bb-top, .brief-bar .bb-links, .brief-bar .bb-actions { display:flex; align-items:center; gap:0.5rem; }
+.brief-bar .bb-link { background:none; color:#c7d2fe; padding:0.3rem 0.4rem; font-weight:600; }
+.brief-bar .bb-link:hover { color:white; text-decoration:underline; }
+.brief-bar .bb-done { background:rgba(255,255,255,0.1); color:white; order:9; }
+.brief-bar .bb-top { display:contents; } .brief-bar .cnt { order:0; } .brief-bar .bb-links { order:1; } .brief-bar .bb-actions { order:2; }
 .br-box { max-width:640px; }
 .br-list { max-height:44vh; overflow-y:auto; border:1px solid var(--line); border-radius:12px; }
 .br-dev { padding:0.6rem 0.85rem 0.3rem; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink3); background:var(--surface); border-top:1px solid var(--line); display:flex; justify-content:space-between; }
@@ -1351,7 +1356,12 @@ body.read-only .style-send { display:inline-flex; }
     padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom)); gap: 0.25rem; justify-content: space-around; }
   .topbar-nav .nav-btn { flex: 1; padding: 0.6rem 0.3rem; font-size: 0.8rem; border-radius: 10px; }
   .main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-  .brief-bar { bottom: calc(72px + env(safe-area-inset-bottom)); max-width: calc(100vw - 1rem); flex-wrap: wrap; justify-content: center; }
+  .brief-bar { bottom: calc(72px + env(safe-area-inset-bottom)); left:0.5rem; right:0.5rem; transform:none; width:auto; max-width:none; flex-direction:column; align-items:stretch; gap:0.45rem; padding:0.75rem 0.8rem; border-radius:16px; }
+  .brief-bar .bb-top { display:flex; justify-content:space-between; }
+  .brief-bar .bb-top .cnt { margin:0; }
+  .brief-bar .bb-links { gap:0.2rem; margin:-0.2rem 0 0 -0.4rem; }
+  .brief-bar .bb-actions { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
+  .brief-bar .bb-actions button { padding:0.7rem 0.5rem; font-size:0.85rem; }
   /* Filter bar */
   .view-toggle { margin-left: 0; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
   .view-btn { white-space: nowrap; }
@@ -3912,12 +3922,12 @@ function updateBriefBar(){
   if(!G.selectMode){ bar.classList.remove('on'); return; }
   var items=briefItems(), devs={}; items.forEach(function(it){ devs[it.dev.id]=1; });
   var nd=Object.keys(devs).length, n=items.length;
-  bar.innerHTML='<div class="cnt">'+(n?n+' style'+(n!==1?'s':'')+' <span>from '+nd+' development'+(nd!==1?'s':'')+'</span>':'Tap styles to select them')+'</div>'
-    +'<button class="ghost" onclick="briefSelectAllShown()">Select all shown</button>'
-    +(n?'<button class="ghost" onclick="G.briefSel=[];renderMainContent();updateBriefBar();">Clear</button>':'')
-    +(n?'<button class="ghost" onclick="shareFromBoard()">&#9992;&#65039; Send</button>':'')
-    +'<button class="go" '+(n?'':'disabled ')+'onclick="openBriefReview()">Create brief &#8594;</button>'
-    +'<button class="ghost" onclick="exitSelectMode()" title="Stop selecting">Done</button>';
+  bar.innerHTML='<div class="bb-top"><div class="cnt">'+(n?n+' style'+(n!==1?'s':'')+' <span>from '+nd+' development'+(nd!==1?'s':'')+'</span>':'Tap styles to select them')+'</div>'
+      +'<button class="bb-done" onclick="exitSelectMode()" title="Stop selecting">Done</button></div>'
+    +'<div class="bb-links"><button class="bb-link" onclick="briefSelectAllShown()">Select all shown</button>'
+      +(n?'<button class="bb-link" onclick="G.briefSel=[];renderMainContent();updateBriefBar();">Clear</button>':'')+'</div>'
+    +'<div class="bb-actions"><button class="ghost" '+(n?'':'disabled ')+'onclick="shareFromBoard()">&#9992;&#65039; Send</button>'
+      +'<button class="go" '+(n?'':'disabled ')+'onclick="openBriefReview()">Create brief &#8594;</button></div>';
   bar.classList.add('on');
 }
 function briefSelectAllShown(){
