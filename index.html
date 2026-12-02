@@ -697,6 +697,24 @@ body.read-only .prod-stage-btn { border-style:solid; }
 .msg-person:hover, .msg-person.hl { background:#eef2ff; }
 .msg-person-brand { font-size:0.72rem; color:var(--ink3); }
 .msg-compose { align-items:flex-end; }
+.share-card { display:flex; gap:0.65rem; align-items:center; background:white; border:1px solid var(--line); border-radius:14px; padding:0.5rem; width:260px; max-width:100%; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,0.05); margin-bottom:0.25rem; }
+.share-card:hover { border-color:#6366f1; }
+.share-card.na { cursor:default; opacity:0.75; }
+.share-img { width:58px; height:58px; border-radius:10px; overflow:hidden; background:var(--line2); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:1.3rem; }
+.share-img img { width:100%; height:100%; object-fit:cover; }
+.share-body { min-width:0; }
+.share-name { font-weight:800; font-size:0.85rem; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.share-meta { font-size:0.72rem; color:var(--ink3); margin-top:0.1rem; }
+.share-open { font-size:0.72rem; font-weight:700; color:#4f46e5; margin-top:0.25rem; }
+.share-prev .share-card { width:100%; cursor:default; box-shadow:none; background:var(--line2); }
+.share-prev .share-open { display:none; }
+.share-people { max-height:240px; overflow-y:auto; margin-top:0.35rem; border-radius:10px; }
+.share-people .msg-person { padding:0.5rem 0.4rem; border-radius:10px; }
+.share-to-sel { display:flex; align-items:center; gap:0.6rem; background:#eef2ff; border-radius:10px; padding:0.5rem 0.65rem; }
+.share-to-sel button { margin-left:auto; }
+.msg-share-del { font-size:0.7rem; }
+.msg-share-del .msg-del { color:var(--ink4); }
+.msg-bubble-wrap.mine .share-card { align-self:flex-end; }
 .msg-compose-input { max-height:140px; line-height:1.4; }
 .msg-send-btn:disabled { opacity:0.45; cursor:default; }
 @media (max-width: 768px) {
@@ -2556,11 +2574,12 @@ function openDetail(devId){
   var actions='<div class="detail-actions">';
   if(isBuyer){
     actions+='<button class="btn btn-primary btn-sm" onclick="openEditDev(\''+devId+'\')" >&#9999; Edit</button>';
+    actions+='<button class="btn btn-sm" onclick="shareDev(\''+devId+'\')" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;">&#9992;&#65039; Send</button>';
     actions+='<button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Supplier Brief</button>';
     // Send to Tender and Agreed Offline removed
     actions+='<button class="btn btn-danger btn-sm" onclick="deleteDev(\''+devId+'\')">&#128465; Delete</button>';
   } else if(isSupplier(u)){
-    actions+='<span class="ro-note">View only</span><button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Download brief</button>';
+    actions+='<span class="ro-note">View only</span><button class="btn btn-sm" onclick="shareDev(\''+devId+'\')" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;">&#9992;&#65039; Send</button><button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Download brief</button>';
   }
   actions+='</div>';
   panel.innerHTML+=actions;
@@ -3951,6 +3970,51 @@ function msgWhen(d){
   if(now-d<6*864e5) return d.toLocaleDateString('en-GB',{weekday:'short'});
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 }
+// ── Sharing a development in a message ──
+// Stored as "[[dev:<id>]]" + the note, so it travels through the normal message system.
+function shareParse(t){ var m=/^\[\[dev:([^\]]+)\]\]\n?([\s\S]*)$/.exec(t||''); return m?{devId:m[1],text:m[2]}:null; }
+function msgPreviewText(t){ var sh=shareParse(t); if(!sh) return t||''; var d=(G.devs||[]).find(function(x){return x.id===sh.devId;}); return '📎 '+(d?d.description:'Development')+(sh.text?' · '+sh.text:''); }
+function shareCardHtml(devId, mine){
+  var d=(G.devs||[]).find(function(x){return x.id===devId;});
+  if(!d) return '<div class="share-card na"><div class="share-img">&#128274;</div><div class="share-body"><div class="share-name">Development</div><div class="share-meta">You don’t have access to this one</div></div></div>';
+  var prods=(d.products||[]).filter(function(p){return p&&p.description;});
+  var img=(prods.find(function(p){return isImgSrc(p.image);})||{}).image||((d.files||[]).find(function(f){return f.isImage&&(f.dataUrl||f.url);})||{}).dataUrl;
+  return '<div class="share-card" onclick="shareOpen(\''+devId+'\')"><div class="share-img">'+(img?'<img src="'+imgThumb(img,320)+'">':'&#128247;')+'</div>'
+    +'<div class="share-body"><div class="share-name">'+msgEsc(d.description)+'</div><div class="share-meta">'+[canonBrand(d.brand),prods.length+' style'+(prods.length!==1?'s':'')].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div><div class="share-open">Open development &#8250;</div></div></div>';
+}
+function shareOpen(devId){ closeMessages(); var d=(G.devs||[]).find(function(x){return x.id===devId;}); if(!d) return; if(G.view!=='board'&&G.view!=='pipeline'){ var b=canonBrand(d.brand)||NO_BRAND; if(typeof enterBrand==='function') enterBrand(b); } openDetail(devId); }
+async function shareDev(devId){
+  var d=(G.devs||[]).find(function(x){return x.id===devId;}); if(!d) return;
+  var r=await api('GET','/admin/users'); var people=((r&&r.users)||[]).filter(function(x){ return x.id!==G.user.id&&x.status==='approved'; });
+  var recent=msgConvos().map(function(c){return c.id;});
+  var sel=null;
+  var bg=csSheet('<h3>Send this development</h3><div class="share-prev">'+shareCardHtml(devId).replace(/onclick="[^"]*"/,'')+'</div>'
+    +'<div class="lbl">To</div><input class="form-input" id="sh-to" placeholder="Type a name" autocomplete="off"><div class="share-people" id="sh-people"></div>'
+    +'<div class="lbl">Message <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div><textarea class="form-input" id="sh-text" rows="3" placeholder="e.g. Love these designs mate 😍"></textarea>'
+    +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="sh-send" disabled>&#9992;&#65039; Send</button></div>');
+  var to=bg.querySelector('#sh-to'), list=bg.querySelector('#sh-people'), send=bg.querySelector('#sh-send');
+  function draw(){
+    var q=to.value.trim().toLowerCase();
+    var ppl=people.filter(function(x){ return !q||(x.name+' '+(x.company||'')).toLowerCase().split(/\s+/).some(function(w){return w.indexOf(q)===0;})||x.name.toLowerCase().indexOf(q)===0; })
+      .sort(function(a,b){ var ra=recent.indexOf(a.id), rb=recent.indexOf(b.id); ra=ra<0?999:ra; rb=rb<0?999:rb; return ra-rb||a.name.localeCompare(b.name); }).slice(0,q?8:6);
+    list.innerHTML=sel?'<div class="share-to-sel"><div class="msg-user-avatar">'+initials(sel.name)+'</div><b>'+msgEsc(sel.name)+'</b><button class="lg-link" id="sh-change">Change</button></div>'
+      :(ppl.length?ppl.map(function(x){ return '<div class="msg-person" data-id="'+x.id+'"><div class="msg-user-avatar">'+initials(x.name)+'</div><div><div class="msg-user-name">'+msgEsc(x.name)+'</div>'+(x.company?'<div class="msg-person-brand">'+msgEsc(x.company)+'</div>':'')+'</div></div>'; }).join(''):'<div class="msg-list-empty">No one matches</div>');
+    to.style.display=sel?'none':'';
+    list.querySelectorAll('.msg-person').forEach(function(el){ el.onclick=function(){ sel=people.find(function(x){return x.id===el.dataset.id;}); draw(); setTimeout(function(){ bg.querySelector('#sh-text').focus(); },30); }; });
+    var ch=list.querySelector('#sh-change'); if(ch) ch.onclick=function(){ sel=null; draw(); to.focus(); };
+    send.disabled=!sel;
+  }
+  to.oninput=draw; draw();
+  if(window.innerWidth>768) setTimeout(function(){ to.focus(); },50);
+  send.onclick=async function(){
+    if(!sel) return; send.disabled=true; send.textContent='Sending…';
+    var note=bg.querySelector('#sh-text').value.trim(), msg='[[dev:'+devId+']]'+(note?'\n'+note:'');
+    var res=await api('POST','/direct-messages',{toUserId:sel.id,toUserName:sel.name,message:msg});
+    if(res){ G_msgs.push({id:res.id,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:sel.id,to_user_name:sel.name,message:msg,created_at:new Date().toISOString(),read_at:null}); csCloseSheet(); toast('Sent to '+sel.name.split(' ')[0],'success'); }
+    else { send.disabled=false; send.innerHTML='&#9992;&#65039; Send'; toast('Couldn’t send — try again','error'); }
+  };
+}
+window.shareDev=shareDev; window.shareOpen=shareOpen;
 function openMessages(){
   $('msg-overlay').classList.add('open');
   var sb=$('msg-search'); if(sb) sb.value='';
@@ -3981,14 +4045,14 @@ function renderMsgSidebar(){
   var u=G.user; if(!u) return;
   var q=(($('msg-search')||{}).value||'').trim().toLowerCase();
   var list=$('msg-user-list'); list.innerHTML='';
-  var cs=msgConvos().filter(function(c){ return !q || (c.name||'').toLowerCase().indexOf(q)>=0 || c.messages.some(function(m){ return (m.message||'').toLowerCase().indexOf(q)>=0; }); });
+  var cs=msgConvos().filter(function(c){ return !q || (c.name||'').toLowerCase().indexOf(q)>=0 || c.messages.some(function(m){ return msgPreviewText(m.message||'').toLowerCase().indexOf(q)>=0; }); });
   if(!cs.length){ list.innerHTML='<div class="msg-list-empty">'+(q?'No chats match “'+msgEsc(q)+'”':'No conversations yet — tap New message to start one.')+'</div>'; return; }
   cs.forEach(function(c){
     var item=document.createElement('div');
     item.className='msg-user-item'+(G_activeConvo&&G_activeConvo.id===c.id?' active':'')+(c.unread?' unread':'');
     item.innerHTML='<div class="msg-user-avatar">'+initials(c.name)+'</div>'+
       '<div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:0.4rem;align-items:baseline;"><div class="msg-user-name">'+msgEsc(c.name)+'</div><span class="msg-user-time">'+msgWhen(c.last.created_at)+'</span></div>'+
-      '<div style="display:flex;align-items:center;gap:0.4rem;"><div class="msg-user-preview" style="flex:1;">'+(c.last.from_user_id===u.id?'You: ':'')+msgEsc(c.last.message||'')+'</div>'+
+      '<div style="display:flex;align-items:center;gap:0.4rem;"><div class="msg-user-preview" style="flex:1;">'+(c.last.from_user_id===u.id?'You: ':'')+msgEsc(msgPreviewText(c.last.message||''))+'</div>'+
       (c.unread>0?'<div class="msg-unread-dot"></div>':'')+'</div></div>';
     item.onclick=function(){ openConvo(c.id,c.name); };
     list.appendChild(item);
@@ -4025,7 +4089,8 @@ function renderConvo(userId, userName){
       var wrap=document.createElement('div');
       wrap.className='msg-bubble-wrap '+(isMine?'mine':'theirs');
       var delBtn=isMine?'<button class="msg-del" data-id="'+m.id+'" title="Delete" onclick="deleteDM(this.dataset.id)">&#10005;</button>':'';
-      wrap.innerHTML='<div class="msg-bubble">'+msgEsc(m.message).replace(/\n/g,'<br>')+(isMine?' '+delBtn:'')+'</div>'+
+      var sh=shareParse(m.message);
+      wrap.innerHTML=(sh?shareCardHtml(sh.devId,isMine):'')+((!sh||sh.text)?'<div class="msg-bubble">'+msgEsc(sh?sh.text:m.message).replace(/\n/g,'<br>')+(isMine?' '+delBtn:'')+'</div>':(isMine?'<div class="msg-share-del">'+delBtn+'</div>':''))+
         '<div class="msg-meta">'+new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+
         (isMine&&m.read_at?' &bull; <span style="color:#10b981;">✓ Read</span>':'')+'</div>';
       msgs.appendChild(wrap);
