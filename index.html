@@ -751,9 +751,9 @@ body.read-only .prod-stage-btn { border-style:solid; }
 .sh-th button { position:absolute; top:-5px; right:-5px; width:20px; height:20px; border-radius:50%; border:none; background:#0c0f14; color:white; font-size:0.6rem; cursor:pointer; }
 .prod-left { display:flex; flex-direction:column; align-items:flex-start; gap:4px; width:112px; flex-shrink:0; }
 .pt-tag { display:inline-block; margin-top:0.25rem; font-size:0.66rem; background:#fdf4ff; color:#7e22ce; padding:0.12rem 0.4rem; border-radius:5px; font-weight:600; line-height:1.35; }
-.style-send { background:none; border:none; padding:0.15rem 0.1rem; font:inherit; font-size:0.72rem; font-weight:700; color:#047857; cursor:pointer; white-space:nowrap; }
-.style-send:hover { text-decoration:underline; }
-body.read-only .style-send { display:inline-block; }
+.style-send { width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:white; cursor:pointer; font-size:0.9rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+.style-send:hover { border-color:#10b981; background:#ecfdf5; }
+body.read-only .style-send { display:inline-flex; }
 .prod-wrap.flash { animation:prodFlash 2.2s ease; }
 @keyframes prodFlash { 0%,60% { box-shadow:0 0 0 3px #6366f1; background:#eef2ff; } 100% { box-shadow:none; } }
 .share-img { width:58px; height:58px; border-radius:10px; overflow:hidden; background:var(--line2); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:1.3rem; }
@@ -2599,7 +2599,7 @@ function openDetail(devId){
     prodHtml+='<div class="prod-wrap" id="prodrow-'+pIdx+'"><div class="detail-product-row">'
       +'<div class="prod-left">'
       +'<button class="prod-stage-btn" style="color:'+pStageCol+';" onclick="toggleProdStagePick(\''+d.id+'\','+pIdx+')">'+pStageLbl+' '+(pOpen?'&#9652;':'&#9662;')+'</button>'
-      +(p.description?'<button class="style-send" onclick="shareOneStyle(\''+d.id+'\','+pIdx+')" title="Send this style" aria-label="Send this style">&#9992;&#65039; Send</button>':'')
+      +(p.description?'<button class="style-send" onclick="shareOneStyle(\''+d.id+'\','+pIdx+')" title="Send this style" aria-label="Send this style">&#9992;&#65039;</button>':'')
       +'<span class="save-state" id="pss-'+pIdx+'"></span></div>';
     // Image
     if(p.image) prodHtml+='<img class="detail-product-img" src="'+imgThumb(p.image,160)+'" loading="lazy" onclick="openImgModal('+Math.max(0,allImgs.indexOf(p.image))+',\''+devId+'\')" style="cursor:zoom-in;">';
