@@ -458,6 +458,28 @@ input, select, textarea { font-family: inherit; }
 .admin-pend:last-child { border-bottom:none; }
 .admin-pend .admin-who { flex:1; }
 .admin-empty { padding:2rem 1.25rem; text-align:center; font-size:0.85rem; color:var(--ink4); }
+.admin-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.nu-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:320; display:flex; align-items:center; justify-content:center; padding:1rem; }
+.nu-box { background:white; border-radius:16px; width:100%; max-width:460px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.25); }
+.nu-head { padding:1.1rem 1.25rem; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
+.nu-head h3 { font-family:"DM Sans",sans-serif; font-size:1.05rem; font-weight:700; }
+.nu-body { padding:1.25rem; display:flex; flex-direction:column; gap:0.9rem; }
+.nu-row { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+.nu-pin { display:flex; gap:0.4rem; }
+.nu-pin input { flex:1; min-width:0; letter-spacing:0.2em; }
+.nu-row > * { min-width:0; }
+.nu-roles { display:grid; grid-template-columns:repeat(3,1fr); gap:0.4rem; }
+.nu-roles button { border:1px solid var(--line); background:white; border-radius:9px; padding:0.55rem 0.4rem; font:inherit; font-size:0.8rem; font-weight:600; color:var(--ink2); cursor:pointer; }
+.nu-roles button.on { border-color:#6366f1; background:#eef2ff; color:#4f46e5; }
+.nu-cats { display:flex; flex-wrap:wrap; gap:0.35rem; }
+.nu-cats button { border:1px solid var(--line); background:var(--line2); padding:0.28rem 0.6rem; border-radius:20px; font:inherit; font-size:0.74rem; cursor:pointer; }
+.nu-cats button.on { background:#6366f1; border-color:#6366f1; color:white; }
+.nu-err { font-size:0.8rem; color:#b91c1c; min-height:1em; }
+.nu-foot { padding:0.9rem 1.25rem; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:0.5rem; }
+.nu-done { text-align:center; padding:0.5rem 0 0.25rem; }
+.nu-done .tick { width:48px; height:48px; border-radius:50%; background:#dcfce7; color:#166534; font-size:1.4rem; display:flex; align-items:center; justify-content:center; margin:0 auto 0.75rem; }
+.nu-creds { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:0.9rem 1rem; text-align:left; font-size:0.85rem; line-height:1.7; margin-top:0.75rem; }
+.nu-creds b { display:inline-block; width:70px; color:var(--ink3); font-weight:600; }
 @media(max-width:760px){
   .admin-row { grid-template-columns:minmax(0,1fr) auto; }
   .admin-row > .c-role, .admin-row > .c-co, .admin-row > .c-status { display:none; }
@@ -5426,7 +5448,8 @@ function drawAdmin(mc){
   var pending=users.filter(function(u){return u.status==='pending';});
   var devs=(G.devs||[]), styles=devs.reduce(function(n,d){return n+(d.products||[]).filter(function(p){return p.description;}).length;},0);
 
-  var html='<div class="admin-wrap"><div class="admin-head"><h1>Admin</h1><p>Approve new sign-ups and manage who can use Tenderable.</p></div>';
+  var html='<div class="admin-wrap"><div class="admin-head"><div><h1>Admin</h1><p>Approve new sign-ups and manage who can use Tenderable.</p></div>'
+    +'<button class="btn btn-primary" onclick="openNewUser()">+ New user</button></div>';
   html+='<div class="admin-stats">'
     +'<div class="admin-stat'+(pending.length?' alert':'')+'"><div class="n">'+pending.length+'</div><div class="l">Awaiting approval</div></div>'
     +'<div class="admin-stat"><div class="n">'+count(function(u){return u.status==='approved';})+'</div><div class="l">Active users</div></div>'
@@ -5478,6 +5501,57 @@ function drawAdmin(mc){
   var si=$('admin-search');
   if(si) si.addEventListener('input',function(){ G.adminF.q=this.value; var pos=this.selectionStart; drawAdmin(); var n=$('admin-search'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } });
 }
+// ── New user (created and approved by the admin) ──
+var _nu={role:'buyer',cats:[]};
+function nuPin(){ return String(Math.floor(1000+Math.random()*9000)); }
+function openNewUser(){
+  _nu={role:'buyer',cats:[]};
+  var ov=document.createElement('div'); ov.className='nu-overlay'; ov.id='nu-overlay';
+  ov.onclick=function(e){ if(e.target===ov) closeNewUser(); };
+  ov.innerHTML='<div class="nu-box"><div class="nu-head"><h3>New user</h3><button class="detail-close" onclick="closeNewUser()">&#10005;</button></div>'
+    +'<div class="nu-body" id="nu-body">'
+    +'<div class="form-group"><label class="form-label">Full name</label><input class="form-input" id="nu-name" placeholder="e.g. Jane Smith" autocomplete="off"></div>'
+    +'<div class="form-group"><label class="form-label">Role</label><div class="nu-roles" id="nu-roles">'
+    +[['buyer','Buyer'],['supplier','Supplier'],['stakeholder','Stakeholder']].map(function(r){ return '<button type="button" data-role="'+r[0]+'" class="'+(r[0]==='buyer'?'on':'')+'">'+r[1]+'</button>'; }).join('')
+    +'</div></div>'
+    +'<div class="nu-row"><div class="form-group"><label class="form-label">Company</label><input class="form-input" id="nu-company" value="'+adminEsc((G.user&&G.user.company)||'')+'" placeholder="e.g. BadRhino"></div>'
+    +'<div class="form-group"><label class="form-label">PIN</label><div class="nu-pin"><input class="form-input" id="nu-pin" inputmode="numeric" maxlength="6" value="'+nuPin()+'"><button type="button" class="admin-btn" title="New random PIN" onclick="document.getElementById(\'nu-pin\').value=nuPin()">&#8635;</button></div></div></div>'
+    +'<div class="form-group" id="nu-cats-wrap" style="display:none;"><label class="form-label">Categories they supply</label><div class="nu-cats" id="nu-cats">'
+    +CATS.map(function(c){ return '<button type="button" data-cat="'+c+'">'+c+'</button>'; }).join('')+'</div></div>'
+    +'<div class="nu-err" id="nu-err"></div>'
+    +'</div><div class="nu-foot" id="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button><button class="btn btn-primary" id="nu-save" onclick="saveNewUser()">Create user</button></div></div>';
+  document.body.appendChild(ov);
+  $('nu-roles').addEventListener('click',function(e){ var b=e.target.closest('[data-role]'); if(!b) return; _nu.role=b.dataset.role;
+    [].forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); $('nu-cats-wrap').style.display=_nu.role==='supplier'?'':'none'; });
+  $('nu-cats').addEventListener('click',function(e){ var b=e.target.closest('[data-cat]'); if(!b) return; b.classList.toggle('on'); });
+  ov.addEventListener('input',function(){ $('nu-err').textContent=''; });
+  setTimeout(function(){ $('nu-name').focus(); },50);
+}
+function closeNewUser(){ var o=$('nu-overlay'); if(o) o.remove(); }
+async function saveNewUser(){
+  var name=$('nu-name').value.trim(), pin=$('nu-pin').value.trim(), company=$('nu-company').value.trim(), err=$('nu-err');
+  var cats=_nu.role==='supplier'?[].map.call(document.querySelectorAll('#nu-cats .on'),function(b){return b.dataset.cat;}):[];
+  if(!name){ err.textContent='Please enter their full name.'; return; }
+  if(!/^\d{4,6}$/.test(pin)){ err.textContent='PIN must be 4–6 digits.'; return; }
+  if(_adminUsers.some(function(u){ return (u.name||'').toLowerCase()===name.toLowerCase(); })){ err.textContent='Someone called '+name+' already has an account.'; return; }
+  var btn=$('nu-save'); btn.disabled=true; btn.textContent='Creating…'; err.textContent='';
+  var r=await api('POST','/auth/register',{name:name,pin:pin,role:_nu.role,company:company,categories:cats});
+  if(!r){ btn.disabled=false; btn.textContent='Create user'; err.textContent='Couldn\'t create the account — the name may already be taken.'; return; }
+  // Approve straight away: find the new account and approve it
+  var list=await api('GET','/admin/users'); var nu=list&&list.users.find(function(u){ return (u.name||'').toLowerCase()===name.toLowerCase(); });
+  if(nu && nu.status!=='approved') await api('POST','/admin/approve/'+nu.id);
+  $('nu-body').innerHTML='<div class="nu-done"><div class="tick">&#10003;</div><div style="font-weight:700;font-size:1rem;">'+adminEsc(name)+' can sign in now</div>'
+    +'<div style="font-size:0.82rem;color:var(--ink3);margin-top:0.2rem;">Share these login details with them.</div>'
+    +'<div class="nu-creds" id="nu-creds"><div><b>Name</b>'+adminEsc(name)+'</div><div><b>PIN</b>'+adminEsc(pin)+'</div><div><b>Link</b>tenderable.netlify.app</div></div></div>';
+  $('nu-foot').innerHTML='<button class="btn btn-ghost" id="nu-copy">Copy details</button><button class="btn btn-primary" onclick="closeNewUser()">Done</button>';
+  $('nu-copy').onclick=function(){
+    var t='Tenderable login\nName: '+name+'\nPIN: '+pin+'\nhttps://tenderable.netlify.app';
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ toast('Copied','success'); },function(){ toast('Copy failed — select the details instead','error'); });
+  };
+  renderAdmin($('main-content'));
+}
+window.openNewUser=openNewUser; window.closeNewUser=closeNewUser; window.saveNewUser=saveNewUser; window.nuPin=nuPin;
+
 // Revoke = permanently delete the profile (their developments and comments stay)
 async function adminRevoke(uid,name){
   if(!confirm('Revoke and delete '+name+'\'s profile?\n\nThis permanently removes their account and can\'t be undone. They would need to sign up again. Developments and comments they made stay.')) return;
