@@ -1209,10 +1209,8 @@ async function loadData(){
   ]);
   if(dRes&&dRes.developments&&dRes.developments.length>=0) G.devs=dRes.developments;
   try { await loadDirectMessages(); } catch(e) { console.warn('Messages not loaded:', e.message); }
-  try { var pRes=await api('GET','/packs'); if(pRes&&pRes.packs) G.packs=pRes.packs; } catch(e){}
 
   try { var csRes=await api('GET','/comp-shops'); if(csRes&&csRes.shops) G.compShops=csRes.shops; } catch(e){}
-  try { var eRes=await api('GET','/ecom-styling'); if(eRes&&eRes.styles){ G.ecomStyles={}; eRes.styles.forEach(function(s){ s.styling_with=s.styling_with||[]; s.props=s.props||[]; G.ecomStyles[s.id]=s; }); } } catch(e){}
   if(dRes&&dRes.devComments) G.devComments=dRes.devComments;
   if(tRes&&tRes.tenders) G.tenders=tRes.tenders.map(function(t){ return Object.assign({},t,{deadlineDate:new Date(t.deadlineDate)}); });
   if(bRes&&bRes.bids) G.bids=bRes.bids;
@@ -1259,7 +1257,7 @@ function startApp(){
 function buildTopbarNav(){
   var u=G.user; var nav=$('topbar-nav'); nav.innerHTML='';
   var tabs = u.type==='buyer'||u.type==='stakeholder'
-    ? [{id:'board',label:'Range Board'},{id:'pipeline',label:'Pipeline'},{id:'packs',label:'Packs'},{id:'ecom',label:'Ecom Styling'},{id:'compshop',label:'Comp Shop'},{id:'admin',label:'Admin',admin:true}]
+    ? [{id:'board',label:'Range Board'},{id:'pipeline',label:'Pipeline'},{id:'compshop',label:'Comp Shop'},{id:'admin',label:'Admin',admin:true}]
     : [{id:'available',label:'Available'},{id:'active',label:'Active'},{id:'accepted',label:'Accepted'}];
   tabs.forEach(function(t){
     if(t.admin && u.name!=='Harley Killingsworth') return;
@@ -1384,8 +1382,6 @@ function renderMainContent(){
   if(G.view==='board') renderBoard(mc);
   else if(G.view==='pipeline') renderPipeline(mc);
   else if(G.view==='tenders') renderTenders(mc);
-  else if(G.view==='packs') renderPacksPage(mc);
-  else if(G.view==='ecom') renderEcomPage(mc);
   else if(G.view==='compshop') renderCompShopPage(mc);
   else if(G.view==='admin') renderAdmin(mc);
 }
@@ -1491,7 +1487,6 @@ function styleCard(s,_si,_allStyles){
     (imgSrc?'<img src="'+imgThumb(imgSrc,480)+'" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">':'<div class="card-img-placeholder" style="width:100%;height:100%;">&#127912;</div>')+
     '</div>'+
     '<div class="card-body">'+
-    '<button onclick="event.stopPropagation();quickAddToPack(this)" data-devid="'+dev.id+'" data-pidx="'+(_allStyles?_allStyles.indexOf(s):0)+'" style="position:absolute;bottom:6px;right:6px;background:rgba(99,102,241,0.85);color:white;border:none;border-radius:6px;padding:0.2rem 0.5rem;font-size:0.65rem;font-weight:700;cursor:pointer;z-index:3;">+ Pack</button>'+
     '<div class="card-name">'+s.description+'</div>'+
     '<div class="card-sub">'+[s.seasonCode||dev.seasonCode, s.department||dev.department].filter(Boolean).join(' &bull; ')+'</div>'+
     '<div class="card-meta" style="display:flex;flex-wrap:wrap;gap:0.3rem 0.6rem;align-items:center;margin-top:0.35rem;">'+stageChip+'</div>'+
