@@ -2640,12 +2640,6 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
     '<div class="header-right"><div class="brief-title">'+d.description+'</div>'+
     '<div class="brief-sub">Issued: '+today+'</div></div>'+
     '</div>'+
-    // Summary boxes
-    '<div class="summary">'+
-    '<div class="sum-box"><div class="sum-label">Stage</div><div class="sum-val">'+(STAGE_LABELS[d.stage||'inspiration']||'&mdash;')+'</div></div>'+
-    '<div class="sum-box"><div class="sum-label">Total Styles</div><div class="sum-val">'+prods.length+'</div></div>'+
-    (includeQty?'<div class="sum-box"><div class="sum-label">Total Units</div><div class="sum-val">'+totalQty.toLocaleString()+'</div></div>':'')+
-    '</div>'+
     // Fabric
     // Styles
     '<div class="section-title">'+(includeQty?'Styles &amp; Quantities':'Styles')+' ('+prods.length+')</div>'+
