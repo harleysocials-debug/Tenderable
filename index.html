@@ -501,10 +501,19 @@ input, select, textarea { font-family: inherit; }
 .admin-seg button { border:none; background:none; font:inherit; font-size:0.78rem; font-weight:600; color:var(--ink3); padding:0.35rem 0.7rem; border-radius:7px; cursor:pointer; }
 .admin-seg button.on { background:white; color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,0.08); }
 .admin-row { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 200px; gap:1rem; align-items:center; padding:0.75rem 1.25rem; border-bottom:1px solid var(--line2); }
+body.read-only .move-all, body.read-only #view-select, body.read-only .comment-input-row { display:none !important; }
+body.read-only .prod-stage-btn, body.read-only .dsg-by { pointer-events:none; }
+body.read-only .prod-stage-btn { border-style:solid; }
+.ro-note { font-size:0.75rem; font-weight:700; color:var(--ink3); background:var(--line2); padding:0.3rem 0.6rem; border-radius:999px; margin-right:auto; align-self:center; }
+.acct-seg { display:flex; gap:0.4rem; margin-bottom:0.3rem; }
+.acct-seg button { flex:1; border:1.5px solid var(--line); background:white; border-radius:12px; padding:0.6rem 0.5rem; font:inherit; font-size:0.85rem; font-weight:700; color:var(--ink2); cursor:pointer; text-align:center; }
+.acct-seg button small { display:block; font-weight:500; font-size:0.7rem; color:var(--ink3); margin-top:0.1rem; }
+.acct-seg button.on { border-color:#6366f1; background:#eef2ff; color:#4338ca; }
 .ba-btn { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0.25rem; background:none; border:1px dashed transparent; border-radius:8px; padding:0.15rem 0.25rem; cursor:pointer; font:inherit; text-align:left; }
 .ba-btn:hover { border-color:#c7d2fe; background:#f8faff; }
 .ba-chip { font-size:0.68rem; font-weight:700; background:var(--line2); color:var(--ink2); padding:0.15rem 0.5rem; border-radius:999px; white-space:nowrap; }
 .ba-chip.all { background:#eef2ff; color:#4f46e5; }
+.ba-chip.sup { background:#fff7ed; color:#c2410c; }
 .ba-edit { font-size:0.68rem; color:var(--ink4); margin-left:0.15rem; }
 .admin-row:last-child { border-bottom:none; }
 .admin-row:hover { background:#fafafa; }
@@ -560,8 +569,10 @@ input, select, textarea { font-family: inherit; }
 .nu-creds { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:0.9rem 1rem; text-align:left; font-size:0.85rem; line-height:1.7; margin-top:0.75rem; }
 .nu-creds b { display:inline-block; width:70px; color:var(--ink3); font-weight:600; }
 @media(max-width:760px){
-  .admin-row { grid-template-columns:minmax(0,1fr) auto; }
-  .admin-row > .c-role, .admin-row > .c-co, .admin-row > .c-status { display:none; }
+  .admin-row { grid-template-columns:1fr; gap:0.5rem; }
+  .admin-row > .c-role, .admin-row > .c-status { display:none; }
+  .admin-row > .c-co { display:block; }
+  .admin-row .admin-actions { justify-content:flex-start; flex-wrap:wrap; }
   .admin-row.th { display:none; }
   .admin-search { min-width:0; flex:1; }
   .admin-pend { flex-wrap:wrap; }
@@ -1643,8 +1654,9 @@ function lgRender(mode){
       +'<div class="lg-foot"><button class="lg-link" onclick="lgForgot()">Forgot your PIN?</button><button class="lg-link" onclick="lgNotMe()">Not '+msgEsc(lgFirst(last.name))+'?</button></div>';
   } else if(mode==='register'){
     h='<h2>Create your account</h2><div class="lg-sub">An admin will approve it before you can sign in.</div>'
+      +'<label class="lg-lbl">I’m joining as</label><div class="acct-seg" id="reg-type"><button type="button" data-role="buyer" class="on">Internal team<small>I work here</small></button><button type="button" data-role="supplier">Supplier<small>I make for you</small></button></div>'
       +'<label class="lg-lbl" for="reg-name">Your full name</label><input class="lg-input" id="reg-name" autocomplete="name" placeholder="e.g. Sam Taylor">'
-      +'<label class="lg-lbl">Brand</label><div class="lg-chips" id="reg-brands">'+BRANDS.map(function(b){ return '<button type="button" class="filter-chip" data-v="'+msgEsc(b)+'">'+msgEsc(b)+'</button>'; }).join('')+'</div>'
+      +'<label class="lg-lbl" id="reg-co-lbl">Brand</label><div class="lg-chips" id="reg-brands">'+BRANDS.map(function(b){ return '<button type="button" class="filter-chip" data-v="'+msgEsc(b)+'">'+msgEsc(b)+'</button>'; }).join('')+'</div>'
       +'<input class="lg-input" id="reg-company" placeholder="Or type another brand" style="margin-top:0.45rem;">'
       +lgPinHtml('reg-pin','Choose a 4-digit PIN')+lgPinHtml('reg-pin2','Type it again')
       +'<button class="lg-btn" id="lg-reg">Create account</button><div class="lg-err" id="lg-err"></div>'
@@ -1672,6 +1684,9 @@ function lgRender(mode){
     w.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=function(){ w.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); ci.value=b.dataset.v; }; });
     ci.addEventListener('input',function(){ w.querySelectorAll('.filter-chip').forEach(function(x){ x.classList.toggle('active',x.dataset.v.toLowerCase()===ci.value.trim().toLowerCase()); }); });
     $('lg-reg').onclick=doRegister;
+    LG.regRole='buyer';
+    $('reg-type').querySelectorAll('[data-role]').forEach(function(b){ b.onclick=function(){ LG.regRole=b.dataset.role; $('reg-type').querySelectorAll('[data-role]').forEach(function(x){ x.classList.toggle('on',x===b); });
+      var sup=LG.regRole==='supplier'; $('reg-brands').style.display=sup?'none':''; $('reg-co-lbl').textContent=sup?'Your company':'Brand'; $('reg-company').placeholder=sup?'e.g. Zeha Garments':'Or type another brand'; $('reg-company').style.marginTop=sup?'0':'0.45rem'; $('reg-company').value=''; w.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); }; });
   }
 }
 function lgForgot(){ var n=$('lg-forgot-note'); if(n) n.innerHTML='<div class="lg-note">PINs can’t be recovered, but an admin (Harley or Adam) can set you a new one from the Admin page.</div>'; }
@@ -1714,11 +1729,12 @@ window.doRegister = async function doRegister(){
   var name=$('reg-name').value.trim(), company=$('reg-company').value.trim(), pin=$('reg-pin').value, pin2=$('reg-pin2').value;
   if(!name){ lgErr('Please enter your full name'); lgShake(); return; }
   if(name.split(/\s+/).length<2){ lgErr('Please use your full name (first and last)'); lgShake(); return; }
-  if(!company){ lgErr('Pick your brand'); lgShake(); return; }
+  var sup=LG.regRole==='supplier';
+  if(!company){ lgErr(sup?'Enter your company name':'Pick your brand'); lgShake(); return; }
   if(pin.length!==4){ lgErr('Choose a 4-digit PIN'); lgShake(); return; }
   if(pin!==pin2){ $('reg-pin2').value=''; $('reg-pin2').dispatchEvent(new Event('input')); lgErr('Those PINs don’t match — type them again'); lgShake(); $('reg-pin2').focus(); return; }
   var btn=$('lg-reg'); btn.disabled=true; btn.textContent='Creating…'; loading(true);
-  var r=await lgPost('/auth/register',{name:name,pin:pin,role:'buyer',company:canonBrand(company),categories:[]});
+  var r=await lgPost('/auth/register',{name:name,pin:pin,role:sup?'supplier':'buyer',company:sup?company:canonBrand(company),categories:[]});
   loading(false); btn.disabled=false; btn.textContent='Create account';
   if(!r.ok){ var e=(r.data&&r.data.error)||'Couldn’t create the account'; lgErr(/taken/i.test(e)?'Someone already has that name — sign in instead, or add a middle initial.':e); lgShake(); return; }
   if(r.data.pending||!r.data.id){ LG.pendingName=name; LG.prefillName=name; lgRender('pending'); return; }
@@ -1788,9 +1804,10 @@ function startApp(){
   $('topbar-user').innerHTML=u.name+' <span style="color:var(--ink4);">&bull; '+(u.company||u.type)+'</span>';
   buildTopbarNav();
   $('msg-topbar-btn').classList.remove('hidden');
-  if(u.type==='buyer'||u.type==='stakeholder'){
+  document.body.classList.toggle('read-only', isSupplier(u));
+  if(u.type==='buyer'||u.type==='stakeholder'||isSupplier(u)){
     $('filter-bar').classList.remove('hidden');
-    $('new-dev-btn').classList.remove('hidden');
+    if(!isSupplier(u)) $('new-dev-btn').classList.remove('hidden');
     var savedBrand=null; try{ savedBrand=sessionStorage.getItem('t_brand'); }catch(e){}
     G.activeBrand=savedBrand||null;
     buildFilters();
@@ -1803,12 +1820,13 @@ function startApp(){
 
 // Master/admin accounts
 var ADMIN_NAMES=['harley killingsworth','adam nicholls'];
+function isSupplier(u){ return !!u && (u.role||u.type)==='supplier'; }
+function accountLabel(u){ return isSupplier(u)?'Supplier':'Internal'; }
 function isAdminUser(u){ return !!u && ADMIN_NAMES.indexOf(String(u.name||'').trim().toLowerCase())>=0; }
 function buildTopbarNav(){
   var u=G.user; var nav=$('topbar-nav'); nav.innerHTML='';
-  var tabs = u.type==='buyer'||u.type==='stakeholder'
-    ? [{id:'board',label:'Range Board'},{id:'compshop',label:'Comp Shop'},{id:'designers',label:'Designers'},{id:'admin',label:'Admin',admin:true}]
-    : [{id:'available',label:'Available'},{id:'active',label:'Active'},{id:'accepted',label:'Accepted'}];
+  var tabs = isSupplier(u) ? [{id:'board',label:'Range Board'}]
+    : [{id:'board',label:'Range Board'},{id:'compshop',label:'Comp Shop'},{id:'designers',label:'Designers'},{id:'admin',label:'Admin',admin:true}];
   tabs.forEach(function(t){
     if(t.admin && !isAdminUser(u)) return;
     var b=document.createElement('button');
@@ -2199,6 +2217,7 @@ function dsgPdf(){
 }
 // Change who designed a style (from the development panel)
 function pickDesigner(devId, pidx){
+  if(isSupplier(G.user)) return;
   var d=G.devs.find(function(x){return x.id===devId;}); if(!d||!d.products[pidx]) return;
   var cur=designerOf(d.products[pidx], d);
   var people=(G.people||[]).filter(function(u){ return u.status==='approved'&&canDesign(u); }).sort(function(a,b){ return a.name.localeCompare(b.name); });
@@ -2540,6 +2559,8 @@ function openDetail(devId){
     actions+='<button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Supplier Brief</button>';
     // Send to Tender and Agreed Offline removed
     actions+='<button class="btn btn-danger btn-sm" onclick="deleteDev(\''+devId+'\')">&#128465; Delete</button>';
+  } else if(isSupplier(u)){
+    actions+='<span class="ro-note">View only</span><button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Download brief</button>';
   }
   actions+='</div>';
   panel.innerHTML+=actions;
@@ -2593,10 +2614,12 @@ async function saveProducts(devId, prods, prevProds, stateId){
   showSaveState(stateId,'saved'); return true;
 }
 function toggleProdStagePick(devId,pidx){
+  if(isSupplier(G.user)) return;
   var k=devId+'|'+pidx; window._stagePick=(window._stagePick===k)?null:k;
   keepScroll(function(){ openDetail(devId); });
 }
 async function setProdStage(devId, pidx, stage){
+  if(isSupplier(G.user)) return;
   var d=G.devs.find(function(x){return x.id===devId;}); if(!d||!d.products||!d.products[pidx]) return;
   window._stagePick=null;
   if((d.products[pidx].stage||'development')===stage){ keepScroll(function(){ openDetail(devId); }); return; }
@@ -3032,7 +3055,7 @@ function canonBrand(v){
   return BRANDS.find(function(b){ return brandSquash(b)===brandSquash(v); })||v;
 }
 // Brand access: G.user.brands = list of brands, or null for all brands (admins always all)
-function myBrands(){ if(!G.user||isAdminUser(G.user)) return null; return Array.isArray(G.user.brands)&&G.user.brands.length?G.user.brands:null; }
+function myBrands(){ if(!G.user||isAdminUser(G.user)) return null; if(isSupplier(G.user)) return Array.isArray(G.user.brands)?G.user.brands:[]; return Array.isArray(G.user.brands)&&G.user.brands.length?G.user.brands:null; }
 function brandAllowed(b){ var m=myBrands(); if(!m) return true; var k=brandSquash(b); return m.some(function(x){ return brandSquash(x)===k; }); }
 function allBrandNames(){ var seen={},out=[]; BRANDS.concat((G.devs||[]).map(function(d){return canonBrand(d.brand);})).forEach(function(b){ b=(b||'').trim(); if(b&&!seen[brandSquash(b)]){ seen[brandSquash(b)]=1; out.push(b); } }); return out.sort(function(a,b){return a.localeCompare(b);}); }
 function savedBrands(){
@@ -6662,7 +6685,7 @@ function drawAdmin(mc){
   if(!pending.length) html+='<div class="admin-empty">&#10003; You\'re all caught up — no one is waiting.</div>';
   pending.forEach(function(u){
     html+='<div class="admin-pend">'+adminWho(u)
-      +'<span class="admin-pill '+adminEsc(u.role)+'">'+adminEsc(u.role||'—')+'</span>'
+      +'<span class="admin-pill '+(isSupplier(u)?'supplier':'buyer')+'">'+accountLabel(u)+'</span>'
       +'<span class="admin-sub" style="min-width:110px;">'+adminEsc(u.company||'No brand')+'<br>Requested '+adminWhen(u.created_at)+'</span>'
       +'<div class="admin-actions"><button class="admin-btn ok" onclick="adminApprove(\''+u.id+'\')">Approve</button><button class="admin-btn no" onclick="adminReject(\''+u.id+'\')">Reject</button></div></div>';
   });
@@ -6680,7 +6703,7 @@ function drawAdmin(mc){
   html+='<div class="admin-card"><div class="admin-card-head"><h2>All users <span class="admin-count">'+users.length+'</span></h2>'
     +'<div class="admin-tools"><input class="admin-search" id="admin-search" placeholder="Search name or brand…" value="'+adminEsc(f.q)+'">'
     +'</div></div>';
-  html+='<div class="admin-row th"><div>Name</div><div class="c-role">Role</div><div class="c-co">Brand access</div><div class="c-status">Status</div><div></div></div>';
+  html+='<div class="admin-row th"><div>Name</div><div class="c-role">Type</div><div class="c-co">Brand access</div><div class="c-status">Status</div><div></div></div>';
   if(!list.length) html+='<div class="admin-empty">No users match.</div>';
   list.forEach(function(u){
     var acts='';
@@ -6690,7 +6713,7 @@ function drawAdmin(mc){
     if(u.status==='approved' && u.name!==(G.user&&G.user.name)) acts+='<button class="admin-btn no" onclick="adminRevoke(\''+u.id+'\',\''+adminEsc(u.name).replace(/'/g,"\\'")+'\')">Revoke</button>';
     if(u.status==='pending') acts+='<button class="admin-btn no" onclick="adminReject(\''+u.id+'\')">Reject</button>';
     html+='<div class="admin-row">'+adminWho(u)
-      +'<div class="c-role"><span class="admin-pill '+adminEsc(u.role)+'">'+adminEsc(u.role||'—')+'</span></div>'
+      +'<div class="c-role"><span class="admin-pill '+(isSupplier(u)?'supplier':'buyer')+'">'+accountLabel(u)+'</span></div>'
       +'<div class="c-co">'+adminBrandChips(u)+'</div>'
       +'<div class="c-status"><span class="admin-pill '+adminEsc(u.status)+'">'+(u.status==='approved'?'Active':adminEsc(u.status))+'</span></div>'
       +'<div class="admin-actions">'+acts+'</div></div>';
@@ -6703,7 +6726,7 @@ function drawAdmin(mc){
 // ── New user (created and approved by the admin) ──
 var _nu={role:'buyer',cats:[]};
 function nuPin(){ return String(Math.floor(1000+Math.random()*9000)); }
-var _nuSel=null;
+var _nuSel=null, _nuRole='buyer';
 function openNewUser(){
   _nu={role:'buyer',cats:[]};
   var ov=document.createElement('div'); ov.className='nu-overlay'; ov.id='nu-overlay';
@@ -6717,9 +6740,9 @@ function openNewUser(){
     +'</div><div class="nu-foot" id="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button><button class="btn btn-primary" id="nu-save" onclick="saveNewUser()">Create user</button></div></div>';
   document.body.appendChild(ov);
   attachSuggestDropdown($('nu-company'), allBrandNames, function(){});
-  _nuSel=null; var ba=document.createElement('div'); ba.className='form-group'; ba.innerHTML='<label class="form-label">Brand access</label><button type="button" class="ba-btn" id="nu-ba"></button>'; $('nu-err').parentNode.insertBefore(ba,$('nu-err'));
-  var drawBa=function(){ $('nu-ba').innerHTML=(_nuSel===null?'<span class="ba-chip all">All brands</span>':_nuSel.map(function(x){return '<span class="ba-chip">'+adminEsc(x)+'</span>';}).join(''))+'<span class="ba-edit">&#9998; Change</span>'; };
-  $('nu-ba').onclick=function(){ brandAccessSheet({name:($('nu-name').value.trim()||'this person'),brands:_nuSel,company:''},'Brand access','Done',async function(b){ _nuSel=b; drawBa(); return true; }); };
+  _nuSel=null; _nuRole='buyer'; var ba=document.createElement('div'); ba.className='form-group'; ba.innerHTML='<label class="form-label">Account &amp; brand access</label><button type="button" class="ba-btn" id="nu-ba"></button>'; $('nu-err').parentNode.insertBefore(ba,$('nu-err'));
+  var drawBa=function(){ $('nu-ba').innerHTML=(_nuRole==='supplier'?'<span class="ba-chip sup">Supplier &middot; view only</span>':'<span class="ba-chip">Internal</span>')+(_nuSel===null?'<span class="ba-chip all">All brands</span>':_nuSel.map(function(x){return '<span class="ba-chip">'+adminEsc(x)+'</span>';}).join(''))+'<span class="ba-edit">&#9998; Change</span>'; };
+  $('nu-ba').onclick=function(){ brandAccessSheet({name:($('nu-name').value.trim()||'this person'),brands:_nuSel,company:'',role:_nuRole},'Access','Done',async function(b,role){ _nuSel=b; _nuRole=role; drawBa(); return true; }); };
   drawBa();
   ov.addEventListener('input',function(){ $('nu-err').textContent=''; });
   setTimeout(function(){ $('nu-name').focus(); },50);
@@ -6731,13 +6754,15 @@ async function saveNewUser(){
   _nu.brands=_nuSel; 
   if(!name){ err.textContent='Please enter their full name.'; return; }
   if(!/^\d{4}$/.test(pin)){ err.textContent='PIN must be 4 digits.'; return; }
+  if(_nuRole==='supplier'&&(!_nuSel||!_nuSel.length)){ err.textContent='Pick the brands this supplier can see.'; return; }
   if(_adminUsers.some(function(u){ return (u.name||'').toLowerCase()===name.toLowerCase(); })){ err.textContent='Someone called '+name+' already has an account.'; return; }
   var btn=$('nu-save'); btn.disabled=true; btn.textContent='Creating…'; err.textContent='';
   var r=await api('POST','/auth/register',{name:name,pin:pin,role:_nu.role,company:company,categories:cats});
   if(!r){ btn.disabled=false; btn.textContent='Create user'; err.textContent='Couldn\'t create the account — the name may already be taken.'; return; }
   // Approve straight away: find the new account and approve it
   var list=await api('GET','/admin/users'); var nu=list&&list.users.find(function(u){ return (u.name||'').toLowerCase()===name.toLowerCase(); });
-  if(nu && nu.status!=='approved') await api('POST','/admin/approve/'+nu.id,{brands:_nu.brands===undefined?null:_nu.brands});
+  if(_nuRole==='supplier'&&(!_nuSel||!_nuSel.length)){ /* suppliers need brands */ }
+  if(nu && nu.status!=='approved') await api('POST','/admin/approve/'+nu.id,{brands:_nu.brands===undefined?null:_nu.brands, role:_nuRole});
   $('nu-body').innerHTML='<div class="nu-done"><div class="tick">&#10003;</div><div style="font-weight:700;font-size:1rem;">'+adminEsc(name)+' can sign in now</div>'
     +'<div style="font-size:0.82rem;color:var(--ink3);margin-top:0.2rem;">Share these login details with them.</div>'
     +'<div class="nu-creds" id="nu-creds"><div><b>Name</b>'+adminEsc(name)+'</div><div><b>PIN</b>'+adminEsc(pin)+'</div><div><b>Link</b>tenderable.netlify.app</div></div></div>';
@@ -6820,41 +6845,50 @@ function brandAccessSheet(u, title, btnLabel, onSave){
   var all=allBrandNames(), cur=Array.isArray(u.brands)?u.brands.slice():null;
   if(cur===null&&title.indexOf('Approve')===0&&u.company){ var c=all.find(function(b){ return brandSquash(b)===brandSquash(u.company); }); if(c) cur=[c]; }
   var sel=cur===null?null:cur.map(function(b){ return all.find(function(x){return brandSquash(x)===brandSquash(b);})||b; });
-  var bg=csSheet('<h3>'+title+'</h3><p class="sub">Which brands can '+msgEsc(u.name.split(' ')[0])+' see and work on? '+(u.company?'They asked for <b>'+msgEsc(u.company)+'</b>.':'')+'</p>'
+  var role=isSupplier(u)?'supplier':'buyer';
+  var bg=csSheet('<h3>'+title+'</h3>'
+    +'<div class="lbl" style="margin-top:0.4rem;">Account type</div><div class="acct-seg"><button data-role="buyer">Internal<small>Full access to their brands</small></button><button data-role="supplier">Supplier<small>View only, their brands</small></button></div>'
+    +'<div class="lbl">Brands</div><p class="sub" style="margin:0 0 0.5rem;">Which brands can '+msgEsc(u.name.split(' ')[0])+' see? '+(u.company?(isSupplier(u)?'Company: ':'They asked for ')+'<b>'+msgEsc(u.company)+'</b>.':'')+'</p>'
     +'<div class="chips" id="ba-all"><button class="filter-chip" data-all="1">&#127760; All brands</button></div>'
     +'<div class="lbl">Or pick brands</div><div class="chips" id="ba-list">'+all.map(function(b){ return '<button class="filter-chip" data-v="'+msgEsc(b)+'">'+msgEsc(b)+'</button>'; }).join('')+'</div>'
     +'<p class="sub" id="ba-note" style="margin-top:0.6rem;"></p>'
     +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="ba-save">'+btnLabel+'</button></div>');
   function draw(){
+    bg.querySelectorAll('[data-role]').forEach(function(b){ b.classList.toggle('on', b.dataset.role===role); });
+    if(role==='supplier'&&sel===null) sel=[];
+    bg.querySelector('#ba-all').style.display=role==='supplier'?'none':'';
     bg.querySelector('[data-all]').classList.toggle('active', sel===null);
     bg.querySelectorAll('#ba-list .filter-chip').forEach(function(b){ b.classList.toggle('active', sel!==null&&sel.indexOf(b.dataset.v)>=0); });
-    bg.querySelector('#ba-note').textContent= sel===null?'All brands, including any added later.':(sel.length?sel.length+' brand'+(sel.length!==1?'s':'')+' — they won’t see anything else.':'Pick at least one brand.');
+    bg.querySelector('#ba-note').textContent= sel===null?'All brands, including any added later.':(sel.length?sel.length+' brand'+(sel.length!==1?'s':'')+' — they won’t see anything else'+(role==='supplier'?', and can’t edit anything.':'.'):'Pick at least one brand.');
     bg.querySelector('#ba-save').disabled= sel!==null&&!sel.length;
   }
   bg.querySelector('[data-all]').onclick=function(){ sel=(sel===null)?[]:null; draw(); };
+  bg.querySelectorAll('[data-role]').forEach(function(b){ b.onclick=function(){ role=b.dataset.role; draw(); }; });
   bg.querySelectorAll('#ba-list .filter-chip').forEach(function(b){ b.onclick=function(){ if(sel===null) sel=[]; var i=sel.indexOf(b.dataset.v); if(i>=0) sel.splice(i,1); else sel.push(b.dataset.v); draw(); }; });
-  bg.querySelector('#ba-save').onclick=async function(){ this.disabled=true; this.textContent='Saving…'; var ok=await onSave(sel); if(ok) csCloseSheet(); else { this.disabled=false; this.textContent=btnLabel; } };
+  bg.querySelector('#ba-save').onclick=async function(){ this.disabled=true; this.textContent='Saving…'; var ok=await onSave(sel, role); if(ok) csCloseSheet(); else { this.disabled=false; this.textContent=btnLabel; } };
   draw();
 }
 function adminApprove(uid){
   var u=_adminUsers.find(function(x){return x.id===uid;}); if(!u) return;
-  brandAccessSheet(u,'Approve '+u.name,'Approve',async function(brands){
-    var r=await api('POST','/admin/approve/'+uid,{brands:brands});
-    if(r){ toast(u.name.split(' ')[0]+' approved','success'); renderAdmin($('main-content')); return true; }
+  brandAccessSheet(u,'Approve '+u.name,'Approve',async function(brands,role){
+    var r=await api('POST','/admin/approve/'+uid,{brands:brands,role:role});
+    if(r){ u.role=role; toast(u.name.split(' ')[0]+' approved as '+(role==='supplier'?'a supplier':'internal'),'success'); renderAdmin($('main-content')); return true; }
     toast('Approve failed','error'); return false; });
 }
 function adminBrands(uid){
   var u=_adminUsers.find(function(x){return x.id===uid;}); if(!u) return;
-  brandAccessSheet(u,'Brand access','Save',async function(brands){
-    var r=await api('PUT','/admin/users/'+uid+'/brands',{brands:brands});
-    if(r){ u.brands=brands; toast('Brand access updated','success'); renderAdmin($('main-content')); return true; }
+  brandAccessSheet(u,'Access for '+u.name,'Save',async function(brands,role){
+    var r=await api('PUT','/admin/users/'+uid+'/brands',{brands:brands,role:role});
+    if(r){ u.brands=brands; u.role=role; toast('Access updated','success'); renderAdmin($('main-content')); return true; }
     toast('Couldn’t save — try again shortly','error'); return false; });
 }
 function adminBrandChips(u){
   if(isAdminUser(u)) return '<span class="ba-chip all">Admin &middot; all</span>';
+  var sup=isSupplier(u)?'<span class="ba-chip sup">Supplier &middot; view only</span>':'';
   var b=Array.isArray(u.brands)?u.brands:null;
   var inner=b===null?'<span class="ba-chip all">All brands</span>':b.slice(0,2).map(function(x){ return '<span class="ba-chip">'+adminEsc(x)+'</span>'; }).join('')+(b.length>2?'<span class="ba-chip">+'+(b.length-2)+'</span>':'');
-  return u.status==='approved'?'<button class="ba-btn" onclick="adminBrands(\''+u.id+'\')" title="Change brand access">'+inner+'<span class="ba-edit">&#9998;</span></button>':inner;
+  inner=sup+inner;
+  return u.status==='approved'?'<button class="ba-btn" onclick="adminBrands(\''+u.id+'\')" title="Change access">'+inner+'<span class="ba-edit">&#9998;</span></button>':inner;
 }
 window.adminBrands=adminBrands;
 async function adminReject(uid){ var r=await api('POST','/admin/reject/'+uid); if(r) toast('User rejected'); else toast('Reject failed','error'); renderAdmin($('main-content')); }
