@@ -867,17 +867,6 @@ input, select, textarea { font-family: inherit; }
       <button class="form-close" onclick="document.getElementById('sb-overlay').classList.remove('open')">&#10005;</button>
     </div>
     <div class="form-body" style="padding:1.5rem;">
-      <p style="font-size:0.875rem;color:var(--ink2);margin-bottom:1.25rem;">Choose what to include in the supplier brief:</p>
-      <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.25rem;">
-        <label style="display:flex;align-items:center;gap:0.6rem;font-size:0.875rem;cursor:pointer;padding:0.6rem 0.75rem;border:1px solid var(--line);border-radius:8px;background:var(--line2);">
-          <input type="checkbox" id="sb-cost" style="width:16px;height:16px;cursor:pointer;accent-color:#6366f1;">
-          <span>Include Cost Price</span>
-        </label>
-        <label style="display:flex;align-items:center;gap:0.6rem;font-size:0.875rem;cursor:pointer;padding:0.6rem 0.75rem;border:1px solid var(--line);border-radius:8px;background:var(--line2);">
-          <input type="checkbox" id="sb-qty" style="width:16px;height:16px;cursor:pointer;accent-color:#6366f1;">
-          <span>Include Order Quantity</span>
-        </label>
-      </div>
       <div id="sb-style-picker" style="margin-bottom:1rem;display:none;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
           <label class="form-label" style="margin:0;">Select Styles to Include</label>
@@ -1257,7 +1246,7 @@ function startApp(){
 function buildTopbarNav(){
   var u=G.user; var nav=$('topbar-nav'); nav.innerHTML='';
   var tabs = u.type==='buyer'||u.type==='stakeholder'
-    ? [{id:'board',label:'Range Board'},{id:'pipeline',label:'Pipeline'},{id:'compshop',label:'Comp Shop'},{id:'admin',label:'Admin',admin:true}]
+    ? [{id:'board',label:'Range Board'},{id:'compshop',label:'Comp Shop'},{id:'admin',label:'Admin',admin:true}]
     : [{id:'available',label:'Available'},{id:'active',label:'Active'},{id:'accepted',label:'Accepted'}];
   tabs.forEach(function(t){
     if(t.admin && u.name!=='Harley Killingsworth') return;
@@ -1276,7 +1265,7 @@ function buildTopbarNav(){
 function switchView(v){
   G.view=v;
   // Update nav buttons
-  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.view===v); });
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.view===v || (v==='pipeline'&&b.dataset.view==='board')); }); // Pipeline lives under Range Board
   // Update filter bar view toggle
   var vb=$('view-board'), vp=$('view-pipeline');
   if(vb) vb.classList.toggle('active', v==='board');
@@ -1444,7 +1433,7 @@ function renderBoard(mc){
     var avgLineBuy=styleItems.length>0?(totalUnits/styleItems.length).toFixed(0):0;
     var unitsStr=totalUnits>0?totalUnits.toLocaleString()+' units &bull; Avg line '+parseInt(avgLineBuy).toLocaleString():'';
     html+='<div class="board-section">';
-    html+='<div class="section-header"><span class="section-title">'+label+'</span><span class="section-count">'+styleItems.length+' style'+(styleItems.length!==1?'s':'')+'</span><span class="section-subtotal">Avg cost: '+avgStr+' &bull; Avg retail: '+avgRetailStr+(unitsStr?' &bull; '+unitsStr:'')+'</span></div>';
+    html+='<div class="section-header"><span class="section-title">'+label+'</span><span class="section-count">'+styleItems.length+' style'+(styleItems.length!==1?'s':'')+'</span></div>';
     html+='<div class="card-grid">';
     items.forEach(function(s,si){ html+=styleCard(s,si,allStyles); });
     html+='</div></div>';
@@ -1583,14 +1572,7 @@ function renderPipeline(mc){
       else html+='<div class="kb-card-img-ph">&#127912;</div>';
       html+='<div class="kb-card-body">';
       html+='<div class="kb-card-name">'+(item._isPlaceholder?dev.description:item.description)+'</div>';
-      html+='<div class="kb-card-sub">'+(item.colour||dev.brand||'')+( dev.seasonCode?' &bull; '+dev.seasonCode:'')+'</div>';
-      if(!item._isPlaceholder){
-        html+='<div class="kb-card-meta">';
-        if(item.targetCost) html+='<span class="kb-price">&pound;'+parseFloat(item.targetCost).toFixed(2)+'</span>';
-        if(item.retailPrice) html+='<span class="kb-retail">&pound;'+parseFloat(item.retailPrice).toFixed(2)+'</span>';
-        if(item.storeGrade) html+='<span class="kb-grade">'+item.storeGrade+'</span>';
-        html+='</div>';
-      }
+      html+='<div class="kb-card-sub">'+[item.seasonCode||dev.seasonCode, item._isPlaceholder?'':item.department].filter(Boolean).join(' &bull; ')+'</div>';
       html+='</div></div>';
     });
     html+='</div></div>';
@@ -1629,7 +1611,7 @@ function openDetail(devId){
     var dId=devId; // capture for closure
     var pStageLbl=STAGE_LABELS[p.stage||'inspiration']||'Inspiration';
     var pStageCol={inspiration:'#6366f1',development:'#b45309',sampling:'#0891b2',rangeplan:'#059669',signedoff:'#7c3aed',ordersent:'#0369a1',stocked:'#166534',dropped:'#b91c1c'}[p.stage||'inspiration']||'#6366f1';
-    prodHtml+='<div class="detail-product-row'+(bothConf?' product-row-confirmed':'')+'">'
+    prodHtml+='<div class="detail-product-row">'
       +'<div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:4px;">'
       +'<select style="font-size:0.68rem;font-weight:700;padding:0.1rem 0.4rem;border-radius:10px;border:1px solid '+pStageCol+';color:'+pStageCol+';background:white;cursor:pointer;font-family:inherit;" onchange="window.setProdStage(this,\''+d.id+'\','+pIdx+')">';
     STAGES.forEach(function(st){ prodHtml+='<option value="'+st+'"'+(( p.stage||'inspiration')===st?' selected':'')+'>'+STAGE_LABELS[st]+'</option>'; });
@@ -1640,25 +1622,8 @@ function openDetail(devId){
     // Name + sub
     prodHtml+='<div style="flex:1;">';
     prodHtml+='<div class="detail-product-name">'+(p.description||'')+'</div>';
-    prodHtml+='<div class="detail-product-sub">'+(p.colour||'')+(p.pantone?' <span style="font-size:0.65rem;background:#fdf4ff;color:#7e22ce;padding:0.1rem 0.35rem;border-radius:5px;font-weight:600;">'+p.pantone+'</span>':'')+(p.qty?' &bull; '+parseInt(p.qty).toLocaleString()+' units':'')+(p.storeGrade?' &bull; Grade '+p.storeGrade:'')+(p.intakeMonth?' &bull; '+p.intakeMonth:'')+'</div>';
+    prodHtml+='<div class="detail-product-sub">'+[p.seasonCode, p.department].filter(Boolean).join(' &bull; ')+(p.pantone?' <span style="font-size:0.65rem;background:#fdf4ff;color:#7e22ce;padding:0.1rem 0.35rem;border-radius:5px;font-weight:600;">'+p.pantone+'</span>':'')+'</div>';
     prodHtml+='</div>';
-    // Cost confirm
-    if(isBuyer){
-      prodHtml+='<div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem;flex-shrink:0;">';
-      prodHtml+='<button style="border:2px solid '+(costConf?'#10b981':'var(--line)')+';background:'+(costConf?'#10b981':'white')+';color:'+(costConf?'white':'var(--ink4)')+';border-radius:8px;width:52px;height:30px;font-size:0.7rem;font-weight:700;cursor:pointer;" onclick="window.tcf(this)" data-devid="'+dId+'" data-pidx="'+pIdx+'" data-field="cost">'+(costConf?'&#10003; Cost':'Cost')+'</button>';
-      prodHtml+='<button style="border:2px solid '+(qtyConf?'#6366f1':'var(--line)')+';background:'+(qtyConf?'#6366f1':'white')+';color:'+(qtyConf?'white':'var(--ink4)')+';border-radius:8px;width:52px;height:30px;font-size:0.7rem;font-weight:700;cursor:pointer;" onclick="window.tcf(this)" data-devid="'+dId+'" data-pidx="'+pIdx+'" data-field="qty">'+(qtyConf?'&#10003; Qty':'Qty')+'</button>';
-      // Licensor Approved — only shown when theme is License
-      // Licensor Approved — only shown when theme is License
-      if(isLicDet){
-        prodHtml+='<button style="border:2px solid '+(licConf?'#f59e0b':'var(--line)')+';background:'+(licConf?'#f59e0b':'white')+';color:'+(licConf?'white':'var(--ink4)')+';border-radius:8px;width:80px;height:30px;font-size:0.65rem;font-weight:700;cursor:pointer;white-space:nowrap;" onclick="window.tcf(this)" data-devid="'+dId+'" data-pidx="'+pIdx+'" data-field="licensor">'+(licConf?'&#10003; Licensor Approved':'Licensor Approved')+'</button>';
-      }
-      prodHtml+='</div>';
-    }
-    // Prices
-    var priceHtml='';
-    if(p.targetCost) priceHtml+='<div style="font-size:0.78rem;font-weight:700;color:'+(bothConf?'#059669':'#6366f1')+';">'+(bothConf?'&#128274; ':'')+( (p.targetCost+'').trim().match(/[^0-9.]/)?p.targetCost:'&pound;'+parseFloat((p.targetCost+'').replace(/[^0-9.]/g,'')).toFixed(2))+'</div>';
-    if(p.retailPrice) priceHtml+='<div style="font-size:0.78rem;font-weight:700;color:#10b981;">&pound;'+parseFloat(p.retailPrice).toFixed(2)+'</div>';
-    if(priceHtml) prodHtml+='<div style="text-align:right;flex-shrink:0;min-width:60px;">'+priceHtml+'</div>';
     prodHtml+='</div>';
   });
   prodHtml+='</div>';
@@ -1687,13 +1652,8 @@ function openDetail(devId){
 
   panel.innerHTML=
     '<div class="detail-head"><div class="detail-head-top"><div class="detail-title">'+d.description+'</div><button class="detail-close" onclick="closeDetail()">&#10005;</button></div>'+
-    '<div class="detail-pills">'+detailPill(d.stage||'inspiration')+(d.storeGrade?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">Grade '+d.storeGrade+'</span>':'')+(d.brand?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.brand+'</span>':'')+(d.seasonCode?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.seasonCode+'</span>':'')+(d.theme?'<span class="detail-pill" style="background:#fef3c7;color:#92400e;">'+d.theme+'</span>':'')+'</div></div>'+
+    '<div class="detail-pills">'+detailPill(d.stage||'inspiration')+(d.seasonCode?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.seasonCode+'</span>':'')+'</div></div>'+
     '<div class="detail-body">'+stageBar+agreedSection+imgGrid+
-    '<div class="detail-stats"><div class="detail-stat"><div class="detail-stat-label">Price Target</div><div class="detail-stat-val" style="color:#6366f1;">&pound;'+parseFloat(d.priceTarget||0).toFixed(2)+'</div></div>'+
-    '<div class="detail-stat"><div class="detail-stat-label">Total Qty</div><div class="detail-stat-val">'+devStats(d).totalQty.toLocaleString()+'</div></div>'+
-    '<div class="detail-stat"><div class="detail-stat-label">Lead Time From Order</div><div class="detail-stat-val">'+( d.leadTimeTarget?d.leadTimeTarget+' wks':'&mdash;')+'</div></div>'+
-    '<div class="detail-stat"><div class="detail-stat-label">Supplier</div><div class="detail-stat-val" style="font-size:0.9rem;">'+( d.supplierAllocation||'&mdash;')+'</div></div></div>'+
-    (d.fabric?'<div class="detail-section-title">Fabric</div><div style="background:var(--line2);border-radius:9px;padding:0.85rem;font-size:0.9rem;">'+d.fabric+'</div>':'')+(d.block?'<div class="detail-section-title">Block</div><div style="background:var(--line2);border-radius:9px;padding:0.85rem;font-size:0.9rem;">'+d.block+'</div>':'')+
     ((d.products&&d.products.length>0)?'<div class="detail-section-title">Products ('+(d.products.length)+')</div>'+prodHtml:'')+
     (d.labellingReqs?'<div class="detail-section-title">Notes &amp; Requirements</div><div style="background:var(--line2);border-radius:9px;padding:0.85rem;font-size:0.875rem;line-height:1.6;">'+d.labellingReqs+'</div>':'')+
     '<div class="detail-section-title">Team Comments ('+(comments.length)+')</div>'+commHtml+
@@ -2329,28 +2289,20 @@ function exportRangePDF(){
       if(imgSrc) cards+='<img src="'+imgThumb(imgSrc,480)+'" class="card-img">';
       else cards+='<div class="card-no-img">No image</div>';
       cards+='<span class="stage-badge" style="background:'+sc[0]+';color:'+sc[1]+'">'+stageLbl+'</span>';
-      if(s.storeGrade) cards+='<span class="grade-badge">'+s.storeGrade+'</span>';
       cards+='</div>';
       cards+='<div class="card-info">';
       cards+='<div class="style-name">'+s.description+'</div>';
       cards+='<div class="style-sub">'+dev.description+'</div>';
       cards+='<div class="style-meta">';
-      if(s.colour) cards+='<span class="meta-tag">'+s.colour+'</span>'+(s.pantone?'<span class="meta-tag" style="background:#fdf4ff;color:#7e22ce;font-weight:600;">'+s.pantone+'</span>':'');
-      if(s.intakeMonth) cards+='<span class="meta-tag">'+s.intakeMonth+'</span>';
-      if(s.qty) cards+='<span class="meta-tag">Qty: '+parseInt(s.qty).toLocaleString()+'</span>';
+      if(s.seasonCode||dev.seasonCode) cards+='<span class="meta-tag">'+(s.seasonCode||dev.seasonCode)+'</span>';
+      if(s.department) cards+='<span class="meta-tag">'+s.department+'</span>';
+      if(s.pantone) cards+='<span class="meta-tag" style="background:#fdf4ff;color:#7e22ce;font-weight:600;">'+s.pantone+'</span>';
       cards+='</div>';
-      cards+='<div class="price-row">';
-      if(s.targetCost) cards+='<span class="cost">Cost &pound;'+parseFloat(s.targetCost).toFixed(2)+'</span>';
-      if(s.retailPrice) cards+='<span class="retail">Retail &pound;'+parseFloat(s.retailPrice).toFixed(2)+'</span>';
-      if(s.costConfirmed&&s.qtyConfirmed) cards+='<span class="confirmed-badge">&#10003; Confirmed</span>';
-      cards+='</div>';
-      if(dev.supplierAllocation) cards+='<div class="supplier">'+dev.supplierAllocation+'</div>';
       cards+='</div></div>';
     });
 
     sections+='<div class="category-section">';
     sections+='<div class="cat-header"><span class="cat-title">'+label+'</span><span class="cat-count">'+items.length+' style'+(items.length!==1?'s':'')+'</span>';
-    if(avgCost) sections+='<span class="cat-avg">Avg cost &pound;'+avgCost+' &bull; Avg retail &pound;'+avgRetail+'</span>';
     sections+='</div>';
     sections+='<div class="card-grid">'+cards+'</div>';
     sections+='</div>';
@@ -2413,9 +2365,6 @@ function exportRangePDF(){
       var avgRetail=avgRetailNum.length?(avgRetailNum.reduce(function(a,b){return a+b;},0)/avgRetailNum.length).toFixed(2):null;
       return '<div class="summary-bar">'
         +'<div class="summary-item"><strong>'+nonPH.length+'</strong>Styles</div>'
-        +'<div class="summary-item"><strong>'+totalQty.toLocaleString()+'</strong>Total Units</div>'
-        +(avgCost?'<div class="summary-item"><strong style="color:#6366f1;">&pound;'+avgCost+'</strong>Avg Cost</div>':'')
-        +(avgRetail?'<div class="summary-item"><strong style="color:#059669;">&pound;'+avgRetail+'</strong>Avg Retail</div>':'')
         +'</div>';
     })()+
     sections+
@@ -2456,8 +2405,6 @@ var _sbEmailMode=false;
 function supplierBrief(devId){
   _sbDevId=devId;
   _sbEmailMode=false;
-  document.getElementById('sb-cost').checked=false;
-  document.getElementById('sb-qty').checked=false;
   var sec=document.getElementById('sb-email-section');
   if(sec) sec.style.display='none';
   var btn=document.getElementById('sb-email-btn');
@@ -2477,7 +2424,7 @@ function supplierBrief(devId){
       row.innerHTML=img
         +'<div style="flex:1;min-width:0;">'
         +'<div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+p.description+'</div>'
-        +'<div style="font-size:0.7rem;color:var(--ink3);">'+(p.colour||'')+' &bull; '+(p.storeGrade||'')+' &bull; '+(p.intakeMonth||'')+'</div>'
+        +'<div style="font-size:0.7rem;color:var(--ink3);">'+[p.seasonCode,p.department].filter(Boolean).join(' &bull; ')+'</div>'
         +'</div>'
         +'<input type="checkbox" checked data-sb-pidx="'+i+'" style="width:16px;height:16px;flex-shrink:0;accent-color:#6366f1;">';
       list.appendChild(row);
@@ -2505,10 +2452,9 @@ function sbToggleEmail(){
     _sbEmailMode=true;
     sec.style.display='block';
     var dev=_sbDevId?G.devs.find(function(d){return d.id===_sbDevId;}):null;
-    var supName=dev?(dev.supplierAllocation||'Supplier'):'Supplier';
     var devName=dev?dev.description:'Development';
     document.getElementById('sb-email-body').value=
-      'Hi '+supName+',\n\nPlease find attached the supplier brief for '+devName+'.\n\nPlease review and confirm your ability to meet the specifications and lead time.\n\nMany thanks,\n'+(G.user?G.user.name:'');
+      'Hi,\n\nPlease find attached the supplier brief for '+devName+'.\n\nPlease review and confirm your ability to meet the specifications.\n\nMany thanks,\n'+(G.user?G.user.name:'');
     if(btn) btn.textContent='✉ Send Email';
   } else {
     _sbEmailMode=false;
@@ -2518,8 +2464,7 @@ function sbToggleEmail(){
 window.sbToggleEmail=sbToggleEmail;
 
 function sbGenerate(emailMode){
-  var includeCost=document.getElementById('sb-cost').checked;
-  var includeQty=document.getElementById('sb-qty').checked;
+  var includeCost=false, includeQty=false; // cost and qty are no longer captured
   document.getElementById('sb-overlay').classList.remove('open');
   var devId=_sbDevId; _sbDevId=null;
   _supplierBriefGenerate(devId, includeCost, includeQty, emailMode||false);
@@ -2556,12 +2501,9 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
     styleCards+='<div class="style-info">';
     styleCards+='<div class="style-name">'+p.description+'</div>';
     var meta=[];
-    if(p.colour) meta.push(p.colour+(p.pantone?' • '+p.pantone:''));
-    if(p.category) meta.push(p.category);
-    if(p.department) meta.push(p.department);
     if(p.seasonCode) meta.push(p.seasonCode);
-    if(p.storeGrade) meta.push('Grade '+p.storeGrade);
-    if(p.intakeMonth) meta.push('Intake: '+p.intakeMonth);
+    if(p.department) meta.push(p.department);
+    if(p.pantone) meta.push(p.pantone);
     if(meta.length) styleCards+='<div class="style-meta">'+meta.join(' &bull; ')+'</div>';
     if(includeQty) styleCards+='<div class="style-qty">Qty: <strong>'+(parseInt(p.qty||0)).toLocaleString()+'</strong></div>';
     if(includeCost&&p.targetCost) styleCards+='<div class="style-cost">Target Cost: <strong>&pound;'+parseFloat(p.targetCost).toFixed(2)+'</strong></div>';
@@ -2614,17 +2556,15 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
     '<div class="header">'+
     '<div><div class="logo">Tender<span>able</span></div><div style="font-size:9px;color:#9ca3af;margin-top:2px;">Supplier Development Brief</div></div>'+
     '<div class="header-right"><div class="brief-title">'+d.description+'</div>'+
-    '<div class="brief-sub">'+(d.brand||'')+' &bull; Issued: '+today+'</div></div>'+
+    '<div class="brief-sub">Issued: '+today+'</div></div>'+
     '</div>'+
     // Summary boxes
     '<div class="summary">'+
-    '<div class="sum-box"><div class="sum-label">Category</div><div class="sum-val">'+(prods[0]&&prods[0].category?prods[0].category:d.category||'&mdash;')+'</div></div>'+
-    '<div class="sum-box"><div class="sum-label">Lead Time From Order</div><div class="sum-val">'+(d.leadTimeTarget?d.leadTimeTarget+' wks / '+(d.leadTimeTarget*7)+' days':'&mdash;')+'</div></div>'+
+    '<div class="sum-box"><div class="sum-label">Stage</div><div class="sum-val">'+(STAGE_LABELS[d.stage||'inspiration']||'&mdash;')+'</div></div>'+
     '<div class="sum-box"><div class="sum-label">Total Styles</div><div class="sum-val">'+prods.length+'</div></div>'+
     (includeQty?'<div class="sum-box"><div class="sum-label">Total Units</div><div class="sum-val">'+totalQty.toLocaleString()+'</div></div>':'')+
     '</div>'+
     // Fabric
-    (d.fabric||d.block?'<div class="section-title">Fabric &amp; Construction</div><div class="notes-box"><div class="notes-text">'+(d.fabric||'')+(d.fabric&&d.block?' &bull; ':'')+( d.block?'<strong>Block:</strong> '+d.block:'')+'</div></div>':'')+
     // Styles
     '<div class="section-title">'+(includeQty?'Styles &amp; Quantities':'Styles')+' ('+prods.length+')</div>'+
     '<div class="styles-grid">'+styleCards+'</div>'+
@@ -2634,8 +2574,7 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
     (d.labellingReqs?'<div class="section-title">Notes, Labelling &amp; Requirements</div><div class="notes-box"><div class="notes-text">'+d.labellingReqs+'</div></div>':'')+
     // Footer
     '<div class="footer">'+
-    '<div class="footer-note">'+d.description+' &bull; '+(d.brand||'')+' &bull; Generated '+today+'</div>'+
-    '<div class="footer-note">Retail price not included. All costs subject to confirmation.</div>'+
+    '<div class="footer-note">'+d.description+' &bull; Generated '+today+'</div>'+
     '</div>'+
     '</div>'+
     // Action buttons
