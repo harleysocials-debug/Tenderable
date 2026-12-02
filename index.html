@@ -1377,6 +1377,12 @@ function renderMainContent(){
 }
 
 // ── RANGE BOARD ───────────────────────────────────────────────────────────────
+function groupByDept(styles){
+  var g={}; styles.forEach(function(s){ var k=(!s._isPlaceholder&&s.department)||'__other'; (g[k]=g[k]||[]).push(s); }); return g;
+}
+function deptGroupKeys(g){
+  return Object.keys(g).filter(function(k){return k!=='__other';}).sort().concat(g.__other?['__other']:[]);
+}
 function renderBoard(mc){
   var devs=filteredDevs();
   if(devs.length===0){ mc.innerHTML='<div class="range-board"><div class="empty-state"><div class="empty-state-icon">&#127912;</div><h3>Get designing! ✏️</h3><p>Nothing here yet — hit <strong>+ New Development</strong> to start building your range.</p></div></div>'; return; }
@@ -1417,12 +1423,11 @@ function renderBoard(mc){
 
   if(allStyles.length===0){ mc.innerHTML='<div class="range-board"><div class="empty-state"><div class="empty-state-icon">&#127912;</div><h3>Too niche? 🔍</h3><p>No styles match those filters. Try loosening them up a bit.</p></div></div>'; return; }
 
-  // Group by category
-  var grouped={}; CATS.forEach(function(c){grouped[c]=[];}); grouped.__other=[];
-  allStyles.forEach(function(s){ var cat=s.category||s._dev.category||'Other'; if(grouped[cat]) grouped[cat].push(s); else grouped.__other.push(s); });
+  // Group by Dept (the field captured on the development form); no dept -> Other
+  var grouped=groupByDept(allStyles), groupKeys=deptGroupKeys(grouped);
 
   var html='<div class="range-board">';
-  CATS.concat(['__other']).forEach(function(cat){
+  groupKeys.forEach(function(cat){
     var items=grouped[cat]; if(!items||items.length===0) return;
     var label=cat==='__other'?'Other':cat;
     var styleItems=items.filter(function(s){return !s._isPlaceholder;});
@@ -1654,9 +1659,8 @@ function openDetail(devId){
   panel.innerHTML=
     '<div class="detail-head"><div class="detail-head-top"><div class="detail-title">'+d.description+'</div><button class="detail-close" onclick="closeDetail()">&#10005;</button></div>'+
     '<div class="detail-pills">'+detailPill(d.stage||'inspiration')+(d.brand?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.brand+'</span>':'')+(d.seasonCode?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.seasonCode+'</span>':'')+'</div></div>'+
-    '<div class="detail-body">'+stageBar+agreedSection+imgGrid+
+    '<div class="detail-body">'+stageBar+imgGrid+
     ((d.products&&d.products.length>0)?'<div class="detail-section-title">Products ('+(d.products.length)+')</div>'+prodHtml:'')+
-    (d.labellingReqs?'<div class="detail-section-title">Notes &amp; Requirements</div><div style="background:var(--line2);border-radius:9px;padding:0.85rem;font-size:0.875rem;line-height:1.6;">'+d.labellingReqs+'</div>':'')+
     '<div class="detail-section-title">Team Comments ('+(comments.length)+')</div>'+commHtml+
     '</div>';
 
@@ -1736,7 +1740,7 @@ function openCreateDev(){
 }
 function openEditDev(devId){
   var d=G.devs.find(function(x){return x.id===devId;}); if(!d) return;
-  G.editId=devId; G.formSimple=false;
+  G.editId=devId; G.formSimple=true; // edit uses the same short form as New Development
   G.uploadedFiles=(d.files||[]).filter(function(f){return f.isImage&&f.dataUrl;}).slice();
   G.formProducts=(d.products||[]).map(function(p){return Object.assign({},p);});
   $('form-title').textContent='Edit Development';
@@ -1767,7 +1771,7 @@ function renderFormBody(d){
   }
 
   var html = '<div class="form-grid">';
-  var simple = !d; // New Development: description, images, products only
+  var simple = true; // New and Edit: description, brand, images, products only
   html += '<div class="form-group'+(simple?' full':'')+'"><label class="form-label">Description</label>'+inp('f-desc',d?esc(d.description):'','e.g. License Tee Package')+'</div>';
   html += '<div class="form-group'+(simple?' full':'')+'" style="position:relative;"><label class="form-label">Brand</label><input class="form-input" id="f-brand" autocomplete="off" value="'+(d?esc(d.brand||''):'')+'" placeholder="Start typing to pick a saved brand, or enter a new one"></div>';
   if(!simple) html += '<div class="form-group"><label class="form-label">Theme</label><input class="form-input" id="f-theme" value="'+(d?esc(d.theme||''):'')+'" placeholder="e.g. Japanese, Vintage Sport, Floral"></div>';
@@ -2077,6 +2081,9 @@ function addProductRow(data){
       targetCost: row.querySelector('.product-cost')?row.querySelector('.product-cost').value:'',
       retailPrice: row.querySelector('.product-retail')?row.querySelector('.product-retail').value:'',
       intakeMonth: row.querySelector('.product-intake')?row.querySelector('.product-intake').value:'',
+      seasonCode: row.querySelector('.product-season')?row.querySelector('.product-season').value:'',
+      stage: row.querySelector('.product-stage')?row.querySelector('.product-stage').value:'inspiration',
+      pantone: row.querySelector('.product-pantone')?row.querySelector('.product-pantone').value:'',
       image: row.querySelector('div[data-imgurl]')?row.querySelector('div[data-imgurl]').getAttribute('data-imgurl'):null
     };
     // Append new row then move it after current row
@@ -2185,14 +2192,14 @@ async function submitDev(){
     var pd=row.querySelector('.product-dept');
     var ps=row.querySelector('.product-season');
     var pant=row.querySelector('.product-pantone');
-    var pStage=row.querySelector('.product-stage'); products.push({description:name,colour:co?co.value:'',pantone:pant?pant.value.trim():'',stage:pStage?pStage.value:'inspiration',qty:parseInt(q?q.value:0)||0,targetCost:parseFloat(tc?tc.value:0)||0,retailPrice:parseFloat(rp?rp.value:0)||0,storeGrade:gr?gr.value:'',intakeMonth:im?im.value:'',category:pc?pc.value:'',department:pd?pd.value:'',seasonCode:ps?ps.value:'',image:imgWrap?imgWrap.getAttribute('data-imgurl')||null:null});
+    var pStage=row.querySelector('.product-stage'); products.push({description:name,pantone:pant?pant.value.trim():'',stage:pStage?pStage.value:'inspiration',department:pd?pd.value:'',seasonCode:ps?ps.value:'',image:imgWrap?imgWrap.getAttribute('data-imgurl')||null:null});
   });
   function fv(id){ var el=$(id); return el?el.value.trim():undefined; } // undefined = not on this form, not sent
   var body={
     description:desc,brand:fv('f-brand'),seasonCode:null,theme:fv('f-theme'),
     stage:$('f-stage')?($('f-stage').value||'inspiration'):(G.editId?undefined:'inspiration'),storeGrade:null,department:null,category:null,
     supplierAllocation:$('f-supplier')?($('f-supplier').value.trim()||null):undefined,fabric:fv('f-fabric'),block:fv('f-block'),
-    priceTarget: products.length>0 ? products.reduce(function(s,p){return s+parseFloat((p.targetCost+'').replace(/[^0-9.]/g,'')||0);},0)/products.length : 0, orderQty:0,
+
     leadTimeTarget:$('f-lead')?(parseInt($('f-lead').value)||null):undefined,labellingReqs:fv('f-notes'),
     files:G.uploadedFiles,products:products
   };
@@ -2294,9 +2301,8 @@ function exportRangePDF(){
     prods.forEach(function(p){ allStyles.push(Object.assign({},p,{_dev:dev,category:p.category||dev.category||'Other'})); });
   });
 
-  // Group by category
-  var grouped={}; CATS.forEach(function(c){grouped[c]=[];}); grouped.__other=[];
-  allStyles.forEach(function(s){ var cat=s.category||s._dev.category||'Other'; if(grouped[cat]) grouped[cat].push(s); else grouped.__other.push(s); });
+  // Group by Dept, same as the board
+  var grouped=groupByDept(allStyles);
 
   // Build active filter summary
   var filterSummary=[];
@@ -2319,8 +2325,7 @@ function exportRangePDF(){
 
   // Build HTML sections
   var sections='';
-  var allCats=CATS.concat(['__other']);
-  allCats.forEach(function(cat){
+  deptGroupKeys(grouped).forEach(function(cat){
     var items=grouped[cat]; if(!items||!items.length) return;
     var label=cat==='__other'?'Other':cat;
     var costs=items.filter(function(s){return !s._isPlaceholder&&s.targetCost;});
@@ -2624,8 +2629,6 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
     '<div class="styles-grid">'+styleCards+'</div>'+
     // Total
     (includeQty?'<div class="total-row"><div><div class="total-label">TOTAL ORDER QUANTITY</div></div><div class="total-val">'+totalQty.toLocaleString()+' units</div></div>':'')+
-    // Notes
-    (d.labellingReqs?'<div class="section-title">Notes, Labelling &amp; Requirements</div><div class="notes-box"><div class="notes-text">'+d.labellingReqs+'</div></div>':'')+
     // Footer
     '<div class="footer">'+
     '<div class="footer-note">'+d.description+' &bull; Generated '+today+'</div>'+
@@ -2641,10 +2644,9 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
 
   // Email mode — open Outlook with blank To (user fills in manually)
   if(emailMode){
-    var _supName2=d.supplierAllocation||'Supplier';
     var _subject2=encodeURIComponent('Supplier Brief — '+d.description);
     var _bodyTa2=document.getElementById('sb-email-body');
-    var _rawBody2=(_bodyTa2&&_bodyTa2.value)?_bodyTa2.value:'Hi '+_supName2+',\n\nPlease find attached the supplier brief for '+d.description+'.\n\nMany thanks,\n'+G.user.name;
+    var _rawBody2=(_bodyTa2&&_bodyTa2.value)?_bodyTa2.value:'Hi,\n\nPlease find attached the supplier brief for '+d.description+'.\n\nMany thanks,\n'+G.user.name;
     var _body2=encodeURIComponent(_rawBody2);
     var _a=document.createElement('a');
     _a.href='mailto:?subject='+_subject2+'&body='+_body2;
