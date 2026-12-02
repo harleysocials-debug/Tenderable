@@ -1541,6 +1541,9 @@ function switchView(v){
   } else {
     $('filter-bar').classList.add('hidden');
   }
+  // + New Development only lives on the Range Board
+  var canCreate=G.user&&(G.user.type==='buyer'||G.user.type==='stakeholder');
+  $('new-dev-btn').classList.toggle('hidden', !(canCreate&&(v==='board'||v==='pipeline')));
   renderMainContent();
 }
 function setView(v){ switchView(v); }
