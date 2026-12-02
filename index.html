@@ -1653,7 +1653,7 @@ function openDetail(devId){
 
   panel.innerHTML=
     '<div class="detail-head"><div class="detail-head-top"><div class="detail-title">'+d.description+'</div><button class="detail-close" onclick="closeDetail()">&#10005;</button></div>'+
-    '<div class="detail-pills">'+detailPill(d.stage||'inspiration')+(d.seasonCode?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.seasonCode+'</span>':'')+'</div></div>'+
+    '<div class="detail-pills">'+detailPill(d.stage||'inspiration')+(d.brand?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.brand+'</span>':'')+(d.seasonCode?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.seasonCode+'</span>':'')+'</div></div>'+
     '<div class="detail-body">'+stageBar+agreedSection+imgGrid+
     ((d.products&&d.products.length>0)?'<div class="detail-section-title">Products ('+(d.products.length)+')</div>'+prodHtml:'')+
     (d.labellingReqs?'<div class="detail-section-title">Notes &amp; Requirements</div><div style="background:var(--line2);border-radius:9px;padding:0.85rem;font-size:0.875rem;line-height:1.6;">'+d.labellingReqs+'</div>':'')+
@@ -1769,8 +1769,8 @@ function renderFormBody(d){
   var html = '<div class="form-grid">';
   var simple = !d; // New Development: description, images, products only
   html += '<div class="form-group'+(simple?' full':'')+'"><label class="form-label">Description</label>'+inp('f-desc',d?esc(d.description):'','e.g. License Tee Package')+'</div>';
+  html += '<div class="form-group'+(simple?' full':'')+'" style="position:relative;"><label class="form-label">Brand</label><input class="form-input" id="f-brand" autocomplete="off" value="'+(d?esc(d.brand||''):'')+'" placeholder="Start typing to pick a saved brand, or enter a new one"></div>';
   if(!simple) html += '<div class="form-group"><label class="form-label">Theme</label><input class="form-input" id="f-theme" value="'+(d?esc(d.theme||''):'')+'" placeholder="e.g. Japanese, Vintage Sport, Floral"></div>';
-  if(!simple) html += '<div class="form-group"><label class="form-label">Brand</label>'+sel('f-brand',BRANDS,d?d.brand:'',false)+'</div>';
   // Category moved to style level
   var gradeOptions = [''].concat(GRADES);
   // Store grade moved to individual style rows
@@ -1802,6 +1802,7 @@ function renderFormBody(d){
   html += '<button type="button" class="add-row-btn" onclick="addProductRow()">+ Add Product / Colourway</button>';
 
   fb.innerHTML = html;
+  attachSuggestDropdown($('f-brand'), savedBrands, function(){});
   renderFormPreviews();
   renderFormProducts();
 }
@@ -2110,7 +2111,16 @@ function savedPantones(){
   document.querySelectorAll('#f-products .product-pantone').forEach(function(el){ add(el.value); });
   return out.sort(function(a,b){ return a.localeCompare(b); });
 }
-function attachPantoneDropdown(inp, onPick){
+function savedBrands(){
+  var seen={}, out=[];
+  function add(v){ v=(v||'').trim(); var k=v.toLowerCase(); if(v&&!seen[k]){ seen[k]=1; out.push(v); } }
+  BRANDS.forEach(add);
+  (G.devs||[]).forEach(function(d){ add(d.brand); });
+  return out.sort(function(a,b){ return a.localeCompare(b); });
+}
+function attachPantoneDropdown(inp, onPick){ attachSuggestDropdown(inp, savedPantones, onPick); }
+// Type-ahead dropdown: lists sourceFn() values; typing narrows to ones that start with the text.
+function attachSuggestDropdown(inp, sourceFn, onPick){
   var box=document.createElement('div');
   box.className='pantone-dd';
   box.style.cssText='display:none;position:absolute;top:100%;left:0;right:0;z-index:50;margin-top:2px;background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.12);max-height:220px;overflow-y:auto;';
@@ -2118,7 +2128,7 @@ function attachPantoneDropdown(inp, onPick){
   var items=[], active=-1;
   function render(){
     var q=inp.value.trim().toLowerCase();
-    items=savedPantones().filter(function(v){ return v.toLowerCase()!==q && (!q || v.toLowerCase().indexOf(q)===0); });
+    items=sourceFn().filter(function(v){ return v.toLowerCase()!==q && (!q || v.toLowerCase().indexOf(q)===0); });
     active=-1;
     if(!items.length){ box.style.display='none'; return; }
     box.innerHTML=items.map(function(v,i){
@@ -2598,7 +2608,7 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
     '<div class="conf-banner">CONFIDENTIAL &mdash; FOR SUPPLIER USE ONLY &mdash; NOT FOR DISTRIBUTION</div>'+
     // Header
     '<div class="header">'+
-    '<div><div class="logo">Tender<span>able</span></div><div style="font-size:9px;color:#9ca3af;margin-top:2px;">Supplier Development Brief</div></div>'+
+    '<div><div class="logo">Tender<span>able</span></div><div style="font-size:9px;color:#9ca3af;margin-top:2px;">Supplier Development Brief'+(d.brand?' for '+d.brand:'')+'</div></div>'+
     '<div class="header-right"><div class="brief-title">'+d.description+'</div>'+
     '<div class="brief-sub">Issued: '+today+'</div></div>'+
     '</div>'+
