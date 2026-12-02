@@ -5087,7 +5087,6 @@ function buildCompShopCard(shop){
       +'<button data-act="del" class="danger">&#128465; Delete trip</button></div>':'')
     +'</div></div>'
     +'<div class="cs-trip-meta">'+(online?'<span class="csl-online">&#127760; Online</span> ':(shop.location?'&#128205; '+msgEsc(shop.location)+' &bull; ':''))+dateStr+' &bull; <b>'+n+'</b> photo'+(n!==1?'s':'')+'</div>'
-    +(acts.length?'<div class="csl-acts">'+acts.map(function(a){ return '<span class="cs-flag '+a[2]+'">'+a[0]+' '+a[1]+'</span>'; }).join('')+'</div>':'')
     +(shop.last_added?'<div class="csl-upd">Updated '+csAgo(shop.last_added)+'</div>':'')
     +'</div>';
   card.onclick=function(e){
@@ -5186,7 +5185,6 @@ function renderCompShopDetail(mc){
   var monthsUsed=uniq('visit_month');
   var monthLabel=function(k){ var p=k.split('-'); return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'short',year:'numeric'}); };
   var groups=[['store','Store',uniq('store')],['cat','Category',uniq('category')],['colour','Colour',uniq('colour')],['type','Type',uniq('type')],['theme','Theme',uniq('theme')],
-    ['flag','Action',Object.keys(FLAG_LABELS).filter(function(k){ return G.compImages.some(function(i){ return (i.action_flag||'reference')===k; }); }),function(k){return FLAG_LABELS[k];}],
     ['imgMonth','Month',monthsUsed,monthLabel]];
   var show=G.compImages.filter(function(img){
     if(f.store && img.store!==f.store) return false;
@@ -5228,7 +5226,6 @@ function renderCompShopDetail(mc){
   selectBar.className='cs-select-bar'; selectBar.id='cs-select-bar'; selectBar.style.display='none';
   selectBar.innerHTML='<span class="cs-select-bar-text" id="cs-select-count">0 selected</span>'
     +'<button class="btn btn-ghost btn-sm" onclick="csOpenTagSheet(G._csSelected.slice(),false)">&#127991; Tag</button>'
-    +'<button class="btn btn-ghost btn-sm" onclick="csOpenActionSheet()">&#9873; Action</button>'
     +'<button class="btn btn-ghost btn-sm" onclick="exportSelectedPDF()">&#128196; PDF</button>'
     +'<button class="btn btn-ghost btn-sm" style="color:#b91c1c;" onclick="csDeleteSelected()">&#128465;</button>'
     +'<button class="btn btn-ghost btn-sm" onclick="clearSelection()">&#10005;</button>';
@@ -5278,7 +5275,6 @@ function buildCompImageCard(img){
   var flag=img.action_flag||'reference';
   if((G._csSelected||[]).indexOf(img.id)>=0) card.classList.add('selected');
   card.innerHTML='<div class="cs-tick-wrap"><div class="cs-tick" data-imgid="'+img.id+'" onclick="toggleCsSelect(event,this.dataset.imgid)" title="Select"><span class="cs-tick-check">&#10003;</span></div></div>'
-    +'<span class="cs-flag '+flag+' cs-flag-on-img">'+(FLAG_LABELS[flag]||'Reference')+'</span>'
     +'<div class="cs-img-card-img-wrap" onclick="csCardTap(event,\''+img.id+'\')" title="Open">'+(img.image_data?'<img src="'+imgThumb(img.image_data,480)+'" loading="lazy">':'')+'</div>'
     +'<div class="cs-img-body" onclick="csCardTap(event,\''+img.id+'\')" style="cursor:pointer;">'
     +'<div class="cs-img-head"><div class="cs-img-store">'+(img.store?msgEsc(img.store):'<span style="color:var(--ink4);font-weight:600;">No store</span>')+'</div>'+(img.price?'<div class="cs-img-price">'+msgEsc(img.price)+'</div>':'')+'</div>'
@@ -5463,7 +5459,6 @@ function csEditRender(){
         +'<div class="cse-hint">Tap to zoom'+(n>1?' &bull; swipe for next':'')+'</div>'
       +'</div>'
       +'<div class="cse-form">'
-        +'<div class="cse-flags">'+Object.keys(FLAG_LABELS).map(function(k){ return '<button class="cs-flag '+k+(flag===k?' on':'')+'" data-flag="'+k+'">'+(flag===k?'&#10003; ':'')+FLAG_LABELS[k]+'</button>'; }).join('')+'</div>'
         +(prevImg&&(prevImg.store||prevImg.category)?'<button class="cse-copy" onclick="csCopyPrev()">&#8635; Same tags as previous photo <span>('+msgEsc([prevImg.store,prevImg.category].filter(Boolean).join(' · '))+')</span></button>':'')
         +field('store','Store','e.g. Primark, Zara')
         +field('category','Category','e.g. Shorts, Swim')
@@ -5646,7 +5641,7 @@ function exportCompShopPDFImages(shop, images, label){
       +(img.store?'<div style="font-size:10px;font-weight:700;color:#6366f1;margin-bottom:4px;">&#128205; '+img.store+'</div>':'')
       +(badges?'<div style="margin-bottom:5px;">'+badges+'</div>':'')
       +(img.notes?'<div style="font-size:11px;color:#374151;line-height:1.5;margin-bottom:6px;">'+img.notes+'</div>':'')
-      +'<span style="display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:'+(flagColors[flag]||'#f3f4f6')+';color:'+(flagTxt[flag]||'#374151')+'">'+(FLAG_LABELS[flag]||'Reference')+'</span>'
+
       +'</div></div>';
   }).join('');
 
@@ -5713,7 +5708,7 @@ function exportCompShopPDF_unused(){
       +'<div style="padding:10px 12px;">'
       +(img.store?'<div style="font-size:10px;font-weight:700;color:#6366f1;margin-bottom:4px;">&#128205; '+img.store+'</div>':'')
       +(img.notes?'<div style="font-size:11px;color:#374151;line-height:1.5;margin-bottom:6px;white-space:pre-wrap;">'+img.notes+'</div>':'')
-      +'<span style="display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:'+( flagColors[flag]||'#f3f4f6')+';color:'+(flagTxt[flag]||'#374151')+'">'+(FLAG_LABELS[flag]||'Reference')+'</span>'
+
       +'</div></div>';
   }).join('');
 
