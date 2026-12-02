@@ -3161,6 +3161,43 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
 window.supplierBrief=supplierBrief;
 
 
+// ── UPDATE CHECK ─────────────────────────────────────────────────────
+// Phones (especially home-screen icons) can keep an old copy of the app.
+// Fingerprint the published page on load, re-check when the app is reopened
+// or every few minutes, and offer a one-tap update when it has changed.
+(function(){
+  var base=null, shown=false;
+  // Fingerprint of the app's own code: the inline scripts, as written in the page
+  function codeOf(doc){ return Array.prototype.map.call(doc.querySelectorAll('script:not([src])'),function(x){ return x.textContent; }).join('\n/*--*/\n'); }
+  function fp(t){ var h=0; for(var i=0;i<t.length;i++){ h=((h<<5)-h+t.charCodeAt(i))|0; } return h+':'+t.length; }
+  function fetchPage(){ return fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():null; }).catch(function(){ return null; }); }
+  function check(){
+    if(shown) return;
+    fetchPage().then(function(t){
+      if(!t) return;
+      var f=fp(codeOf(new DOMParser().parseFromString(t,'text/html')));
+      if(base===null) base=window._appCodeFp;
+      if(base&&f!==base) showBar();
+    });
+  }
+  function showBar(){
+    shown=true;
+    var b=document.createElement('div');
+    b.id='update-bar';
+    b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#0c0f14;color:white;border-radius:999px;padding:0.55rem 0.6rem 0.55rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:0.82rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-width:calc(100vw - 20px);';
+    b.innerHTML='<span>Tenderable has been updated</span><button style="background:#6366f1;color:white;border:none;border-radius:999px;padding:0.4rem 0.9rem;font:inherit;font-weight:700;cursor:pointer;">Update</button>';
+    b.querySelector('button').onclick=function(){ location.replace(location.pathname+'?u='+Date.now()); };
+    document.body.appendChild(b);
+  }
+  // Fingerprint the code we're running once the page has loaded, then check the published copy
+  function start(){ window._appCodeFp=fp(codeOf(document)); check(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else setTimeout(start,0);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') check(); });
+  setInterval(check, 5*60*1000);
+  // Tidy the ?u= / ?v= marker off the address after an update
+  if(/[?&]u=\d+/.test(location.search)) try{ history.replaceState(null,'',location.pathname); }catch(e){}
+})();
+
 // ── PDF BUILDER ───────────────────────────────────────────────────────
 // Lays out A4 PDFs directly with jsPDF (sharp text, rows never split across
 // pages, page numbers) instead of screenshotting the HTML page.
