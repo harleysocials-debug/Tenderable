@@ -1199,6 +1199,7 @@ async function loadData(){
   if(dRes&&dRes.developments&&dRes.developments.length>=0) G.devs=dRes.developments;
   try { await loadDirectMessages(); } catch(e) { console.warn('Messages not loaded:', e.message); }
 
+  try { var ptRes=await api('GET','/pantones'); G.pantones=(ptRes&&ptRes.pantones)||[]; } catch(e){ G.pantones=[]; }
   try { var csRes=await api('GET','/comp-shops'); if(csRes&&csRes.shops) G.compShops=csRes.shops; } catch(e){}
   if(dRes&&dRes.devComments) G.devComments=dRes.devComments;
   if(tRes&&tRes.tenders) G.tenders=tRes.tenders.map(function(t){ return Object.assign({},t,{deadlineDate:new Date(t.deadlineDate)}); });
@@ -2101,11 +2102,11 @@ function addProductRow(data){
   $('f-products').appendChild(row);
 }
 // ── PANTONE DROPDOWN ─────────────────────────────────────────────
-// Suggests Pantones already saved on any development; typing narrows to ones that start with the text.
+// Suggests Pantones from the saved Pantone list (started fresh 2 Dec 2026); typing narrows to ones that start with the text.
 function savedPantones(){
   var seen={}, out=[];
   function add(v){ v=(v||'').trim(); var k=v.toLowerCase(); if(v&&!seen[k]){ seen[k]=1; out.push(v); } }
-  (G.devs||[]).forEach(function(d){ (d.products||[]).forEach(function(p){ add(p.pantone); }); });
+  (G.pantones||[]).forEach(add);
   document.querySelectorAll('#f-products .product-pantone').forEach(function(el){ add(el.value); });
   return out.sort(function(a,b){ return a.localeCompare(b); });
 }
