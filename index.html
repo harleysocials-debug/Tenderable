@@ -2672,12 +2672,12 @@ function openDetail(devId){
   var actions='<div class="detail-actions">';
   if(isBuyer){
     actions+='<button class="btn btn-primary btn-sm" onclick="openEditDev(\''+devId+'\')" >&#9999; Edit</button>';
-    actions+='<button class="btn btn-sm" onclick="shareDev(\''+devId+'\')" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;">&#9992;&#65039; Send</button>';
+    actions+='<button class="btn btn-sm" onclick="shareDev(\''+devId+'\')" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;">&#9992;&#65039; Send Message</button>';
     actions+='<button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Supplier Brief</button>';
     // Send to Tender and Agreed Offline removed
     actions+='<button class="btn btn-danger btn-sm" onclick="deleteDev(\''+devId+'\')">&#128465; Delete</button>';
   } else if(isSupplier(u)){
-    actions+='<span class="ro-note">View only</span><button class="btn btn-sm" onclick="shareDev(\''+devId+'\')" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;">&#9992;&#65039; Send</button><button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Download brief</button>';
+    actions+='<span class="ro-note">View only</span><button class="btn btn-sm" onclick="shareDev(\''+devId+'\')" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;">&#9992;&#65039; Send Message</button><button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Download brief</button>';
   }
   actions+='</div>';
   panel.innerHTML+=actions;
@@ -3926,7 +3926,7 @@ function updateBriefBar(){
       +'<button class="bb-done" onclick="exitSelectMode()" title="Stop selecting">Done</button></div>'
     +'<div class="bb-links"><button class="bb-link" onclick="briefSelectAllShown()">Select all shown</button>'
       +(n?'<button class="bb-link" onclick="G.briefSel=[];renderMainContent();updateBriefBar();">Clear</button>':'')+'</div>'
-    +'<div class="bb-actions"><button class="ghost" '+(n?'':'disabled ')+'onclick="shareFromBoard()">&#9992;&#65039; Send</button>'
+    +'<div class="bb-actions"><button class="ghost" '+(n?'':'disabled ')+'onclick="shareFromBoard()">&#9992;&#65039; Send Message</button>'
       +'<button class="go" '+(n?'':'disabled ')+'onclick="openBriefReview()">Create brief &#8594;</button></div>';
   bar.classList.add('on');
 }
@@ -4165,7 +4165,7 @@ async function shareStyles(refStrs){
   var bg=csSheet('<h3>Send '+(refs.length===1?'this style':refs.length+' styles')+'</h3><div class="share-thumbs" id="sh-thumbs"></div>'
     +'<div class="lbl">To</div><input class="form-input" id="sh-to" placeholder="Type a name" autocomplete="off"><div class="share-people" id="sh-people"></div>'
     +'<div class="lbl">Message <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div><textarea class="form-input" id="sh-text" rows="3" placeholder="e.g. Love these designs mate 😍"></textarea>'
-    +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="sh-send" disabled>&#9992;&#65039; Send</button></div>');
+    +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="sh-send" disabled>&#9992;&#65039; Send Message</button></div>');
   var to=bg.querySelector('#sh-to'), list=bg.querySelector('#sh-people'), send=bg.querySelector('#sh-send'), th=bg.querySelector('#sh-thumbs');
   function drawThumbs(){
     th.innerHTML=refs.map(function(s,k){ var a=s.split('~'), rs=resolveStyle({devId:a[0],idx:+a[1],name:decodeURIComponent(a[2]||'')}), img=styleImg(rs);
@@ -4190,7 +4190,7 @@ async function shareStyles(refStrs){
     var note=bg.querySelector('#sh-text').value.trim(), msg='[[styles:'+refs.join(',')+']]'+(note?'\n'+note:'');
     var res=await api('POST','/direct-messages',{toUserId:sel.id,toUserName:sel.name,message:msg});
     if(res){ G_msgs.push({id:res.id,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:sel.id,to_user_name:sel.name,message:msg,created_at:new Date().toISOString(),read_at:null}); csCloseSheet(); toast('Sent to '+sel.name.split(' ')[0],'success'); if(G.selectMode&&window._shareFromBoard){ window._shareFromBoard=false; } }
-    else { send.disabled=false; send.innerHTML='&#9992;&#65039; Send'; toast('Couldn’t send — try again','error'); }
+    else { send.disabled=false; send.innerHTML='&#9992;&#65039; Send Message'; toast('Couldn’t send — try again','error'); }
   };
 }
 function shareOneStyle(devId, idx){ shareStyles([styleRef(devId, idx)]); }
