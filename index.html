@@ -726,6 +726,51 @@ input, select, textarea { font-family: inherit; }
 .cs-edit-head { padding:1.1rem 1.25rem; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
 .cs-edit-body { padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; }
 .cs-edit-foot { padding:0.85rem 1.25rem; border-top:1px solid var(--line); display:flex; gap:0.5rem; justify-content:flex-end; }
+/* ── Comp Shop layout v2 ── */
+.cs-wrap { width:100%; box-sizing:border-box; }
+.cs-list-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.25rem; }
+.cs-list-tools { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; }
+.cs-search { padding:0.5rem 0.8rem; border:1px solid var(--line); border-radius:9px; font:inherit; font-size:0.85rem; min-width:220px; background:white; }
+.cs-grid { grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); margin-top:0; }
+.cs-trip-cover { display:grid; grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr; gap:2px; height:190px; background:var(--line2); }
+.cs-trip-cover .c0 { grid-row:1 / span 2; }
+.cs-trip-cover div { overflow:hidden; background:var(--line2); display:flex; align-items:center; justify-content:center; color:var(--ink4); font-size:1.4rem; }
+.cs-trip-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+.cs-trip-foot { display:flex; align-items:center; justify-content:space-between; margin-top:0.5rem; }
+.cs-detail-head { justify-content:space-between; }
+.cs-detail-title-wrap { display:flex; align-items:center; gap:0.75rem; min-width:0; }
+.cs-detail-sub { font-size:0.75rem; color:var(--ink3); margin-top:0.15rem; }
+.cs-detail-actions { display:flex; gap:0.5rem; align-items:center; }
+.cs-count { font-size:0.75rem; color:var(--ink3); margin-left:auto; }
+.cs-images-wrap { max-width:none; width:100%; box-sizing:border-box; }
+.cs-masonry { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:0.9rem; }
+@media(max-width:900px){ .cs-masonry{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));} }
+@media(max-width:580px){ .cs-masonry{grid-template-columns:repeat(2,1fr);} .cs-search{min-width:0;flex:1;} }
+.cs-img-card { border-width:1px; border-radius:12px; }
+.cs-img-card.selected { border-color:#6366f1; box-shadow:0 0 0 2px #6366f1; }
+.cs-img-card-img-wrap { padding-top:125%; cursor:zoom-in; }
+.cs-img-card .cs-flag-on-img { position:absolute; top:8px; right:8px; z-index:4; box-shadow:0 1px 3px rgba(0,0,0,0.15); }
+.cs-img-card .cs-tick-wrap { opacity:0; transition:opacity 0.15s; }
+.cs-img-card:hover .cs-tick-wrap, .cs-img-card.selected .cs-tick-wrap, .cs-selecting .cs-tick-wrap { opacity:1; }
+.cs-img-head { display:flex; justify-content:space-between; gap:0.5rem; align-items:baseline; }
+.cs-img-store { color:var(--ink); font-size:0.82rem; margin-bottom:0.25rem; }
+.cs-img-price { font-size:0.8rem; font-weight:700; color:#065f46; white-space:nowrap; }
+.cs-img-tags { font-size:0.7rem; color:var(--ink3); margin-bottom:0.35rem; }
+.cs-img-notes { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; white-space:normal; font-size:0.78rem; }
+.cs-img-actions { margin-top:0.5rem; opacity:0; transition:opacity 0.15s; }
+.cs-img-card:hover .cs-img-actions { opacity:1; }
+@media(hover:none){ .cs-img-actions, .cs-img-card .cs-tick-wrap { opacity:1; } }
+.cs-img-body { position:relative; }
+.cs-select-bar { position:fixed; left:50%; bottom:1.25rem; transform:translateX(-50%); z-index:150; border:1px solid #c7d2fe; border-radius:12px; box-shadow:var(--shadow-lg); padding:0.6rem 0.9rem; }
+.cs-drop-overlay { position:fixed; inset:0; z-index:250; background:rgba(99,102,241,0.12); border:3px dashed #6366f1; display:none; align-items:center; justify-content:center; pointer-events:none; }
+.cs-drop-overlay.on { display:flex; }
+.cs-drop-overlay div { background:white; padding:1rem 1.5rem; border-radius:12px; font-weight:700; color:#4f46e5; box-shadow:var(--shadow-lg); }
+.cs-upload-status { max-width:none; margin:0 0 1rem; padding:0.6rem 0.9rem; border-radius:9px; background:#eef2ff; color:#4f46e5; font-size:0.82rem; font-weight:600; }
+.cs-edit-box { max-width:860px; }
+.cs-edit-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); }
+.cs-edit-preview { background:#0c0f14; display:flex; align-items:center; justify-content:center; min-height:320px; max-height:75vh; }
+.cs-edit-preview img { max-width:100%; max-height:75vh; object-fit:contain; display:block; }
+@media(max-width:720px){ .cs-edit-split{grid-template-columns:1fr;} .cs-edit-preview{min-height:0;max-height:38vh;} .cs-edit-preview img{max-height:38vh;} }
 
 /* ── MOBILE LOGIN FIX ────────────────────────────────── */
 #login-page { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box; }
@@ -919,7 +964,9 @@ input, select, textarea { font-family: inherit; }
       <div style="font-weight:800;font-size:0.95rem;">Edit Image</div>
       <button class="detail-close" onclick="csEditClose()">&#10005;</button>
     </div>
-    <div class="cs-edit-body" style="max-height:70vh;overflow-y:auto;">
+    <div class="cs-edit-split">
+    <div class="cs-edit-preview" id="cse-preview"></div>
+    <div class="cs-edit-body" style="max-height:75vh;overflow-y:auto;">
       <div class="form-grid">
         <div class="form-group"><label class="form-label">Store</label><input class="form-input" id="cse-store" placeholder="e.g. H&M, Next, Zara"></div>
         <div class="form-group"><label class="form-label">Department / Category</label><input class="form-input" id="cse-category" placeholder="e.g. Tops, Shorts, Outerwear"></div>
@@ -940,6 +987,7 @@ input, select, textarea { font-family: inherit; }
           </select>
         </div>
       </div>
+    </div>
     </div>
     <div class="cs-edit-foot">
       <button class="btn btn-ghost" onclick="csEditClose()">Cancel</button>
@@ -4064,83 +4112,69 @@ function renderCompShopPage(mc){
 }
 
 function renderCompShopList(wrap){
-  var head = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.25rem;">'
-    +'<div><h2 style="font-size:1.2rem;font-weight:800;">Comp Shop</h2>'
-    +'<p style="font-size:0.8rem;color:var(--ink3);margin-top:0.2rem;">Your competitive shopping trips &amp; inspiration library</p></div>'
-    +'<button class="btn btn-primary" onclick="openNewCompShop()">+ New Trip</button></div>';
-  wrap.innerHTML += head;
-
-  if(!G.compShops.length){
-    wrap.innerHTML += '<div class="empty-state" style="margin-top:3rem;"><div class="empty-state-icon">&#128247;</div><h3>No comp shops yet</h3><p>Start a new trip to begin building your inspiration library.</p></div>';
-    return;
-  }
-
-  // Build month options from trip dates
-  var months = [];
+  var q=(G.csListQ||'').trim().toLowerCase();
+  // Month options from trip dates
+  var months=[];
   G.compShops.forEach(function(shop){
-    if(shop.trip_date){
-      var d = new Date(shop.trip_date);
-      var key = d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0');
-      var label = d.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-      if(!months.find(function(m){return m.key===key;})) months.push({key:key,label:label});
-    }
+    if(!shop.trip_date) return;
+    var d=new Date(shop.trip_date), key=d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0');
+    if(!months.find(function(m){return m.key===key;})) months.push({key:key,label:d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})});
   });
   months.sort(function(a,b){return b.key.localeCompare(a.key);});
-  var fMonth = G.compFilters.month||'';
+  var fMonth=G.compFilters.month||'';
 
-  if(months.length){
-    var filterBar = document.createElement('div');
-    filterBar.style.cssText='display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;';
-    filterBar.innerHTML='<span style="font-size:0.75rem;font-weight:700;color:var(--ink3);">Filter:</span>'
-      +'<select class="cs-filter-sel" onchange="G.compFilters.month=this.value;renderMainContent()">'
-      +'<option value="">All Months</option>'
-      +months.map(function(m){return '<option value="'+m.key+'"'+(fMonth===m.key?' selected':'')+'>'+m.label+'</option>';}).join('')
-      +'</select>'
-      +(fMonth?'<button class="btn btn-ghost btn-sm" onclick="csListClearMonth()">&#10005; Clear</button>':'');
-    wrap.appendChild(filterBar);
-  }
+  wrap.innerHTML='<div class="cs-list-head">'
+    +'<div><h2 style="font-size:1.25rem;font-weight:800;">Comp Shop</h2>'
+    +'<p style="font-size:0.8rem;color:var(--ink3);margin-top:0.2rem;">Your competitive shopping trips &amp; inspiration library</p></div>'
+    +'<div class="cs-list-tools">'
+    +(G.compShops.length?'<input class="cs-search" id="cs-list-search" placeholder="Search trips or locations…" value="'+(G.csListQ||'').replace(/"/g,'&quot;')+'">':'')
+    +(months.length?'<select class="cs-filter-sel" onchange="G.compFilters.month=this.value;renderMainContent()"><option value="">All months</option>'
+      +months.map(function(m){return '<option value="'+m.key+'"'+(fMonth===m.key?' selected':'')+'>'+m.label+'</option>';}).join('')+'</select>':'')
+    +'<button class="btn btn-primary" onclick="openNewCompShop()">+ New Trip</button>'
+    +'</div></div>';
+  var si=document.getElementById('cs-list-search');
+  if(si) si.addEventListener('input',function(){ G.csListQ=this.value; var pos=this.selectionStart; renderMainContent(); var n=document.getElementById('cs-list-search'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } });
 
-  // Filter shops by month
-  var show = G.compShops.filter(function(shop){
-    if(!fMonth) return true;
-    if(!shop.trip_date) return false;
-    var d = new Date(shop.trip_date);
-    var key = d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0');
-    return key === fMonth;
-  });
-
-  if(!show.length){
-    wrap.innerHTML += '<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon">&#128247;</div><h3>No trips this month</h3><p>Try a different month or clear the filter.</p></div>';
+  if(!G.compShops.length){
+    wrap.innerHTML+='<div class="empty-state" style="margin-top:3rem;"><div class="empty-state-icon">&#128247;</div><h3>No comp shops yet</h3><p>Start a new trip to begin building your inspiration library.</p><button class="btn btn-primary" style="margin-top:1rem;" onclick="openNewCompShop()">+ New Trip</button></div>';
     return;
   }
+  var show=G.compShops.filter(function(shop){
+    if(fMonth){
+      if(!shop.trip_date) return false;
+      var d=new Date(shop.trip_date);
+      if(d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0')!==fMonth) return false;
+    }
+    if(q && ((shop.name||'')+' '+(shop.location||'')).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  }).sort(function(a,b){ return (b.trip_date||'').localeCompare(a.trip_date||''); }); // newest trip first
 
-  var grid = document.createElement('div');
-  grid.className = 'cs-grid';
-  show.forEach(function(shop){
-    var card = buildCompShopCard(shop);
-    grid.appendChild(card);
-  });
+  if(!show.length){
+    wrap.innerHTML+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon">&#128269;</div><h3>No trips match</h3><p>Try a different search or month.</p></div>';
+    return;
+  }
+  var grid=document.createElement('div'); grid.className='cs-grid';
+  show.forEach(function(shop){ grid.appendChild(buildCompShopCard(shop)); });
   wrap.appendChild(grid);
 }
 
 function buildCompShopCard(shop){
-  var card = document.createElement('div');
-  card.className = 'cs-trip-card';
-  var thumbs = shop.thumbs || shop._thumbs || [];
-  var thumbHtml = '';
-  for(var i=0;i<4;i++){
-    if(thumbs[i]) thumbHtml += '<div class="cs-trip-thumb"><img src="'+imgThumb(thumbs[i],320)+'" loading="lazy"></div>';
-    else thumbHtml += '<div class="cs-trip-thumb"><div class="cs-trip-thumb-ph">&#128247;</div></div>';
+  var card=document.createElement('div');
+  card.className='cs-trip-card';
+  var thumbs=shop.thumbs||shop._thumbs||[];
+  var cover='';
+  for(var i=0;i<3;i++){
+    cover+='<div class="c'+i+'">'+(thumbs[i]?'<img src="'+imgThumb(thumbs[i],i===0?480:320)+'" loading="lazy">':(i===0?'&#128247;':''))+'</div>';
   }
-  var dateStr = shop.trip_date ? new Date(shop.trip_date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : '';
-  card.innerHTML = '<div class="cs-trip-thumbs">'+thumbHtml+'</div>'
+  var dateStr=shop.trip_date?new Date(shop.trip_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+  var n=shop.image_count||0;
+  card.innerHTML='<div class="cs-trip-cover">'+cover+'</div>'
     +'<div class="cs-trip-body">'
     +'<div class="cs-trip-name">'+shop.name+'</div>'
-    +'<div class="cs-trip-meta">'+(shop.location?'&#128205; '+shop.location+' &bull; ':'')+dateStr+'</div>'
-    +'<div class="cs-trip-stats">'
-    +'<span class="pack-stat">'+( shop.image_count||0)+' image'+(shop.image_count!==1?'s':'')+'</span>'
-    +'</div></div>';
-  card.onclick = function(){ openCompShop(shop.id); };
+    +'<div class="cs-trip-foot"><div class="cs-trip-meta" style="margin:0;">'+(shop.location?'&#128205; '+shop.location+(dateStr?' &bull; ':''):'')+dateStr+'</div>'
+    +'<span class="pack-stat">'+n+' photo'+(n!==1?'s':'')+'</span></div>'
+    +'</div>';
+  card.onclick=function(){ openCompShop(shop.id); };
   return card;
 }
 
@@ -4158,129 +4192,120 @@ async function openCompShop(shopId){
 }
 
 function renderCompShopDetail(mc){
-  var shop = G.activeCompShop;
+  var shop=G.activeCompShop;
+  var dateStr=shop.trip_date?new Date(shop.trip_date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+  var total=G.compImages.length;
 
-  // Header — appended to mc directly so it's sticky at top
-  var head = document.createElement('div');
-  head.className = 'cs-detail-head';
-  head.innerHTML = '<button class="pack-back-btn" onclick="backToCompShops()">&#8592; Comp Shop</button>'
-    +'<div class="cs-detail-title">'+shop.name+'</div>'
-    +'<div class="pack-detail-meta">'
-    +(shop.location?'<span class="pack-stat">&#128205; '+shop.location+'</span>':'')
-    +(shop.trip_date?'<span class="pack-stat">'+new Date(shop.trip_date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</span>':'')
-    +'<span class="pack-stat">'+G.compImages.length+' images</span>'
+  // Sticky header: back + title on the left, actions on the right
+  var head=document.createElement('div');
+  head.className='cs-detail-head';
+  head.innerHTML='<div class="cs-detail-title-wrap">'
+    +'<button class="pack-back-btn" onclick="backToCompShops()">&#8592; All trips</button>'
+    +'<div style="min-width:0;"><div class="cs-detail-title">'+shop.name+'</div>'
+    +'<div class="cs-detail-sub">'+[shop.location?'&#128205; '+shop.location:'',dateStr,total+' photo'+(total!==1?'s':'')].filter(Boolean).join(' &bull; ')+'</div></div></div>'
+    +'<div class="cs-detail-actions">'
+    +'<button class="btn btn-primary btn-sm" onclick="document.getElementById(\'cs-file-inp\').click()">+ Add photos</button>'
+    +(total?'<button class="btn btn-ghost btn-sm" onclick="exportCompShopPDF()">&#128196; Export PDF</button>':'')
+    +'<button class="btn btn-ghost btn-sm" style="color:#b91c1c;" onclick="deleteCompShop(\''+shop.id+'\')">Delete trip</button>'
     +'</div>'
-    +'<div style="display:flex;gap:0.5rem;">'
-    +'<button class="btn btn-ghost btn-sm" onclick="exportCompShopPDF()">&#128196; Export PDF</button>'
-    +'<button class="btn btn-danger btn-sm" onclick="deleteCompShop(\''+shop.id+'\')">&#128465;</button>'
-    +'</div>';
+    +'<input type="file" id="cs-file-inp" multiple accept="image/*" style="display:none" onchange="csHandleFiles(event)">';
   mc.appendChild(head);
 
-  // Filters bar
-  var stores = [...new Set(G.compImages.map(function(i){return i.store||'';}).filter(Boolean))].sort();
-  var cats = [...new Set(G.compImages.map(function(i){return i.category||'';}).filter(Boolean))].sort();
-  var colours = [...new Set(G.compImages.map(function(i){return i.colour||'';}).filter(Boolean))].sort();
-  var types = [...new Set(G.compImages.map(function(i){return i.type||'';}).filter(Boolean))].sort();
-  var themes = [...new Set(G.compImages.map(function(i){return i.theme||'';}).filter(Boolean))].sort();
-  var fStore = G.compFilters.store, fFlag = G.compFilters.flag, fCat = G.compFilters.cat||'', fColour = G.compFilters.colour||'', fType = G.compFilters.type||'', fTheme = G.compFilters.theme||'', fImgMonth = G.compFilters.imgMonth||'';
-
-  // Static last 18 months for manual selection
-  var imgMonths = [];
-  var _now = new Date();
-  for(var _mi=0; _mi<18; _mi++){
-    var _d = new Date(_now.getFullYear(), _now.getMonth()-_mi, 1);
-    var _key = _d.getFullYear()+'-'+(_d.getMonth()+1).toString().padStart(2,'0');
-    var _lbl = _d.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-    imgMonths.push({key:_key,label:_lbl});
+  // Filters — only fields that have values on this trip
+  var uniq=function(k){ return [...new Set(G.compImages.map(function(i){return i[k]||'';}).filter(Boolean))].sort(); };
+  var f=G.compFilters;
+  var defs=[['store','All stores',uniq('store')],['category','All categories',uniq('category'),'cat'],['colour','All colours',uniq('colour')],['type','All types',uniq('type')],['theme','All themes',uniq('theme')]];
+  var flagOpts=[['reference','Keep for Reference'],['supplier','Send to Supplier'],['designer','Brief Designer'],['inrange','In Range'],['noaction','No Further Action']];
+  var monthsUsed=uniq('visit_month');
+  var show=G.compImages.filter(function(img){
+    if(f.store && img.store!==f.store) return false;
+    if(f.flag && (img.action_flag||'reference')!==f.flag) return false;
+    if(f.cat && img.category!==f.cat) return false;
+    if(f.colour && img.colour!==f.colour) return false;
+    if(f.type && img.type!==f.type) return false;
+    if(f.theme && img.theme!==f.theme) return false;
+    if(f.imgMonth && (img.visit_month||'')!==f.imgMonth) return false;
+    return true;
+  });
+  var anyF=f.store||f.flag||f.cat||f.colour||f.type||f.theme||f.imgMonth;
+  if(total){
+    var bar=document.createElement('div'); bar.className='cs-filters-bar';
+    var html='';
+    defs.forEach(function(d){
+      var key=d[3]||d[0]; if(!d[2].length) return;
+      html+='<select class="cs-filter-sel" onchange="G.compFilters.'+key+'=this.value;renderMainContent()"><option value="">'+d[1]+'</option>'
+        +d[2].map(function(v){return '<option value="'+v.replace(/"/g,'&quot;')+'"'+(f[key]===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select>';
+    });
+    html+='<select class="cs-filter-sel" onchange="G.compFilters.flag=this.value;renderMainContent()"><option value="">All actions</option>'
+      +flagOpts.map(function(o){return '<option value="'+o[0]+'"'+(f.flag===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
+    if(monthsUsed.length) html+='<select class="cs-filter-sel" onchange="G.compFilters.imgMonth=this.value;renderMainContent()"><option value="">All months</option>'
+      +monthsUsed.map(function(k){ var p=k.split('-'); var l=new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'}); return '<option value="'+k+'"'+(f.imgMonth===k?' selected':'')+'>'+l+'</option>';}).join('')+'</select>';
+    if(anyF) html+='<button class="btn btn-ghost btn-sm" onclick="csDetailClearFilters()">&#10005; Clear</button>';
+    html+='<span class="cs-count">'+(anyF?'Showing '+show.length+' of '+total:total+' photo'+(total!==1?'s':''))+'</span>';
+    bar.innerHTML=html;
+    mc.appendChild(bar);
   }
-  var filtersBar = document.createElement('div');
-  filtersBar.className = 'cs-filters-bar';
-  filtersBar.innerHTML = '<span style="font-size:0.75rem;font-weight:700;color:var(--ink3);">Filter:</span>'
-    +'<select class="cs-filter-sel" onchange="G.compFilters.store=this.value;renderMainContent()"><option value="">All Stores</option>'+stores.map(function(s){return '<option value="'+s+'"'+(fStore===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select>'
-    +(cats.length?'<select class="cs-filter-sel" onchange="G.compFilters.cat=this.value;renderMainContent()"><option value="">All Categories</option>'+cats.map(function(c){return '<option value="'+c+'"'+(fCat===c?' selected':'')+'>'+c+'</option>';}).join('')+'</select>':'')
-    +(colours.length?'<select class="cs-filter-sel" onchange="G.compFilters.colour=this.value;renderMainContent()"><option value="">All Colours</option>'+colours.map(function(c){return '<option value="'+c+'"'+(fColour===c?' selected':'')+'>'+c+'</option>';}).join('')+'</select>':'')
-    +(types.length?'<select class="cs-filter-sel" onchange="G.compFilters.type=this.value;renderMainContent()"><option value="">All Types</option>'+types.map(function(t){return '<option value="'+t+'"'+(fType===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select>':'')
-    +(themes.length?'<select class="cs-filter-sel" onchange="G.compFilters.theme=this.value;renderMainContent()"><option value="">All Themes</option>'+themes.map(function(t){return '<option value="'+t+'"'+(fTheme===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select>':'')
-    +'<select class="cs-filter-sel" onchange="G.compFilters.flag=this.value;renderMainContent()"><option value="">All Actions</option><option value="reference"'+(fFlag==='reference'?' selected':'')+'>Keep for Reference</option><option value="supplier"'+(fFlag==='supplier'?' selected':'')+'>Send to Supplier</option><option value="designer"'+(fFlag==='designer'?' selected':'')+'>Brief Designer</option><option value="inrange"'+(fFlag==='inrange'?' selected':'')+'>In Range</option><option value="noaction"'+(fFlag==='noaction'?' selected':'')+'>No Further Action</option></select>'
-    +(imgMonths.length?'<select class="cs-filter-sel" onchange="G.compFilters.imgMonth=this.value;renderMainContent()"><option value="">All Months</option>'+imgMonths.map(function(m){return '<option value="'+m.key+'"'+(fImgMonth===m.key?' selected':'')+'>'+m.label+'</option>';}).join('')+'</select>':'')
-    +((fStore||fFlag||fCat||fColour||fType||fTheme||fImgMonth)?'<button class="btn btn-ghost btn-sm" onclick="csDetailClearFilters()">&#10005; Clear</button>':'');
 
-  mc.appendChild(filtersBar);
-  // Selection bar
-  var selectBar = document.createElement('div');
-  selectBar.className = 'cs-select-bar';
-  selectBar.id = 'cs-select-bar';
-  selectBar.style.display = 'none';
-  selectBar.innerHTML = '<span class="cs-select-bar-text" id="cs-select-count">0 selected</span>'
-    +'<button class="btn btn-primary btn-sm" onclick="exportSelectedPDF()">&#128196; Export Selected PDF</button>'
+  // Floating selection bar
+  var selectBar=document.createElement('div');
+  selectBar.className='cs-select-bar'; selectBar.id='cs-select-bar'; selectBar.style.display='none';
+  selectBar.innerHTML='<span class="cs-select-bar-text" id="cs-select-count">0 selected</span>'
+    +'<button class="btn btn-primary btn-sm" onclick="exportSelectedPDF()">&#128196; Export selected</button>'
     +'<button class="btn btn-ghost btn-sm" onclick="clearSelection()">Clear</button>';
   mc.appendChild(selectBar);
 
-  // Images area
-  var imagesWrap = document.createElement('div');
-  imagesWrap.className = 'cs-images-wrap';
+  var imagesWrap=document.createElement('div');
+  imagesWrap.className='cs-images-wrap'+((G._csSelected||[]).length?' cs-selecting':'');
+  imagesWrap.id='cs-images-wrap';
   mc.appendChild(imagesWrap);
 
-  // Drop zone
-  imagesWrap.innerHTML = '<div class="cs-drop-zone" id="cs-drop-zone"'
-    +' ondragover="event.preventDefault();this.classList.add(\'drag\')"'
-    +' ondragleave="this.classList.remove(\'drag\')"'
-    +' ondrop="csDropFiles(event)"'
-    +' onclick="document.getElementById(\'cs-file-inp\').click()">'
-    +'<div style="font-size:2rem;">&#128247;</div>'
-    +'<p><strong>Drop images here</strong> or click to browse &bull; Add multiple at once &bull; Ctrl+V to paste</p>'
-    +'</div>'
-    +'<input type="file" id="cs-file-inp" multiple accept="image/*" style="display:none" onchange="csHandleFiles(event)">';
-
-  // Filter and render images
-  var show = G.compImages.filter(function(img){
-    if(fStore && img.store !== fStore) return false;
-    if(fFlag && img.action_flag !== fFlag) return false;
-    if(fCat && img.category !== fCat) return false;
-    if(fColour && img.colour !== fColour) return false;
-    if(fType && img.type !== fType) return false;
-    if(fTheme && img.theme !== fTheme) return false;
-    if(fImgMonth && (img.visit_month||'')!==fImgMonth) return false;
-    return true;
-  });
-
-  if(show.length){
-    var masonry = document.createElement('div');
-    masonry.className = 'cs-masonry';
-    show.forEach(function(img){
-      masonry.appendChild(buildCompImageCard(img));
-    });
-    imagesWrap.appendChild(masonry);
-  } else if(G.compImages.length){
-    imagesWrap.innerHTML += '<div class="empty-state" style="margin-top:1rem;"><div class="empty-state-icon">&#128269;</div><h3>No images match</h3><p>Try adjusting your filters.</p></div>';
+  if(!total){
+    // Empty trip: the drop zone is the main call to action
+    imagesWrap.innerHTML='<div class="cs-drop-zone" id="cs-drop-zone" onclick="document.getElementById(\'cs-file-inp\').click()">'
+      +'<div style="font-size:2rem;">&#128247;</div>'
+      +'<p><strong>Drop photos here</strong> or click to browse &bull; add several at once &bull; Ctrl+V to paste</p></div>';
+  } else if(show.length){
+    var grid=document.createElement('div'); grid.className='cs-masonry';
+    show.forEach(function(img){ grid.appendChild(buildCompImageCard(img)); });
+    imagesWrap.appendChild(grid);
+  } else {
+    imagesWrap.innerHTML='<div class="empty-state" style="margin-top:1rem;"><div class="empty-state-icon">&#128269;</div><h3>No photos match</h3><p>Try adjusting your filters.</p></div>';
   }
+  csEnablePageDrop();
+  updateSelectionBar();
+}
+
+// Drop photos anywhere on the trip page
+function csEnablePageDrop(){
+  if(G._csDropBound) return; G._csDropBound=true;
+  var ov=document.createElement('div'); ov.className='cs-drop-overlay'; ov.id='cs-drop-overlay';
+  ov.innerHTML='<div>&#128247; Drop photos to add them to this trip</div>'; document.body.appendChild(ov);
+  var depth=0;
+  var onTrip=function(e){ return G.view==='compshop' && G.activeCompShop && e.dataTransfer && [].indexOf.call(e.dataTransfer.types||[],'Files')>=0; };
+  document.addEventListener('dragenter',function(e){ if(!onTrip(e)) return; depth++; ov.classList.add('on'); });
+  document.addEventListener('dragleave',function(e){ if(!onTrip(e)) return; depth=Math.max(0,depth-1); if(!depth) ov.classList.remove('on'); });
+  document.addEventListener('dragover',function(e){ if(onTrip(e)) e.preventDefault(); });
+  document.addEventListener('drop',function(e){ if(!onTrip(e)) return; e.preventDefault(); depth=0; ov.classList.remove('on'); csProcessFiles(e.dataTransfer.files); });
 }
 
 function buildCompImageCard(img){
-  var card = document.createElement('div');
-  card.className = 'cs-img-card';
-  var flag = img.action_flag || 'reference';
-  var metaBadges = '';
-  if(img.category) metaBadges += '<span class="cs-flag" style="background:#ede9fe;color:#7c3aed;">'+img.category+'</span> ';
-  if(img.colour) metaBadges += '<span class="cs-flag" style="background:#f3f4f6;color:#374151;">'+img.colour+'</span> ';
-  if(img.price) metaBadges += '<span class="cs-flag" style="background:#d1fae5;color:#065f46;">'+img.price+'</span> ';
-  if(img.fabric) metaBadges += '<span class="cs-flag" style="background:#fef3c7;color:#b45309;">'+img.fabric+'</span> ';
-  if(img.type) metaBadges += '<span class="cs-flag" style="background:#f0fdf4;color:#166534;">'+img.type+'</span> ';
-  if(img.theme) metaBadges += '<span class="cs-flag" style="background:#fdf4ff;color:#7e22ce;">'+img.theme+'</span> ';
-  var isSelected = (G._csSelected||[]).indexOf(img.id) >= 0;
-  if(isSelected) card.classList.add('selected');
-  card.innerHTML = '<div class="cs-tick-wrap"><div class="cs-tick" data-imgid="'+img.id+'" onclick="toggleCsSelect(event,this.dataset.imgid)"><span class="cs-tick-check">&#10003;</span></div></div>'
-    +'<div class="cs-img-card-img-wrap">'+(img.image_data?'<img src="'+imgThumb(img.image_data,480)+'" loading="lazy">':'')+'</div>'
+  var card=document.createElement('div');
+  card.className='cs-img-card';
+  card.dataset.imgid=img.id;
+  var flag=img.action_flag||'reference';
+  var tags=[img.category,img.colour,img.type,img.fabric,img.theme].filter(Boolean).join(' &bull; ');
+  if((G._csSelected||[]).indexOf(img.id)>=0) card.classList.add('selected');
+  card.innerHTML='<div class="cs-tick-wrap"><div class="cs-tick" data-imgid="'+img.id+'" onclick="toggleCsSelect(event,this.dataset.imgid)" title="Select for PDF"><span class="cs-tick-check">&#10003;</span></div></div>'
+    +'<span class="cs-flag '+flag+' cs-flag-on-img">'+(FLAG_LABELS[flag]||'Reference')+'</span>'
+    +'<div class="cs-img-card-img-wrap" onclick="csEditOpen(\''+img.id+'\')" title="Open">'+(img.image_data?'<img src="'+imgThumb(img.image_data,480)+'" loading="lazy">':'')+'</div>'
     +'<div class="cs-img-body">'
-    +(img.store?'<div class="cs-img-store">&#128205; '+img.store+'</div>':'')
-    +(metaBadges?'<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:0.4rem;">'+metaBadges+'</div>':'')
+    +'<div class="cs-img-head"><div class="cs-img-store">'+(img.store||'<span style="color:var(--ink4);font-weight:600;">No store</span>')+'</div>'+(img.price?'<div class="cs-img-price">'+img.price+'</div>':'')+'</div>'
+    +(tags?'<div class="cs-img-tags">'+tags+'</div>':'')
     +(img.notes?'<div class="cs-img-notes">'+img.notes+'</div>':'')
-    +'<span class="cs-flag '+flag+'">'+( FLAG_LABELS[flag]||'Reference')+'</span>'
     +'<div class="cs-img-actions">'
     +'<button class="cs-edit-btn" onclick="csEditOpen(\''+img.id+'\')">&#9999; Edit</button>'
-    +'<button class="cs-del-btn" onclick="csDeleteImage(\''+img.id+'\')">&#128465;</button>'
-    +'</div>'
-    +'</div>';
+    +'<button class="cs-del-btn" onclick="csDeleteImage(\''+img.id+'\')" title="Delete photo">&#128465;</button>'
+    +'</div></div>';
   return card;
 }
 
@@ -4294,8 +4319,10 @@ async function csProcessFiles(files){
   if(!arr.length) return;
 
   // Show uploading indicator
+  var msg = '&#8987; Uploading '+arr.length+' photo'+(arr.length!==1?'s':'')+'…';
   var zone = document.getElementById('cs-drop-zone');
-  if(zone) zone.innerHTML = '<div class="cs-uploading"><span>&#8987;</span> Compressing and uploading '+arr.length+' image'+( arr.length!==1?'s':'')+'...</div>';
+  if(zone) zone.innerHTML = '<div class="cs-uploading">'+msg+'</div>';
+  else { var iw=document.getElementById('cs-images-wrap'); if(iw){ var st=document.createElement('div'); st.className='cs-upload-status'; st.innerHTML=msg; iw.insertBefore(st, iw.firstChild); } }
 
   var compressed = [];
   var done = 0;
@@ -4329,6 +4356,7 @@ async function csProcessFiles(files){
 function csEditOpen(imgId){
   var img = G.compImages.find(function(i){return i.id===imgId;}); if(!img) return;
   _csEditId = imgId;
+  var _pv=document.getElementById('cse-preview'); if(_pv) _pv.innerHTML = img.image_data ? '<img src="'+img.image_data+'">' : '';
   document.getElementById('cse-store').value = img.store || '';
   document.getElementById('cse-category').value = img.category || '';
   document.getElementById('cse-colour').value = img.colour || '';
@@ -4455,14 +4483,10 @@ function toggleCsSelect(e, imgId){
   if(idx >= 0) G._csSelected.splice(idx, 1);
   else G._csSelected.push(imgId);
   // Update card visual
-  var cards = document.querySelectorAll('.cs-img-card');
-  cards.forEach(function(card){
-    var delBtn = card.querySelector('.cs-del-btn');
-    if(!delBtn) return;
-    var cardId = delBtn.getAttribute('onclick').match(/'([^']+)'/)?.[1];
-    if(!cardId) return;
-    card.classList.toggle('selected', G._csSelected.indexOf(cardId) >= 0);
+  document.querySelectorAll('.cs-img-card').forEach(function(card){
+    card.classList.toggle('selected', G._csSelected.indexOf(card.dataset.imgid) >= 0);
   });
+  var iw=document.getElementById('cs-images-wrap'); if(iw) iw.classList.toggle('cs-selecting', G._csSelected.length>0);
   updateSelectionBar();
 }
 
@@ -4478,6 +4502,7 @@ function updateSelectionBar(){
 function clearSelection(){
   G._csSelected = [];
   document.querySelectorAll('.cs-img-card.selected').forEach(function(c){ c.classList.remove('selected'); });
+  var iw=document.getElementById('cs-images-wrap'); if(iw) iw.classList.remove('cs-selecting');
   updateSelectionBar();
 }
 
