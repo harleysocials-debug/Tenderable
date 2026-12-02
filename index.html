@@ -249,8 +249,19 @@ input, select, textarea { font-family: inherit; }
 .facet-panel { position:absolute; top:calc(100% + 6px); left:0; z-index:120; background: var(--white); border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 32px rgba(12,15,20,0.14); padding:0.6rem; min-width:220px; max-width:420px; display:flex; flex-wrap:wrap; gap:0.35rem; }
 .facet-panel .facet-empty { font-size:0.75rem; color: var(--ink4); padding:0.2rem 0.3rem; }
 .filter-bar.collapsed .filter-groups { display: none; }
-.view-btn { background: none; border: 1px solid var(--line); padding: 0.4rem 0.65rem; border-radius: 8px; font-size: 0.8rem; color: var(--ink3); }
-.view-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
+.view-toggle { align-items:center; gap:0.5rem; }
+.fb-break { display:none; }
+.ic { width:16px; height:16px; flex-shrink:0; }
+.seg { display:inline-flex; background:#f1f2f5; border-radius:11px; padding:3px; gap:2px; }
+.view-btn { display:inline-flex; align-items:center; gap:0.4rem; background:none; border:none; height:30px; padding:0 0.8rem; border-radius:8px; font-size:0.8rem; font-weight:600; color:var(--ink3); cursor:pointer; white-space:nowrap; }
+.view-btn:hover { color:var(--ink); }
+.view-btn.active { background:white; color:var(--ink); box-shadow:0 1px 3px rgba(15,23,42,0.12); }
+.tool-btn { display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; height:36px; padding:0 0.85rem; border-radius:11px; border:1px solid var(--line); background:white; font-size:0.8rem; font-weight:600; color:var(--ink2); cursor:pointer; white-space:nowrap; }
+.tool-btn:hover { border-color:#c7d2fe; color:#4f46e5; background:#f8f9ff; }
+#view-select.on { background:#6366f1; border-color:#6366f1; color:white; }
+.filter-toggle { display:inline-flex; align-items:center; gap:0.4rem; height:36px; padding:0 0.85rem; border-radius:11px; background:white; font-weight:600; font-size:0.8rem; }
+.filter-toggle .car { width:13px; height:13px; opacity:0.6; }
+.filter-toggle .fcount { background:#6366f1; color:white; font-size:0.66rem; font-weight:800; min-width:18px; height:18px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; padding:0 5px; }
 
 /* ── RANGE BOARD ─────────────────────────────────── */
 .range-board { padding: 1.75rem; flex: 1; }
@@ -1426,8 +1437,18 @@ body.read-only .style-send { display:inline-flex; }
   .brief-bar .bb-actions { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
   .brief-bar .bb-actions button { padding:0.7rem 0.5rem; font-size:0.85rem; }
   /* Filter bar */
-  .view-toggle { margin-left: 0; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
-  .view-btn { white-space: nowrap; }
+  .view-toggle { margin-left: auto; gap:0.4rem; }
+  .view-btn { padding:0 0.7rem; }
+  .view-btn .ic { display:none; }
+  .tool-btn { width:36px; padding:0; }
+  .tool-btn span { display:none; }
+  .filter-bar { flex-wrap: wrap; row-gap: 0.6rem; }
+  .filter-toggle { order:0; padding:0 0.7rem; gap:0.35rem; } .view-toggle { order:1; flex-shrink:0; }
+  .filter-toggle .car { display:none; }
+  .view-btn { padding:0 0.6rem; }
+  .fb-break { display:block; order:2; flex-basis:100%; height:0; }
+  .filter-groups > *, .filter-groups > * > * { order:3; }
+  .filter-bar.collapsed .fb-break { display:none; }
   /* Filter dropdowns open full width under the bar, never off the right edge */
   .facet { position: static; }
   .facet-panel { left: 0.75rem; right: 0.75rem; top: auto; margin-top: 6px; max-width: none; min-width: 0; }
@@ -1489,7 +1510,7 @@ body.read-only .style-send { display:inline-flex; }
 
   <!-- Filter bar (buyer only) -->
   <div class="filter-bar hidden collapsed" id="filter-bar"><!-- filters start minimised -->
-    <button class="filter-toggle" id="filter-toggle" onclick="toggleFilters()">Filters &#9656;</button>
+    <button class="filter-toggle" id="filter-toggle" onclick="toggleFilters()">Filters</button>
     <div class="filter-groups">
     <div id="filter-brand" style="display:none;"></div>
     <div id="filter-season" style="display:contents;"></div>
@@ -1499,11 +1520,14 @@ body.read-only .style-send { display:inline-flex; }
     <button class="filter-clear" onclick="clearFilters()" id="filter-clear-btn" style="display:none;">&#10005; Clear</button>
     </div>
     <div class="view-toggle">
-      <button class="view-btn active" id="view-board" onclick="setView('board')">&#9641; Board</button>
-      <button class="view-btn" id="view-pipeline" onclick="setView('pipeline')">&#9776; Pipeline</button>
-      <button class="view-btn" id="view-select" onclick="toggleSelectMode()" title="Pick styles from several developments for one supplier brief">&#9745; Select</button>
-      <button class="view-btn" onclick="exportRangePDF()" title="Export current view as PDF" style="background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;border-color:#6366f1;">&#128196; Export PDF</button>
+      <div class="seg" role="tablist" aria-label="View">
+        <button class="view-btn active" id="view-board" onclick="setView('board')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Board</span></button>
+        <button class="view-btn" id="view-pipeline" onclick="setView('pipeline')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="11" rx="1.2"/><rect x="16" y="4" width="4.5" height="7" rx="1.2"/></svg><span>Pipeline</span></button>
+      </div>
+      <button class="tool-btn" id="view-select" onclick="toggleSelectMode()" title="Select styles for a brief or message" aria-label="Select styles"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/></svg><span>Select</span></button>
+      <button class="tool-btn" onclick="exportRangePDF()" title="Export this view as a PDF" aria-label="Export PDF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg><span>Export PDF</span></button>
     </div>
+    <div class="fb-break"></div>
   </div>
 
   <div class="main" id="main-content"></div>
@@ -2120,7 +2144,8 @@ function updateFilterToggle(){
   var btn=$('filter-toggle'); if(!btn) return;
   var n=Object.values(G.filters||{}).reduce(function(t,v){return t+(Array.isArray(v)?v.length:0);},0);
   var open=!$('filter-bar').classList.contains('collapsed');
-  btn.innerHTML='Filters'+(n?' ('+n+')':'')+' '+(open?'&#9662;':'&#9656;');
+  btn.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Filters</span>'+(n?'<b class="fcount">'+n+'</b>':'')+'<svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+(open?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg>';
+  btn.classList.toggle('open',open);
   btn.classList.toggle('has-active',n>0);
 }
 function clearFilters(){ G.filters={season:[],stage:[],brand:[],cat:[],dept:[],designer:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]}; buildFilters(); renderMainContent(); $('filter-clear-btn').style.display='none'; updateFilterToggle(); }
@@ -3928,10 +3953,11 @@ function boardTileClick(el,devId){
   el.classList.toggle('brief-selected',i<0);
   updateBriefBar();
 }
-function toggleSelectMode(){ if(G.selectMode) exitSelectMode(); else { G.selectMode=true; $('view-select').classList.add('on'); $('view-select').innerHTML='&#10003; Selecting'; renderMainContent(); updateBriefBar(); } }
+var SEL_OFF='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/></svg><span>Select</span>', SEL_ON='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/></svg><span>Done</span>';
+function toggleSelectMode(){ if(G.selectMode) exitSelectMode(); else { G.selectMode=true; $('view-select').classList.add('on'); $('view-select').innerHTML=SEL_ON; renderMainContent(); updateBriefBar(); } }
 function exitSelectMode(silent){
   G.selectMode=false;
-  var b=$('view-select'); if(b){ b.classList.remove('on'); b.innerHTML='&#9745; Select'; }
+  var b=$('view-select'); if(b){ b.classList.remove('on'); b.innerHTML=SEL_OFF; }
   updateBriefBar();
   if(!silent) renderMainContent();
 }
