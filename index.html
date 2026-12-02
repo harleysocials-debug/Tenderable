@@ -5419,7 +5419,7 @@ async function supBid(tid){
 // ── ADMIN ─────────────────────────────────────────────────────────────
 var _adminUsers=[];
 async function renderAdmin(mc){
-  if(!G.adminF) G.adminF={q:'',role:'all',status:'all'};
+  G.adminF={q:(G.adminF&&G.adminF.q)||'',role:'all',status:'all'}; // only the search box filters users
   mc.innerHTML='<div class="admin-wrap"><div class="admin-empty">Loading…</div></div>';
   var r=await api('GET','/admin/users');
   _adminUsers=(r&&r.users)?r.users:[];
@@ -5477,8 +5477,6 @@ function drawAdmin(mc){
   var seg=function(key,opts){ return '<div class="admin-seg">'+opts.map(function(o){ return '<button class="'+(f[key]===o[0]?'on':'')+'" onclick="G.adminF.'+key+'=\''+o[0]+'\';drawAdmin()">'+o[1]+'</button>'; }).join('')+'</div>'; };
   html+='<div class="admin-card"><div class="admin-card-head"><h2>All users <span class="admin-count">'+users.length+'</span></h2>'
     +'<div class="admin-tools"><input class="admin-search" id="admin-search" placeholder="Search name or brand…" value="'+adminEsc(f.q)+'">'
-    +seg('role',[['all','All'],['buyer','Buyers'],['supplier','Suppliers'],['stakeholder','Stakeholders']])
-    +seg('status',[['all','Any status'],['approved','Active'],['pending','Pending'],['rejected','Rejected']])
     +'</div></div>';
   html+='<div class="admin-row th"><div>Name</div><div class="c-role">Role</div><div class="c-co">Brand</div><div class="c-status">Status</div><div></div></div>';
   if(!list.length) html+='<div class="admin-empty">No users match.</div>';
