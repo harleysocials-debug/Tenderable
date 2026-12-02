@@ -835,6 +835,8 @@ input, select, textarea { font-family: inherit; }
     <div id="filter-stage" style="display:contents;"></div>
     <div class="filter-sep"></div>
     <div id="filter-dept" style="display:contents;"></div>
+    <div class="filter-sep"></div>
+    <div id="filter-brand" style="display:contents;"></div>
     <button class="filter-clear" onclick="clearFilters()" id="filter-clear-btn" style="display:none;">&#10005; Clear</button>
     </div>
     <div class="view-toggle">
@@ -1083,7 +1085,7 @@ const GRADES = ['A','B','C','D','E','F','Web Only'];
 var G = {
   user: null, devs: [], tenders: [], bids: [], messages: [],
   devComments: {}, allSuppliers: [],
-  filters: { season:[], stage:[], cat:[], dept:[], colour:[], intake:[], retail:[], stylegrade:[], theme:[], supplier:[], licensor:[] },
+  filters: { season:[], stage:[], brand:[], cat:[], dept:[], colour:[], intake:[], retail:[], stylegrade:[], theme:[], supplier:[], licensor:[] },
   view: 'board', editId: null, editType: null,
   uploadedFiles: [], editUploadedFiles: [],
   invitedSuppliers: [], formProducts: [],
@@ -1294,6 +1296,11 @@ function buildFilters(){
   var depts=['All']; G.devs.forEach(function(d){ (d.products||[]).forEach(function(p){ var dep=p.department||d.department; if(dep&&!depts.includes(dep)) depts.push(dep); }); });
   buildChips('filter-dept', depts, 'dept', 'Dept');
 
+  // Brand - from developments (the Brand box on the form)
+  var brands=['All']; G.devs.forEach(function(d){ var b=(d.brand||'').trim(); if(b&&!brands.includes(b)) brands.push(b); });
+  brands=['All'].concat(brands.slice(1).sort(function(a,b){return a.localeCompare(b);}));
+  buildChips('filter-brand', brands, 'brand', 'Brand');
+
 }
 function buildChips(containerId, items, filterKey, label){
   var el=$(containerId); el.innerHTML='<span style="background:#0c0f14;color:white;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;padding:0.25rem 0.6rem;border-radius:20px;white-space:nowrap;">'+label+'</span>';
@@ -1337,7 +1344,7 @@ function updateFilterToggle(){
   btn.innerHTML='Filters'+(n?' ('+n+')':'')+' '+(open?'&#9662;':'&#9656;');
   btn.classList.toggle('has-active',n>0);
 }
-function clearFilters(){ G.filters={season:[],stage:[],cat:[],dept:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]}; buildFilters(); renderMainContent(); $('filter-clear-btn').style.display='none'; updateFilterToggle(); }
+function clearFilters(){ G.filters={season:[],stage:[],brand:[],cat:[],dept:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]}; buildFilters(); renderMainContent(); $('filter-clear-btn').style.display='none'; updateFilterToggle(); }
 
 function filteredDevs(){
   var f=G.filters;
@@ -1347,6 +1354,7 @@ function filteredDevs(){
     // Dev-level filters — only apply when array has values
     if(active(f.season)&&!(d.products||[]).some(function(p){return f.season.indexOf(p.seasonCode||d.seasonCode)>=0;})) return false;
     if(active(f.stage)&&f.stage.indexOf(d.stage||'inspiration')<0) return false;
+    if(active(f.brand)&&f.brand.indexOf((d.brand||'').trim())<0) return false;
     if(active(f.supplier)&&!f.supplier.some(function(s){return s.toLowerCase()===(d.supplierAllocation||'').toLowerCase();})) return false;
     if(active(f.theme)&&!f.theme.some(function(s){return s.toLowerCase()===(d.theme||'').toLowerCase();})) return false;
     // Style-level filters — dev passes if ANY style matches ANY selected value
@@ -2312,6 +2320,7 @@ function exportRangePDF(){
   var active=function(v){return Array.isArray(v)?v.length>0:!!v;};
   var join=function(v){return Array.isArray(v)?v.join(', '):v;};
   if(active(G.filters.season)) filterSummary.push('Season: '+join(G.filters.season));
+  if(active(G.filters.brand)) filterSummary.push('Brand: '+join(G.filters.brand));
   if(active(G.filters.stage)) filterSummary.push('Stage: '+(STAGE_LABELS[G.filters.stage]||join(G.filters.stage)));
   if(active(G.filters.cat)) filterSummary.push('Category: '+join(G.filters.cat));
   if(active(G.filters.dept)) filterSummary.push('Dept: '+join(G.filters.dept));
