@@ -56,6 +56,15 @@ input, select, textarea { font-family: inherit; }
 .lg-logo { font-family:"Syne",sans-serif; font-size:2.3rem; font-weight:800; color:white; letter-spacing:-1px; }
 .lg-logo span { color:#a5b4fc; }
 .lg-tag { color:rgba(255,255,255,0.7); font-size:0.92rem; margin-top:0.35rem; }
+.lg-card:empty { display:none; }
+.lg-loading { text-align:center; padding:0.6rem 0 0.4rem; }
+.lg-loading .lg-avatar { margin:0 auto 0.8rem; width:60px; height:60px; font-size:1.2rem; }
+.lg-loading .lg-sub { margin-bottom:1rem; }
+.lg-pulse { animation:lgPulse 1.4s ease-in-out infinite; }
+@keyframes lgPulse { 0%,100% { box-shadow:0 0 0 0 rgba(99,102,241,0.45); } 50% { box-shadow:0 0 0 12px rgba(99,102,241,0); } }
+.lg-bar { height:4px; border-radius:999px; background:var(--line2); overflow:hidden; position:relative; }
+.lg-bar span { position:absolute; top:0; bottom:0; width:40%; border-radius:999px; background:linear-gradient(90deg,#6366f1,#a855f7); animation:lgBar 1.1s ease-in-out infinite; }
+@keyframes lgBar { from { left:-40%; } to { left:100%; } }
 .lg-card { background:white; border-radius:22px; padding:1.6rem 1.5rem 1.4rem; box-shadow:0 24px 60px rgba(0,0,0,0.35); color:var(--ink); }
 .lg-card h2 { font-family:"DM Sans",sans-serif; font-size:1.25rem; font-weight:800; letter-spacing:-0.3px; }
 .lg-card .lg-sub { font-size:0.85rem; color:var(--ink3); margin:0.25rem 0 1.1rem; }
@@ -1616,6 +1625,7 @@ setTimeout(async function restoreSession(){
     var u = JSON.parse(saved);
     if(!u||!u.id) return;
     G.user = u;
+    lgLoading(u);
     await loadData();
     startApp();
   } catch(e) {
@@ -1757,6 +1767,18 @@ function lgRender(mode){
       var sup=LG.regRole==='supplier'; $('reg-brands').style.display=sup?'none':''; $('reg-co-lbl').textContent=sup?'Your company':'Brand'; $('reg-company').placeholder=sup?'e.g. Zeha Garments':'Or type another brand'; $('reg-company').style.marginTop=sup?'0':'0.45rem'; $('reg-company').value=''; w.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); }; });
   }
 }
+// Shown while a remembered session loads (after opening the app or tapping Update)
+function lgLoading(u){
+  var c=$('lg-card'); if(!c) return;
+  var h=new Date().getHours(), hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  var steps=['Loading your ranges…','Fetching the latest styles…','Almost there…'], i=0;
+  c.innerHTML='<div class="lg-loading"><div class="lg-avatar lg-pulse">'+initials(u.name)+'</div>'
+    +'<h2>'+hi+', '+msgEsc(String(u.name||'').split(' ')[0])+'</h2>'
+    +'<div class="lg-sub" id="lg-step">'+steps[0]+'</div>'
+    +'<div class="lg-bar"><span></span></div></div>';
+  c.classList.remove('lg-card-in'); void c.offsetWidth; c.classList.add('lg-card-in');
+  clearInterval(LG.stepT); LG.stepT=setInterval(function(){ i=Math.min(i+1,steps.length-1); var el=$('lg-step'); if(el) el.textContent=steps[i]; else clearInterval(LG.stepT); },1600);
+}
 function lgForgot(){ var n=$('lg-forgot-note'); if(n) n.innerHTML='<div class="lg-note">PINs can’t be recovered, but an admin (Harley or Adam) can set you a new one from the Admin page.</div>'; }
 function lgNotMe(){ try{ localStorage.removeItem('t_last'); }catch(e){} LG.prefillName=''; lgRender('signin'); }
 window.lgRender=lgRender; window.lgForgot=lgForgot; window.lgNotMe=lgNotMe;
@@ -1789,8 +1811,9 @@ window.doLogin = async function doLogin(){
   G.user=Object.assign({}, u, { type: u.type || u.role });
   lgSaveUser(G.user, !!(($('lg-stay')||{}).checked));
   try{ localStorage.setItem('t_last',JSON.stringify({name:G.user.name,pinLen:pin.length})); }catch(e){}
-  $('login-page').classList.add('lg-out');
+  lgLoading(G.user);
   await loadData();
+  $('login-page').classList.add('lg-out');
   setTimeout(function(){ startApp(); $('login-page').classList.remove('lg-out'); },200);
 };
 window.doRegister = async function doRegister(){
@@ -1864,6 +1887,7 @@ function stopPolling(){ if(G._pollTimer){ clearInterval(G._pollTimer); G._pollTi
 
 // ── APP START ───────────────────────────────────────────────────────────────
 function startApp(){
+  clearInterval(LG.stepT);
   setTimeout(function(){ try{ dsgCelebrate(); }catch(e){} },0);
   $('login-page').style.display='none';
   $('app').classList.add('active');
