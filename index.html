@@ -182,7 +182,20 @@ input, select, textarea { font-family: inherit; }
 .brand-go { font-weight:700; color:#6366f1; }
 .brand-tile.muted .brand-name { font-size:1.15rem; }
 
-.topbar-logo span { color: #6366f1; }
+.topbar-logo { display:flex; align-items:center; gap:0.55rem; }
+.topbar-logo .tb-word span { color: #6366f1; }
+.tb-mark { width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; font-weight:800; letter-spacing:0; box-shadow:0 2px 8px rgba(79,70,229,0.3); flex-shrink:0; }
+.me-wrap { position:relative; }
+.me-btn, .me-av { width:36px; height:36px; border-radius:50%; background:#eef2ff; color:#4f46e5; border:1px solid #e0e7ff; font-size:0.78rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; flex-shrink:0; }
+.me-btn:hover { background:#e0e7ff; }
+.me-menu { display:none; position:absolute; right:0; top:calc(100% + 8px); background:white; border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 32px rgba(15,23,42,0.14); min-width:230px; padding:0.4rem; z-index:300; }
+.me-menu.on { display:block; }
+.me-head { display:flex; align-items:center; gap:0.65rem; padding:0.6rem 0.6rem 0.7rem; border-bottom:1px solid var(--line2); margin-bottom:0.3rem; }
+.me-name { font-weight:700; font-size:0.88rem; color:var(--ink); }
+.me-sub { font-size:0.75rem; color:var(--ink4); margin-top:1px; }
+.me-item { display:flex; align-items:center; gap:0.55rem; width:100%; background:none; border:none; padding:0.6rem; border-radius:9px; font:inherit; font-size:0.85rem; font-weight:600; color:var(--ink2); cursor:pointer; text-align:left; }
+.me-item:hover { background:var(--line2); }
+.me-item.danger { color:#dc2626; }
 .topbar-nav { display: flex; gap: 0.25rem; }
 .nav-btn {
   background: none; border: none; padding: 0.5rem 0.85rem; border-radius: 8px;
@@ -629,10 +642,7 @@ body.read-only .prod-stage-btn { border-style:solid; }
   .topbar-right { gap: 0.4rem; }
   .topbar-new { font-size: 0 !important; padding: 0.45rem 0.7rem !important; }
   .topbar-new::before { content: '+ New'; font-size: 0.8rem; }
-  .msg-btn { font-size: 0 !important; padding: 0.45rem 0.6rem !important; gap: 0.2rem !important; }
-  .msg-btn::before { content: '\1F4AC'; font-size: 0.9rem; }
-  .msg-btn .msg-badge { font-size: 0.65rem; }
-  .logout-btn { padding: 0.45rem 0.6rem; font-size: 0.75rem; }
+
   .detail-panel { width: 100vw; max-height: 100%; }
   .detail-head { padding-top: calc(1rem + env(safe-area-inset-top)); }
   .topbar { padding-top: env(safe-area-inset-top); height: calc(58px + env(safe-area-inset-top)); }
@@ -666,8 +676,10 @@ body.read-only .prod-stage-btn { border-style:solid; }
 
 
 /* ── MESSAGING ───────────────────────────────────── */
-.msg-btn { position:relative; background:none; border:1px solid var(--line); padding:0.45rem 0.75rem; border-radius:8px; font-size:0.8rem; color:var(--ink3); cursor:pointer; display:flex; align-items:center; gap:0.4rem; }
+.msg-btn { position:relative; background:white; border:1px solid var(--line); height:36px; padding:0 0.85rem; border-radius:18px; font-size:0.8rem; font-weight:600; color:var(--ink2); cursor:pointer; display:flex; align-items:center; gap:0.45rem; }
 .msg-btn:hover { background:var(--line2); }
+.msg-btn svg { width:18px; height:18px; flex-shrink:0; }
+.topbar-user { display:none; }
 .msg-badge { position:absolute; top:-5px; right:-5px; background:#ef4444; color:white; font-size:0.6rem; font-weight:800; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
 .msg-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:250; display:none; }
 .msg-overlay.open { display:flex; align-items:stretch; justify-content:flex-end; }
@@ -1344,13 +1356,19 @@ body.read-only .style-send { display:inline-flex; }
   html, body { overflow-x: hidden; }
   input, select, textarea { font-size: 16px !important; } /* stops iPhone zooming in on tap */
   .topbar { gap: 0.5rem; }
-  .topbar-logo { font-size: 1.05rem; flex-shrink: 0; }
+  .topbar-logo { font-size: 1.1rem; flex-shrink: 0; gap:0.45rem; }
+  .tb-mark { width:28px; height:28px; font-size:0.92rem; border-radius:8px; }
   .brand-switch { margin-left: 0; padding: 0.3rem 0.6rem; max-width: 34vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .brand-switch span { display: none; }
   .brand-switch::after { content: ' \21C5'; color: var(--ink4); }
   .topbar-right button { white-space: nowrap; }
-  .logout-btn { font-size: 0 !important; padding: 0.45rem 0.55rem !important; }
-  .logout-btn::before { content: '\21AA'; font-size: 0.95rem; }
+  .msg-btn { width:38px; height:38px; padding:0; justify-content:center; border-radius:50%; flex-shrink:0; }
+  .msg-btn .mb-label { display:none; }
+  .msg-btn svg { width:19px; height:19px; }
+  .me-btn { width:38px; height:38px; }
+  body.in-brand .tb-word { display:none; }
+  .topbar { justify-content:flex-start; }
+  .topbar-right { margin-left:auto; }
   /* Bottom tab bar so Range Board / Comp Shop / Admin are reachable */
   .topbar-nav:not(:empty) { display: flex !important; position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
     background: rgba(255,255,255,0.97); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
@@ -1412,14 +1430,16 @@ body.read-only .style-send { display:inline-flex; }
 <!-- App -->
 <div id="app">
   <nav class="topbar">
-    <div class="topbar-logo" onclick="goBrandHome()" title="All brands">Tender<span>able</span></div>
+    <div class="topbar-logo" onclick="goBrandHome()" title="All brands"><span class="tb-mark">T</span><span class="tb-word">Tender<span>able</span></span></div>
     <button class="brand-switch" id="brand-switch" onclick="goBrandHome()" title="Switch brand"></button>
     <div class="topbar-nav" id="topbar-nav"></div>
     <div class="topbar-right">
       <span class="topbar-user" id="topbar-user"></span>
-      <button class="msg-btn hidden" id="msg-topbar-btn" onclick="openMessages()">&#128172; Messages<span class="msg-badge hidden" id="msg-badge">0</span></button>
+      <button class="msg-btn hidden" id="msg-topbar-btn" onclick="openMessages()" title="Messages" aria-label="Messages"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span class="mb-label">Messages</span><span class="msg-badge hidden" id="msg-badge">0</span></button>
       <button class="topbar-new hidden" id="new-dev-btn" onclick="openCreateDev()">+ New Development</button>
-      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+      <div class="me-wrap"><button class="me-btn" id="me-btn" onclick="toggleMeMenu(event)" aria-label="Account" title="Account"></button>
+        <div class="me-menu" id="me-menu"><div class="me-head"><div class="me-av" id="me-av2"></div><div><div class="me-name" id="me-name"></div><div class="me-sub" id="me-sub"></div></div></div>
+        <button class="me-item danger" onclick="doLogout()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sign out</button></div></div>
     </div>
   </nav>
 
@@ -1898,6 +1918,8 @@ document.addEventListener('visibilitychange',async function(){
   await loadData();
   if((G.devs.length>0||prevCount===0)&&(G.view==='board'||G.view==='pipeline')) renderMainContent();
 });
+function toggleMeMenu(e){ if(e) e.stopPropagation(); $('me-menu').classList.toggle('on'); }
+document.addEventListener('click',function(e){ var m=$('me-menu'); if(m&&m.classList.contains('on')&&!e.target.closest('.me-wrap')) m.classList.remove('on'); });
 function stopPolling(){ if(G._pollTimer){ clearInterval(G._pollTimer); G._pollTimer=null; } }
 
 // ── APP START ───────────────────────────────────────────────────────────────
@@ -1909,6 +1931,9 @@ function startApp(){
   var u=G.user;
   $('topbar-user').textContent=u.name+' &bull; '+(u.company||u.type);
   $('topbar-user').innerHTML=u.name+' <span style="color:var(--ink4);">&bull; '+(u.company||u.type)+'</span>';
+  var ini=String(u.name||'?').trim().split(/\s+/).map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
+  $('me-btn').textContent=ini; $('me-av2').textContent=ini;
+  $('me-name').textContent=u.name||''; $('me-sub').textContent=isSupplier(u)?((u.company||'Supplier')+' \u00b7 View only'):(u.company||'Internal');
   buildTopbarNav();
   $('msg-topbar-btn').classList.remove('hidden');
   document.body.classList.toggle('read-only', isSupplier(u));
@@ -2096,7 +2121,7 @@ function inActiveBrand(d){ return !G.activeBrand || devBrandKey(d)===G.activeBra
 function updateBrandSwitch(){
   var b=$('brand-switch'); if(!b) return;
   var mb=myBrands(); var on=!!G.activeBrand && G.view!=='brands' && !(mb&&mb.length===1);
-  b.classList.toggle('on',on);
+  b.classList.toggle('on',on); document.body.classList.toggle('in-brand',on);
   if(on) b.innerHTML=brandLabel(G.activeBrand).replace(/</g,'&lt;')+' <span style="color:var(--ink4);font-weight:600;">&#8645; Switch</span>';
 }
 function enterBrand(key){
