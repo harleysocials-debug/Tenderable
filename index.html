@@ -637,7 +637,42 @@ input, select, textarea { font-family: inherit; }
 .msg-compose-input { flex:1; padding:0.65rem 0.9rem; border:1px solid var(--line); border-radius:20px; font-size:0.875rem; font-family:inherit; resize:none; }
 .msg-compose-input:focus { outline:none; border-color:#6366f1; }
 .msg-send-btn { background:#6366f1; color:white; border:none; padding:0.65rem 1.1rem; border-radius:20px; font-weight:700; font-size:0.85rem; cursor:pointer; white-space:nowrap; }
-.msg-new-btn { padding:0.5rem 0.85rem; background:#6366f1; color:white; border:none; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer; margin:0.75rem; }
+.msg-new-btn { width:100%; padding:0.6rem 0.85rem; background:#6366f1; color:white; border:none; border-radius:10px; font-size:0.82rem; font-weight:700; cursor:pointer; font-family:inherit; }
+.msg-side-top { padding:0.75rem; display:flex; flex-direction:column; gap:0.5rem; border-bottom:1px solid var(--line2); position:sticky; top:0; background:white; z-index:1; }
+.msg-search { width:100%; padding:0.5rem 0.75rem; border:1px solid var(--line); border-radius:10px; font:inherit; font-size:0.8rem; background:var(--line2); }
+.msg-search:focus { outline:none; border-color:#6366f1; background:white; }
+.msg-user-item.unread .msg-user-name { font-weight:800; }
+.msg-user-item.unread .msg-user-preview { color:var(--ink); font-weight:700; }
+.msg-user-time { font-size:0.65rem; color:var(--ink4); white-space:nowrap; }
+.msg-user-item.unread .msg-user-time { color:#6366f1; font-weight:700; }
+.msg-list-empty { padding:1.25rem 1rem; font-size:0.78rem; color:var(--ink4); text-align:center; }
+.msg-back { display:none; background:none; border:none; font:inherit; font-size:0.9rem; font-weight:700; color:#4f46e5; padding:0.2rem 0.4rem 0.2rem 0; cursor:pointer; }
+.msg-thread-head { display:flex; align-items:center; gap:0.6rem; }
+.msg-thread-head .msg-user-avatar { width:30px; height:30px; font-size:0.68rem; }
+.msg-to { display:flex; align-items:center; gap:0.5rem; padding:0.75rem 1.25rem; border-bottom:1px solid var(--line); }
+.msg-to label { font-size:0.85rem; font-weight:700; color:var(--ink3); }
+.msg-to input { flex:1; border:none; font:inherit; font-size:0.95rem; padding:0.3rem 0; background:transparent; }
+.msg-to input:focus { outline:none; }
+.msg-people { flex:1; overflow-y:auto; }
+.msg-people-sec { font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink4); padding:0.85rem 1.25rem 0.35rem; }
+.msg-person { display:flex; align-items:center; gap:0.75rem; padding:0.65rem 1.25rem; cursor:pointer; }
+.msg-person:hover, .msg-person.hl { background:#eef2ff; }
+.msg-person-brand { font-size:0.72rem; color:var(--ink3); }
+.msg-compose { align-items:flex-end; }
+.msg-compose-input { max-height:140px; line-height:1.4; }
+.msg-send-btn:disabled { opacity:0.45; cursor:default; }
+@media (max-width: 768px) {
+  .msg-panel { width:100vw; height:100dvh; }
+  .msg-panel-head { padding:0.9rem 1rem; }
+  .msg-sidebar { width:100%; border-right:none; }
+  .msg-thread { display:none; }
+  .msg-panel.show-thread .msg-sidebar { display:none; }
+  .msg-panel.show-thread .msg-thread { display:flex; }
+  .msg-back { display:inline-block; }
+  .msg-user-preview { max-width:none; }
+  .msg-bubble-wrap { max-width:85%; }
+  .msg-compose { padding:0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom)); }
+}
 
 /* ── PACKS ───────────────────────────────────────── */
 .packs-wrap { padding:1.5rem; }
@@ -1271,7 +1306,10 @@ input, select, textarea { font-family: inherit; }
     </div>
     <div class="msg-body">
       <div class="msg-sidebar" id="msg-sidebar">
-        <button class="msg-new-btn" onclick="newMessage()">+ New Message</button>
+        <div class="msg-side-top">
+          <button class="msg-new-btn" onclick="newMessage()">&#9998; New message</button>
+          <input class="msg-search" id="msg-search" placeholder="Search chats" oninput="renderMsgSidebar()">
+        </div>
         <div id="msg-user-list"></div>
       </div>
       <div class="msg-thread" id="msg-thread">
@@ -3394,7 +3432,17 @@ var G_activeConvo = null;
 
 async function loadDirectMessages(){
   var r = await api('GET', '/direct-messages');
-  if(r&&r.messages){ G_msgs=r.messages; updateMsgBadge(); }
+  if(r&&r.messages){
+    var before=G_msgs.length; G_msgs=r.messages; updateMsgBadge();
+    // Messages window open: show new arrivals without losing what you're typing
+    var ov=$('msg-overlay');
+    if(ov&&ov.classList.contains('open')&&G_msgs.length!==before){
+      renderMsgSidebar();
+      var th=$('msg-thread'), inp=th&&th.querySelector('.msg-compose-input');
+      if(G_activeConvo&&inp){ var txt=inp.value, had=document.activeElement===inp; renderConvo(G_activeConvo.id,G_activeConvo.name);
+        var n=th.querySelector('.msg-compose-input'); if(n){ n.value=txt; n.dispatchEvent(new Event('input')); if(had) n.focus(); } }
+    }
+  }
 }
 
 function updateMsgBadge(){
@@ -3404,18 +3452,30 @@ function updateMsgBadge(){
   if(badge){ badge.textContent=unread; badge.classList.toggle('hidden',unread===0); }
 }
 
+function msgEsc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function msgShowThread(on){ var p=$('msg-panel'); if(p) p.classList.toggle('show-thread',!!on); }
+function msgWhen(d){
+  d=new Date(d); var now=new Date();
+  if(d.toDateString()===now.toDateString()) return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  var y=new Date(now); y.setDate(now.getDate()-1);
+  if(d.toDateString()===y.toDateString()) return 'Yesterday';
+  if(now-d<6*864e5) return d.toLocaleDateString('en-GB',{weekday:'short'});
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+}
 function openMessages(){
   $('msg-overlay').classList.add('open');
+  var sb=$('msg-search'); if(sb) sb.value='';
   renderMsgSidebar();
-  if(G_activeConvo) openConvo(G_activeConvo.id, G_activeConvo.name);
+  // Desktop re-opens the last chat; phones start on the chat list
+  if(G_activeConvo && window.innerWidth>768) openConvo(G_activeConvo.id, G_activeConvo.name);
+  else { msgShowThread(false); if(!G_activeConvo) $('msg-thread').innerHTML='<div class="msg-empty"><span style="font-size:2rem;">&#128172;</span><span>Select a conversation</span></div>'; }
 }
 function closeMessages(){ $('msg-overlay').classList.remove('open'); }
 function closeMsgIfBg(e){ if(e.target===$('msg-overlay')) closeMessages(); }
+function msgBack(){ msgShowThread(false); renderMsgSidebar(); }
 
-function renderMsgSidebar(){
-  var u=G.user; if(!u) return;
-  // Build conversation list from all messages
-  var convos={};
+function msgConvos(){
+  var u=G.user, convos={};
   G_msgs.forEach(function(m){
     var otherId = m.from_user_id===u.id ? m.to_user_id : m.from_user_id;
     var otherName = m.from_user_id===u.id ? m.to_user_name : m.from_user_name;
@@ -3423,63 +3483,72 @@ function renderMsgSidebar(){
     convos[otherId].messages.push(m);
     if(m.to_user_id===u.id&&!m.read_at) convos[otherId].unread++;
   });
+  return Object.values(convos).map(function(c){
+    c.messages.sort(function(a,b){return new Date(a.created_at)-new Date(b.created_at);});
+    c.last=c.messages[c.messages.length-1]; return c;
+  }).sort(function(a,b){ return new Date(b.last.created_at)-new Date(a.last.created_at); });
+}
+function renderMsgSidebar(){
+  var u=G.user; if(!u) return;
+  var q=(($('msg-search')||{}).value||'').trim().toLowerCase();
   var list=$('msg-user-list'); list.innerHTML='';
-  Object.values(convos).sort(function(a,b){
-    var aLast=a.messages[a.messages.length-1].created_at;
-    var bLast=b.messages[b.messages.length-1].created_at;
-    return new Date(bLast)-new Date(aLast);
-  }).forEach(function(c){
-    var last=c.messages[c.messages.length-1];
+  var cs=msgConvos().filter(function(c){ return !q || (c.name||'').toLowerCase().indexOf(q)>=0 || c.messages.some(function(m){ return (m.message||'').toLowerCase().indexOf(q)>=0; }); });
+  if(!cs.length){ list.innerHTML='<div class="msg-list-empty">'+(q?'No chats match “'+msgEsc(q)+'”':'No conversations yet — tap New message to start one.')+'</div>'; return; }
+  cs.forEach(function(c){
     var item=document.createElement('div');
-    item.className='msg-user-item'+(G_activeConvo&&G_activeConvo.id===c.id?' active':'');
+    item.className='msg-user-item'+(G_activeConvo&&G_activeConvo.id===c.id?' active':'')+(c.unread?' unread':'');
     item.innerHTML='<div class="msg-user-avatar">'+initials(c.name)+'</div>'+
-      '<div style="flex:1;min-width:0;"><div class="msg-user-name">'+c.name+'</div>'+
-      '<div class="msg-user-preview">'+(last.message||'')+'</div></div>'+
-      (c.unread>0?'<div class="msg-unread-dot"></div>':'');
+      '<div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:0.4rem;align-items:baseline;"><div class="msg-user-name">'+msgEsc(c.name)+'</div><span class="msg-user-time">'+msgWhen(c.last.created_at)+'</span></div>'+
+      '<div style="display:flex;align-items:center;gap:0.4rem;"><div class="msg-user-preview" style="flex:1;">'+(c.last.from_user_id===u.id?'You: ':'')+msgEsc(c.last.message||'')+'</div>'+
+      (c.unread>0?'<div class="msg-unread-dot"></div>':'')+'</div></div>';
     item.onclick=function(){ openConvo(c.id,c.name); };
     list.appendChild(item);
   });
 }
 
-function openConvo(userId, userName){
+function openConvo(userId, userName, focus){
   G_activeConvo={id:userId,name:userName};
   renderMsgSidebar();
-  // Mark as read
   api('PUT','/direct-messages/read',{fromUserId:userId}).then(function(){
     G_msgs.forEach(function(m){ if(m.from_user_id===userId&&m.to_user_id===G.user.id) m.read_at=new Date().toISOString(); });
-    updateMsgBadge();
+    updateMsgBadge(); renderMsgSidebar();
   });
   renderConvo(userId, userName);
+  msgShowThread(true);
+  if(focus){ var i=document.querySelector('#msg-thread .msg-compose-input'); if(i) setTimeout(function(){ i.focus(); },50); }
 }
 
 function renderConvo(userId, userName){
   var u=G.user;
   var thread=$('msg-thread'); thread.innerHTML='';
-  var head=document.createElement('div'); head.className='msg-thread-head'; head.textContent=userName; thread.appendChild(head);
+  var head=document.createElement('div'); head.className='msg-thread-head';
+  head.innerHTML='<button class="msg-back" onclick="msgBack()">&#8249; Back</button><div class="msg-user-avatar">'+initials(userName)+'</div><span>'+msgEsc(userName)+'</span>';
+  thread.appendChild(head);
   var msgs=document.createElement('div'); msgs.className='msg-thread-messages'; thread.appendChild(msgs);
   var convoMsgs=G_msgs.filter(function(m){
     return (m.from_user_id===u.id&&m.to_user_id===userId)||(m.from_user_id===userId&&m.to_user_id===u.id);
   }).sort(function(a,b){return new Date(a.created_at)-new Date(b.created_at);});
   if(!convoMsgs.length){
-    msgs.innerHTML='<div style="text-align:center;color:var(--ink4);font-size:0.82rem;padding:2rem;">No messages yet. Say hello!</div>';
+    msgs.innerHTML='<div style="text-align:center;color:var(--ink4);font-size:0.82rem;padding:2rem;">No messages yet. Say hello to '+msgEsc(userName.split(' ')[0])+'!</div>';
   } else {
     convoMsgs.forEach(function(m){
       var isMine=m.from_user_id===u.id;
       var wrap=document.createElement('div');
       wrap.className='msg-bubble-wrap '+(isMine?'mine':'theirs');
-      var delBtn=isMine?'<button class="msg-del" data-id="'+m.id+'" onclick="deleteDM(this.dataset.id)">&#10005;</button>':'';
-      wrap.innerHTML='<div class="msg-bubble">'+m.message+(isMine?' '+delBtn:'')+'</div>'+
+      var delBtn=isMine?'<button class="msg-del" data-id="'+m.id+'" title="Delete" onclick="deleteDM(this.dataset.id)">&#10005;</button>':'';
+      wrap.innerHTML='<div class="msg-bubble">'+msgEsc(m.message).replace(/\n/g,'<br>')+(isMine?' '+delBtn:'')+'</div>'+
         '<div class="msg-meta">'+new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+
         (isMine&&m.read_at?' &bull; <span style="color:#10b981;">✓ Read</span>':'')+'</div>';
       msgs.appendChild(wrap);
     });
-    msgs.scrollTop=msgs.scrollHeight;
+    setTimeout(function(){ msgs.scrollTop=msgs.scrollHeight; },0);
   }
-  // Compose box
   var compose=document.createElement('div'); compose.className='msg-compose';
-  var inp=document.createElement('textarea'); inp.className='msg-compose-input'; inp.placeholder='Message '+userName+'...'; inp.rows=1;
-  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendDM(userId,userName,inp);} });
-  var btn=document.createElement('button'); btn.className='msg-send-btn'; btn.textContent='Send';
+  var inp=document.createElement('textarea'); inp.className='msg-compose-input'; inp.placeholder='Message '+userName.split(' ')[0]+'…'; inp.rows=1;
+  var btn=document.createElement('button'); btn.className='msg-send-btn'; btn.textContent='Send'; btn.disabled=true;
+  var grow=function(){ inp.style.height='auto'; inp.style.height=Math.min(inp.scrollHeight,140)+'px'; btn.disabled=!inp.value.trim(); };
+  inp.addEventListener('input',grow);
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>768){e.preventDefault();sendDM(userId,userName,inp);} });
   btn.onclick=function(){ sendDM(userId,userName,inp); };
   compose.appendChild(inp); compose.appendChild(btn); thread.appendChild(compose);
 }
@@ -3492,13 +3561,15 @@ async function sendDM(toUserId, toUserName, inp){
     G_msgs.push({id:r.id,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:toUserId,to_user_name:toUserName,message:msg,created_at:new Date().toISOString(),read_at:null});
     renderConvo(toUserId,toUserName);
     renderMsgSidebar();
+    var i=document.querySelector('#msg-thread .msg-compose-input'); if(i) i.focus();
   } else {
     toast('Message failed to send — please try again','error');
-    inp.value=msg; // restore the message text
+    inp.value=msg;
   }
 }
 
 async function deleteDM(msgId){
+  if(!confirm('Delete this message?')) return;
   var r=await api('DELETE','/direct-messages/'+msgId);
   if(r){
     G_msgs=G_msgs.filter(function(m){return m.id!==msgId;});
@@ -3508,19 +3579,49 @@ async function deleteDM(msgId){
   }
 }
 
+// New message: a "To:" search with recent people first, then everyone
+var _msgPeople=null;
 async function newMessage(){
-  // Pick a user to message
-  var r=await api('GET','/admin/users');
-  if(!r||!r.users) return;
-  var others=r.users.filter(function(u){return u.id!==G.user.id&&u.status==='approved';});
-  if(!others.length){toast('No other users to message','error');return;}
-  var names=others.map(function(u,i){return (i+1)+'. '+u.name;}).join('\n');
-  var pick=prompt('Who do you want to message?\n\n'+names+'\n\nEnter the number:');
-  if(!pick) return;
-  var idx=parseInt(pick)-1;
-  if(isNaN(idx)||idx<0||idx>=others.length) return;
-  openConvo(others[idx].id, others[idx].name);
+  var thread=$('msg-thread');
+  thread.innerHTML='<div class="msg-thread-head"><button class="msg-back" onclick="msgBack()">&#8249; Back</button><span>New message</span></div>'
+    +'<div class="msg-to"><label for="msg-to-inp">To:</label><input id="msg-to-inp" placeholder="Type a name or brand" autocomplete="off"></div>'
+    +'<div class="msg-people" id="msg-people"><div class="msg-list-empty">Loading people…</div></div>';
+  G_activeConvo=null; renderMsgSidebar(); msgShowThread(true);
+  var inp=$('msg-to-inp'); setTimeout(function(){ inp.focus(); },50);
+  if(!_msgPeople){
+    var r=await api('GET','/admin/users');
+    if(!r||!r.users){ $('msg-people').innerHTML='<div class="msg-list-empty">Couldn’t load people — check your connection.</div>'; return; }
+    _msgPeople=r.users.filter(function(x){ return x.id!==G.user.id && x.status==='approved'; });
+  }
+  var hl=0;
+  function draw(){
+    var q=inp.value.trim().toLowerCase();
+    var match=function(x){ if(!q) return true; var hay=((x.name||'')+' '+(x.company||'')).toLowerCase(); return hay.split(/\s+/).some(function(w){ return w.indexOf(q)===0; }) || hay.indexOf(q)===0 || (x.name||'').toLowerCase().indexOf(q)===0; };
+    var recentIds=msgConvos().map(function(c){return c.id;});
+    var people=_msgPeople.filter(match);
+    var recent=recentIds.map(function(id){ return people.find(function(x){return x.id===id;}); }).filter(Boolean).slice(0,5);
+    var rest=people.filter(function(x){ return recent.indexOf(x)<0; }).sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); });
+    var order=recent.concat(rest); if(hl>=order.length) hl=0;
+    var box=$('msg-people'); if(!box) return;
+    if(!order.length){ box.innerHTML='<div class="msg-list-empty">No one matches “'+msgEsc(inp.value)+'”</div>'; return; }
+    var row=function(x,i){ return '<div class="msg-person'+(i===hl?' hl':'')+'" data-i="'+i+'"><div class="msg-user-avatar">'+initials(x.name)+'</div><div><div class="msg-user-name">'+msgEsc(x.name)+'</div>'+(x.company?'<div class="msg-person-brand">'+msgEsc(x.company)+'</div>':'')+'</div></div>'; };
+    var h='', i=0;
+    if(recent.length){ h+='<div class="msg-people-sec">Recent</div>'; recent.forEach(function(x){ h+=row(x,i++); }); }
+    if(rest.length){ h+='<div class="msg-people-sec">'+(recent.length?'Everyone else':'Everyone')+'</div>'; rest.forEach(function(x){ h+=row(x,i++); }); }
+    box.innerHTML=h;
+    box.querySelectorAll('.msg-person').forEach(function(el){ el.onclick=function(){ var x=order[+el.dataset.i]; openConvo(x.id,x.name,true); }; });
+    inp._order=order;
+  }
+  inp.oninput=function(){ hl=0; draw(); };
+  inp.onkeydown=function(e){
+    var o=inp._order||[];
+    if(e.key==='ArrowDown'){ e.preventDefault(); hl=Math.min(hl+1,o.length-1); draw(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); hl=Math.max(hl-1,0); draw(); }
+    else if(e.key==='Enter'&&o[hl]){ e.preventDefault(); openConvo(o[hl].id,o[hl].name,true); }
+  };
+  draw();
 }
+window.msgBack=msgBack;
 window.deleteDM=deleteDM;
 window.newMessage=newMessage;
 
