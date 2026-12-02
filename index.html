@@ -91,6 +91,32 @@ input, select, textarea { font-family: inherit; }
 }
 .topbar-logo { font-family: "Syne", sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); cursor: pointer; }
 /* ── Brand home ── */
+.dev-card.selecting { cursor:pointer; }
+.dev-card.selecting:hover { border-color:#a5b4fc; }
+.dev-card.brief-selected { border-color:#6366f1; box-shadow:0 0 0 2px #6366f1; }
+.brief-tick { position:absolute; top:8px; left:8px; z-index:5; width:24px; height:24px; border-radius:6px; border:2px solid white; background:rgba(0,0,0,0.3); color:transparent; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:800; box-shadow:0 1px 3px rgba(0,0,0,0.25); }
+.dev-card.brief-selected .brief-tick { background:#6366f1; border-color:#6366f1; color:white; }
+#view-select.on { background:#6366f1; border-color:#6366f1; color:white; }
+.brief-bar { position:fixed; left:50%; bottom:1.25rem; transform:translateX(-50%); z-index:160; display:none; align-items:center; gap:0.6rem; background:#0c0f14; color:white; border-radius:14px; padding:0.6rem 0.7rem 0.6rem 1rem; box-shadow:0 14px 40px rgba(0,0,0,0.3); flex-wrap:wrap; max-width:calc(100vw - 2rem); }
+.brief-bar.on { display:flex; }
+.brief-bar .cnt { font-size:0.85rem; font-weight:700; margin-right:0.3rem; }
+.brief-bar .cnt span { color:#a5b4fc; font-weight:600; }
+.brief-bar button { border:none; font:inherit; font-size:0.8rem; font-weight:700; border-radius:9px; padding:0.45rem 0.8rem; cursor:pointer; }
+.brief-bar .ghost { background:rgba(255,255,255,0.1); color:white; }
+.brief-bar .ghost:hover { background:rgba(255,255,255,0.18); }
+.brief-bar .go { background:#6366f1; color:white; }
+.brief-bar .go:disabled { opacity:0.4; cursor:default; }
+.br-box { max-width:640px; }
+.br-list { max-height:44vh; overflow-y:auto; border:1px solid var(--line); border-radius:12px; }
+.br-dev { padding:0.6rem 0.85rem 0.3rem; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink3); background:var(--surface); border-top:1px solid var(--line); display:flex; justify-content:space-between; }
+.br-dev:first-child { border-top:none; }
+.br-item { display:flex; align-items:center; gap:0.7rem; padding:0.5rem 0.85rem; border-top:1px solid var(--line2); }
+.br-item img, .br-item .ph { width:40px; height:40px; border-radius:7px; object-fit:cover; background:var(--line2); flex-shrink:0; }
+.br-item .nm { font-size:0.85rem; font-weight:700; }
+.br-item .mt { font-size:0.72rem; color:var(--ink3); }
+.br-item .x { margin-left:auto; border:none; background:none; color:var(--ink4); font-size:1rem; cursor:pointer; padding:0.2rem 0.4rem; border-radius:6px; }
+.br-item .x:hover { background:#fef2f2; color:#b91c1c; }
+.br-hint { font-size:0.75rem; color:var(--ink3); line-height:1.5; }
 .brand-switch { display:none; align-items:center; gap:0.35rem; margin-left:0.75rem; padding:0.3rem 0.7rem; border:1px solid var(--line); border-radius:20px; background:white; font:inherit; font-size:0.8rem; font-weight:700; color:var(--ink); cursor:pointer; }
 .brand-switch.on { display:inline-flex; }
 .brand-switch:hover { border-color:#6366f1; color:#4f46e5; }
@@ -1000,6 +1026,7 @@ input, select, textarea { font-family: inherit; }
     <div class="view-toggle">
       <button class="view-btn active" id="view-board" onclick="setView('board')">&#9641; Board</button>
       <button class="view-btn" id="view-pipeline" onclick="setView('pipeline')">&#9776; Pipeline</button>
+      <button class="view-btn" id="view-select" onclick="toggleSelectMode()" title="Pick styles from several developments for one supplier brief">&#9745; Select</button>
       <button class="view-btn" onclick="exportRangePDF()" title="Export current view as PDF" style="background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;border-color:#6366f1;">&#128196; Export PDF</button>
     </div>
   </div>
@@ -1441,6 +1468,8 @@ function switchView(v){
   var vb=$('view-board'), vp=$('view-pipeline');
   if(vb) vb.classList.toggle('active', v==='board');
   if(vp) vp.classList.toggle('active', v==='pipeline');
+  var vs=$('view-select'); if(vs) vs.style.display=(v==='board')?'':'none';
+  if(v!=='board' && G.selectMode) exitSelectMode(true);
   if(v==='board'||v==='pipeline'){
     $('filter-bar').classList.remove('hidden');
   } else {
@@ -1568,6 +1597,7 @@ function updateBrandSwitch(){
   if(on) b.innerHTML=brandLabel(G.activeBrand).replace(/</g,'&lt;')+' <span style="color:var(--ink4);font-weight:600;">&#8645; Switch</span>';
 }
 function enterBrand(key){
+  G.briefSel=[]; if(G.selectMode) exitSelectMode(true);
   G.activeBrand=key;
   try{ sessionStorage.setItem('t_brand',key); }catch(e){}
   G.filters={season:[],stage:[],brand:[],cat:[],dept:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]};
@@ -1700,12 +1730,13 @@ function renderBoard(mc){
     if(prods.length===0 && dev.description && dev.description!=='null' && !G.filters.colour.length && !G.filters.intake.length && !G.filters.stylegrade.length && !G.filters.retail.length && !G.filters.cat.length && !G.filters.dept.length && !G.filters.licensor.length){
       allStyles.push({_dev:dev,_isPlaceholder:true,category:dev.category||'Other'}); // placeholder uses dev-level
     } else {
-      prods.forEach(function(p){ allStyles.push(Object.assign({},p,{_dev:dev,category:p.category||dev.category||'Other'})); });
+      prods.forEach(function(p){ allStyles.push(Object.assign({},p,{_dev:dev,_pidx:(dev.products||[]).indexOf(p),category:p.category||dev.category||'Other'})); });
     }
   });
 
   if(allStyles.length===0){ mc.innerHTML='<div class="range-board"><div class="empty-state"><div class="empty-state-icon">&#127912;</div><h3>Too niche? 🔍</h3><p>No styles match those filters. Try loosening them up a bit.</p></div></div>'; return; }
 
+  G._boardStyles=allStyles;
   // Group by Dept (the field captured on the development form); no dept -> Other
   var grouped=groupByDept(allStyles), groupKeys=deptGroupKeys(grouped);
 
@@ -1760,8 +1791,10 @@ function styleCard(s,_si,_allStyles){
   var prodStageCol={inspiration:'#6366f1',development:'#b45309',sampling:'#0891b2',rangeplan:'#059669',signedoff:'#7c3aed',ordersent:'#0369a1',stocked:'#166534',dropped:'#b91c1c'}[s.stage||'inspiration']||'#6366f1';
   var stageChip='<span style="font-size:0.62rem;font-weight:700;padding:0.1rem 0.45rem;border-radius:10px;border:1px solid '+prodStageCol+';color:'+prodStageCol+';background:white;">'+prodStageLabel+'</span>';
   var confirmedHtml=stageChip+costConfCard+qtyConfCard+licConfCard;
-  return '<div class="dev-card" onclick="openDetail(\''+dev.id+'\')">'+
+  var _selKey=dev.id+'|'+s._pidx, _isSel=G.selectMode&&briefSelHas(_selKey);
+  return '<div class="dev-card'+(G.selectMode?' selecting':'')+(_isSel?' brief-selected':'')+'" data-selkey="'+_selKey+'" onclick="boardTileClick(this,\''+dev.id+'\')">'+
     '<div class="card-img" style="position:relative;">'+
+    (G.selectMode?'<span class="brief-tick">&#10003;</span>':'')+
     (imgSrc?'<img src="'+imgThumb(imgSrc,480)+'" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">':'<div class="card-img-placeholder" style="width:100%;height:100%;">&#127912;</div>')+
     '</div>'+
     '<div class="card-body">'+
@@ -2813,6 +2846,45 @@ function sbGenerate(emailMode){
   _supplierBriefGenerate(devId, includeCost, includeQty, emailMode||false);
 }
 window.sbGenerate=sbGenerate;
+function briefCss(){
+  return ''+
+    '<style>'+
+    '*{box-sizing:border-box;margin:0;padding:0;}'+
+    'body{font-family:"DM Sans",Arial,sans-serif;color:#0c0f14;background:white;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'+
+    '.page{max-width:794px;margin:0 auto;padding:32px;}'+
+    '.header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:20px;border-bottom:2px solid #0c0f14;margin-bottom:20px;}'+
+    '.logo{font-size:20px;font-weight:800;letter-spacing:-0.5px;}'+
+    '.logo span{color:#6366f1;}'+
+    '.header-right{text-align:right;}'+
+    '.brief-title{font-size:22px;font-weight:800;margin-bottom:4px;letter-spacing:-0.5px;}'+
+    '.brief-sub{font-size:11px;color:#6b7280;}'+
+    '.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}'+
+    '.sum-box{background:#f8f9fb;border-radius:8px;padding:10px 12px;}'+
+    '.sum-label{font-size:9px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:3px;}'+
+    '.sum-val{font-size:14px;font-weight:800;}'+
+    '.section-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#9ca3af;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid #e5e7eb;}'+
+    '.styles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}'+
+    '.style-card{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;}'+
+    '.style-img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f3f4f6;}'+
+    '.style-img-ph{width:100%;aspect-ratio:1;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9ca3af;}'+
+    '.style-info{padding:8px 10px;}'+
+    '.style-name{font-size:11px;font-weight:700;margin-bottom:3px;}'+
+    '.style-meta{font-size:9px;color:#6b7280;margin-bottom:4px;line-height:1.5;}'+
+    '.style-qty{font-size:10px;color:#0c0f14;margin-bottom:2px;}'+
+    '.style-cost{font-size:10px;color:#6366f1;}'+
+    '.total-row{background:#0c0f14;color:white;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}'+
+    '.total-label{font-size:10px;font-weight:600;opacity:0.6;}'+
+    '.total-val{font-size:16px;font-weight:800;}'+
+    '.notes-box{background:#f8f9fb;border-radius:8px;padding:14px;margin-bottom:20px;}'+
+    '.notes-text{font-size:10px;line-height:1.7;color:#374151;}'+
+    '.footer{border-top:1px solid #e5e7eb;padding-top:12px;display:flex;justify-content:space-between;align-items:center;}'+
+    '.footer-note{font-size:9px;color:#9ca3af;}'+
+    '.conf-banner{background:#fee2e2;border-radius:6px;padding:6px 10px;font-size:9px;font-weight:700;color:#991b1b;text-align:center;margin-bottom:16px;}'+
+    '.action-bar{position:fixed;bottom:20px;right:20px;display:flex;gap:8px;z-index:999;}'+
+    '.action-btn{padding:10px 20px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;}'+
+    '@media print{.action-bar{display:none;}@page{margin:10mm;size:A4;}}'+
+    '';
+}
 function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
   var d=G.devs.find(function(x){return x.id===devId;});
   if(!d) return;
@@ -2856,41 +2928,7 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
   var html='<!DOCTYPE html><html><head><meta charset="UTF-8">'+
     '<title>Supplier Brief - '+d.description+'</title>'+
     '<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">'+
-    '<style>'+
-    '*{box-sizing:border-box;margin:0;padding:0;}'+
-    'body{font-family:"DM Sans",Arial,sans-serif;color:#0c0f14;background:white;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'+
-    '.page{max-width:794px;margin:0 auto;padding:32px;}'+
-    '.header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:20px;border-bottom:2px solid #0c0f14;margin-bottom:20px;}'+
-    '.logo{font-size:20px;font-weight:800;letter-spacing:-0.5px;}'+
-    '.logo span{color:#6366f1;}'+
-    '.header-right{text-align:right;}'+
-    '.brief-title{font-size:22px;font-weight:800;margin-bottom:4px;letter-spacing:-0.5px;}'+
-    '.brief-sub{font-size:11px;color:#6b7280;}'+
-    '.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}'+
-    '.sum-box{background:#f8f9fb;border-radius:8px;padding:10px 12px;}'+
-    '.sum-label{font-size:9px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:3px;}'+
-    '.sum-val{font-size:14px;font-weight:800;}'+
-    '.section-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#9ca3af;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid #e5e7eb;}'+
-    '.styles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}'+
-    '.style-card{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;}'+
-    '.style-img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f3f4f6;}'+
-    '.style-img-ph{width:100%;aspect-ratio:1;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9ca3af;}'+
-    '.style-info{padding:8px 10px;}'+
-    '.style-name{font-size:11px;font-weight:700;margin-bottom:3px;}'+
-    '.style-meta{font-size:9px;color:#6b7280;margin-bottom:4px;line-height:1.5;}'+
-    '.style-qty{font-size:10px;color:#0c0f14;margin-bottom:2px;}'+
-    '.style-cost{font-size:10px;color:#6366f1;}'+
-    '.total-row{background:#0c0f14;color:white;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}'+
-    '.total-label{font-size:10px;font-weight:600;opacity:0.6;}'+
-    '.total-val{font-size:16px;font-weight:800;}'+
-    '.notes-box{background:#f8f9fb;border-radius:8px;padding:14px;margin-bottom:20px;}'+
-    '.notes-text{font-size:10px;line-height:1.7;color:#374151;}'+
-    '.footer{border-top:1px solid #e5e7eb;padding-top:12px;display:flex;justify-content:space-between;align-items:center;}'+
-    '.footer-note{font-size:9px;color:#9ca3af;}'+
-    '.conf-banner{background:#fee2e2;border-radius:6px;padding:6px 10px;font-size:9px;font-weight:700;color:#991b1b;text-align:center;margin-bottom:16px;}'+
-    '.action-bar{position:fixed;bottom:20px;right:20px;display:flex;gap:8px;z-index:999;}'+
-    '.action-btn{padding:10px 20px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;}'+
-    '@media print{.action-bar{display:none;}@page{margin:10mm;size:A4;}}'+
+    briefCss()+
     '</style></head><body>'+
     '<div class="page">'+
     // Confidentiality
@@ -2959,6 +2997,157 @@ function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
 }
 window.supplierBrief=supplierBrief;
 
+
+// ── MULTI-DEVELOPMENT SUPPLIER BRIEF ─────────────────────────────────
+// Select styles across developments on the Range Board, review, then make one brief.
+G.briefSel=G.briefSel||[];
+function briefSelHas(k){ return (G.briefSel||[]).indexOf(k)>=0; }
+function boardTileClick(el,devId){
+  if(!G.selectMode){ openDetail(devId); return; }
+  var k=el.dataset.selkey, i=G.briefSel.indexOf(k);
+  if(i>=0) G.briefSel.splice(i,1); else G.briefSel.push(k);
+  el.classList.toggle('brief-selected',i<0);
+  updateBriefBar();
+}
+function toggleSelectMode(){ if(G.selectMode) exitSelectMode(); else { G.selectMode=true; $('view-select').classList.add('on'); $('view-select').innerHTML='&#10003; Selecting'; renderMainContent(); updateBriefBar(); } }
+function exitSelectMode(silent){
+  G.selectMode=false;
+  var b=$('view-select'); if(b){ b.classList.remove('on'); b.innerHTML='&#9745; Select'; }
+  updateBriefBar();
+  if(!silent) renderMainContent();
+}
+function briefItems(){
+  // resolve selection keys to live styles (drops anything deleted since)
+  var out=[];
+  (G.briefSel||[]).forEach(function(k){
+    var parts=k.split('|'), d=G.devs.find(function(x){return x.id===parts[0];});
+    var p=d&&(d.products||[])[+parts[1]];
+    if(d&&p&&p.description) out.push({key:k,dev:d,p:p});
+  });
+  return out;
+}
+function updateBriefBar(){
+  var bar=$('brief-bar');
+  if(!bar){ bar=document.createElement('div'); bar.id='brief-bar'; bar.className='brief-bar'; document.body.appendChild(bar); }
+  if(!G.selectMode){ bar.classList.remove('on'); return; }
+  var items=briefItems(), devs={}; items.forEach(function(it){ devs[it.dev.id]=1; });
+  var nd=Object.keys(devs).length, n=items.length;
+  bar.innerHTML='<div class="cnt">'+(n?n+' style'+(n!==1?'s':'')+' <span>from '+nd+' development'+(nd!==1?'s':'')+'</span>':'Tap styles to select them')+'</div>'
+    +'<button class="ghost" onclick="briefSelectAllShown()">Select all shown</button>'
+    +(n?'<button class="ghost" onclick="G.briefSel=[];renderMainContent();updateBriefBar();">Clear</button>':'')
+    +'<button class="go" '+(n?'':'disabled ')+'onclick="openBriefReview()">Create brief &#8594;</button>'
+    +'<button class="ghost" onclick="exitSelectMode()" title="Stop selecting">Done</button>';
+  bar.classList.add('on');
+}
+function briefSelectAllShown(){
+  (G._boardStyles||[]).forEach(function(st){ if(st._isPlaceholder||st._pidx<0) return; var k=st._dev.id+'|'+st._pidx; if(!briefSelHas(k)) G.briefSel.push(k); });
+  renderMainContent(); updateBriefBar();
+}
+function briefDefaultTitle(items){
+  var devs=[], seasons=[];
+  items.forEach(function(it){ if(devs.indexOf(it.dev.description)<0) devs.push(it.dev.description); var se=it.p.seasonCode||it.dev.seasonCode; if(se&&seasons.indexOf(se)<0) seasons.push(se); });
+  var brand=G.activeBrand&&G.activeBrand!==NO_BRAND?G.activeBrand:'';
+  var what=devs.length===1?devs[0]:(devs.length===2?devs.join(' & '):devs.length+' developments');
+  return [brand, seasons.join('/'), what].filter(Boolean).join(' ').replace(/ (\S+ developments)$/,' — $1');
+}
+function openBriefReview(){
+  var items=briefItems(); if(!items.length) return;
+  var title=briefDefaultTitle(items);
+  var ov=document.createElement('div'); ov.className='nu-overlay'; ov.id='nu-overlay';
+  ov.onclick=function(e){ if(e.target===ov) closeNewUser(); };
+  ov.innerHTML='<div class="nu-box br-box"><div class="nu-head"><h3>Supplier brief</h3><button class="detail-close" onclick="closeNewUser()">&#10005;</button></div>'
+    +'<div class="nu-body">'
+    +'<div class="form-group"><label class="form-label">Brief title</label><input class="form-input" id="br-title" value="'+adminEsc(title)+'"></div>'
+    +'<div class="form-group"><label class="form-label">Note to supplier (optional)</label><textarea class="form-input" id="br-note" rows="2" placeholder="e.g. Please quote and confirm sampling dates by Friday"></textarea></div>'
+    +'<div class="form-group"><label class="form-label" id="br-count"></label><div class="br-list" id="br-list"></div></div>'
+    +'<div class="br-hint">&#9993; <b>Email to supplier</b> opens Outlook with a message ready and opens the brief. Click <b>Save PDF</b> on the brief, then attach it to the email.</div>'
+    +'</div><div class="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button>'
+    +'<button class="btn btn-ghost" onclick="createMultiBrief(true)">&#9993; Email to supplier</button>'
+    +'<button class="btn btn-primary" onclick="createMultiBrief(false)">Create brief</button></div></div>';
+  document.body.appendChild(ov);
+  renderBriefList();
+}
+function renderBriefList(){
+  var items=briefItems(), list=$('br-list'); if(!list) return;
+  if(!items.length){ closeNewUser(); renderMainContent(); updateBriefBar(); return; }
+  var groups=[], byDev={};
+  items.forEach(function(it){ if(!byDev[it.dev.id]){ byDev[it.dev.id]={dev:it.dev,items:[]}; groups.push(byDev[it.dev.id]); } byDev[it.dev.id].items.push(it); });
+  $('br-count').textContent=items.length+' style'+(items.length!==1?'s':'')+' from '+groups.length+' development'+(groups.length!==1?'s':'');
+  list.innerHTML=groups.map(function(g){
+    return '<div class="br-dev"><span>'+adminEsc(g.dev.description)+'</span><span>'+g.items.length+'</span></div>'
+      +g.items.map(function(it){
+        var meta=[it.p.seasonCode||it.dev.seasonCode, it.p.department, it.p.pantone].filter(Boolean).join(' &bull; ');
+        return '<div class="br-item">'+(isImgSrc(it.p.image)?'<img src="'+imgThumb(it.p.image,160)+'">':'<div class="ph"></div>')
+          +'<div style="min-width:0;"><div class="nm">'+adminEsc(it.p.description)+'</div>'+(meta?'<div class="mt">'+meta+'</div>':'')+'</div>'
+          +'<button class="x" title="Remove from brief" onclick="briefRemove(\''+it.key+'\')">&#10005;</button></div>';
+      }).join('');
+  }).join('');
+}
+function briefRemove(k){ var i=G.briefSel.indexOf(k); if(i>=0) G.briefSel.splice(i,1); renderBriefList(); renderMainContent(); updateBriefBar(); }
+function createMultiBrief(emailMode){
+  var items=briefItems(); if(!items.length) return;
+  var title=($('br-title').value||'').trim()||briefDefaultTitle(items);
+  var note=($('br-note').value||'').trim();
+  closeNewUser();
+  var esc=adminEsc, today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  var brand=G.activeBrand&&G.activeBrand!==NO_BRAND?G.activeBrand:'';
+  var groups=[], byDev={};
+  items.forEach(function(it){ if(!byDev[it.dev.id]){ byDev[it.dev.id]={dev:it.dev,items:[]}; groups.push(byDev[it.dev.id]); } byDev[it.dev.id].items.push(it); });
+  var sections=groups.map(function(g,gi){
+    var cards=g.items.map(function(it){
+      var p=it.p, meta=[p.seasonCode||g.dev.seasonCode, p.department, p.pantone].filter(Boolean).map(esc).join(' &bull; ');
+      return '<div class="style-card">'+(isImgSrc(p.image)?'<img src="'+imgThumb(p.image,480)+'" class="style-img">':'<div class="style-img-ph">No image</div>')
+        +'<div class="style-info"><div class="style-name">'+esc(p.description)+'</div>'+(meta?'<div class="style-meta">'+meta+'</div>':'')+'</div></div>';
+    }).join('');
+    return '<div class="dev-section'+(gi?' pb':'')+'"><div class="dev-head"><div class="dev-name">'+esc(g.dev.description)+'</div><div class="dev-count">'+g.items.length+' style'+(g.items.length!==1?'s':'')+'</div></div>'
+      +'<div class="styles-grid">'+cards+'</div></div>';
+  }).join('');
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Supplier Brief - '+esc(title)+'</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">'
+    +briefCss().replace('</style>','')
+    +'.dev-section{margin-bottom:8px;}.dev-section.pb{page-break-before:always;break-before:page;padding-top:4px;}'
+    +'.dev-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #e5e7eb;padding-bottom:6px;margin-bottom:12px;}'
+    +'.dev-name{font-size:14px;font-weight:800;letter-spacing:-0.2px;}.dev-count{font-size:9px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.07em;}'
+    +'.style-card{break-inside:avoid;page-break-inside:avoid;}'
+    +'.brief-note{background:#eef2ff;border-radius:8px;padding:12px 14px;margin-bottom:20px;font-size:10.5px;line-height:1.6;color:#312e81;white-space:pre-wrap;}'
+    +'.brief-intro{font-size:10px;color:#6b7280;margin-bottom:16px;}'
+    +'</style></head><body><div class="page">'
+    +'<div class="conf-banner">CONFIDENTIAL &mdash; FOR SUPPLIER USE ONLY &mdash; NOT FOR DISTRIBUTION</div>'
+    +'<div class="header"><div><div class="logo">Tender<span>able</span></div><div style="font-size:9px;color:#9ca3af;margin-top:2px;">Supplier Development Brief'+(brand?' for '+esc(brand):'')+'</div></div>'
+    +'<div class="header-right"><div class="brief-title">'+esc(title)+'</div><div class="brief-sub">Issued: '+today+'</div></div></div>'
+    +(note?'<div class="brief-note">'+esc(note)+'</div>':'')
+    +'<div class="brief-intro">'+items.length+' style'+(items.length!==1?'s':'')+' across '+groups.length+' development'+(groups.length!==1?'s':'')+'</div>'
+    +sections
+    +'<div class="footer"><div class="footer-note">'+esc(title)+' &bull; Generated '+today+'</div></div>'
+    +'</div><div class="action-bar">'
+    +'<button class="action-btn" style="background:#0c0f14;color:white;" onclick="window.print()">&#128424; Print</button>'
+    +'<button class="action-btn" id="dl-btn" style="background:#6366f1;color:white;" onclick="dlPDF()">&#128190; Save PDF</button>'
+    +'</div></body></html>';
+
+  if(emailMode){
+    var body='Hi,\n\nPlease find attached the supplier brief: '+title+' ('+items.length+' style'+(items.length!==1?'s':'')+').\n\n'+(note?note+'\n\n':'')+'Many thanks,\n'+(G.user?G.user.name:'');
+    var a=document.createElement('a'); a.href='mailto:?subject='+encodeURIComponent('Supplier Brief — '+title)+'&body='+encodeURIComponent(body);
+    a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },1000);
+  }
+  var w=window.open('','_blank');
+  if(!w){ toast('Allow pop-ups for Tenderable to open the brief','error'); return; }
+  w.document.write(html); w.document.close();
+  var fname='Supplier-Brief-'+title.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+'-'+today.replace(/ /g,'-')+'.pdf';
+  var s1=w.document.createElement('script');
+  s1.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+  s1.onload=function(){
+    var s2=w.document.createElement('script');
+    s2.textContent=['function dlPDF(){',
+      '  var btn=document.getElementById("dl-btn"); btn.textContent="Generating..."; btn.disabled=true;',
+      '  var opt={margin:[8,8,8,8],filename:'+JSON.stringify(fname)+',image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true,allowTaint:true,logging:false,imageTimeout:15000,removeContainer:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:".style-card"}};',
+      '  html2pdf().set(opt).from(document.querySelector(".page")).save().then(function(){ btn.textContent="Save PDF"; btn.disabled=false; });',
+      '}'].join('\n');
+    w.document.head.appendChild(s2);
+  };
+  w.document.head.appendChild(s1);
+}
+window.boardTileClick=boardTileClick; window.toggleSelectMode=toggleSelectMode; window.exitSelectMode=exitSelectMode;
+window.briefSelectAllShown=briefSelectAllShown; window.openBriefReview=openBriefReview; window.briefRemove=briefRemove; window.createMultiBrief=createMultiBrief;
 
 // ── DIRECT MESSAGING ──────────────────────────────────────────────────────────
 var G_msgs = [];
