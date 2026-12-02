@@ -5478,9 +5478,10 @@ function drawAdmin(mc){
   var si=$('admin-search');
   if(si) si.addEventListener('input',function(){ G.adminF.q=this.value; var pos=this.selectionStart; drawAdmin(); var n=$('admin-search'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } });
 }
+// Revoke = permanently delete the profile (their developments and comments stay)
 async function adminRevoke(uid,name){
-  if(!confirm('Revoke access for '+name+'? They won\'t be able to sign in until you approve them again.')) return;
-  var r=await api('POST','/admin/reject/'+uid); if(r) toast('Access revoked'); else toast('Revoke failed','error'); renderAdmin($('main-content'));
+  if(!confirm('Revoke and delete '+name+'\'s profile?\n\nThis permanently removes their account and can\'t be undone. They would need to sign up again. Developments and comments they made stay.')) return;
+  var r=await api('DELETE','/admin/users/'+uid); if(r) toast(name+' removed','success'); else toast('Remove failed','error'); renderAdmin($('main-content'));
 }
 window.adminRevoke=adminRevoke; window.drawAdmin=drawAdmin;
 async function adminApprove(uid){ var r=await api('POST','/admin/approve/'+uid); if(r) toast('User approved','success'); else toast('Approve failed','error'); renderAdmin($('main-content')); }
