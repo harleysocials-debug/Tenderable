@@ -95,14 +95,16 @@ input, select, textarea { font-family: inherit; }
 .brand-switch.on { display:inline-flex; }
 .brand-switch:hover { border-color:#6366f1; color:#4f46e5; }
 .brand-home { max-width:1300px; margin:0 auto; padding:2rem 1.5rem 3rem; width:100%; box-sizing:border-box; }
-.brand-home h1 { font-size:1.6rem; font-weight:800; letter-spacing:-0.02em; }
+.brand-home h1 { font-family:"DM Sans", sans-serif; font-size:1.75rem; font-weight:700; letter-spacing:-0.025em; line-height:1.2; }
+.brand-home h1 .hi { color:var(--ink3); font-weight:500; }
 .brand-home .sub { font-size:0.9rem; color:var(--ink3); margin-top:0.3rem; margin-bottom:1.75rem; }
 .brand-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.25rem; }
 .brand-tile { position:relative; text-align:left; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:white; cursor:pointer; padding:0; font:inherit; color:inherit; transition:transform 0.18s, box-shadow 0.18s, border-color 0.18s; }
 .brand-tile:hover, .brand-tile:focus-visible { transform:translateY(-3px); box-shadow:0 14px 34px rgba(15,23,42,0.14); border-color:#6366f1; outline:none; }
 .brand-cover { position:relative; height:210px; display:grid; grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr; gap:2px; background:#111827; }
 .brand-cover .b0 { grid-row:1 / span 2; }
-.brand-cover > div { overflow:hidden; background:#1f2937; }
+.brand-cover .b0, .brand-cover .b1, .brand-cover .b2 { overflow:hidden; background:#f3f4f6; }
+.brand-cover:not(.empty) { background:#e5e7eb; }
 .brand-cover img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.4s; }
 .brand-tile:hover .brand-cover img { transform:scale(1.04); }
 .brand-cover.solo { grid-template-columns:1fr; grid-template-rows:1fr; }
@@ -1192,7 +1194,7 @@ async function api(method, path, body){
   } catch(e) { console.warn(method, path, e.message); return null; }
 }
 // Images arrive as links (<api>/blob/<id>); ?w= asks for a small thumbnail
-function imgThumb(u,w){ return (typeof u==='string'&&u.indexOf('/blob/')>-1)?u.split('?')[0]+'?w='+(w||480):u; }
+function imgThumb(u,w){ return (typeof u==='string'&&u.indexOf('/blob/')>-1)?u.split('?')[0]+'?w='+(w||480)+'&v=2':u; } // v=2: thumbnails on white
 function isImgSrc(u){ return typeof u==='string'&&(u.indexOf('data:')===0||u.indexOf('/blob/')>-1); }
 function stageClass(s){ return 'stage-'+(s||'inspiration'); }
 function devStats(d){
@@ -1537,7 +1539,7 @@ function timeAgo(t){
 function renderBrandHome(mc){
   var first=(G.user&&G.user.name||'').split(' ')[0];
   var list=brandSummaries();
-  var html='<div class="brand-home"><h1>'+(first?'Hi '+first+' &mdash; ':'')+'which brand are you working on?</h1>'
+  var html='<div class="brand-home"><h1>'+(first?'<span class="hi">Hi '+first+',</span> ':'')+'which brand are you working on?</h1>'
     +'<div class="sub">Pick a brand to open its range board. You can switch brand any time from the top bar.</div><div class="brand-grid">';
   list.forEach(function(m){
     var cover;
