@@ -708,6 +708,41 @@ body.read-only .prod-stage-btn { border-style:solid; }
 .share-card { display:flex; gap:0.65rem; align-items:center; background:white; border:1px solid var(--line); border-radius:14px; padding:0.5rem; width:260px; max-width:100%; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,0.05); margin-bottom:0.25rem; }
 .share-card:hover { border-color:#6366f1; }
 .share-card.na { cursor:default; opacity:0.75; }
+.share-img.lg { width:84px; height:96px; }
+.share-card.style { width:290px; align-items:flex-start; }
+.share-card.multi { flex-direction:column; align-items:stretch; width:270px; padding:0.4rem; }
+.share-collage { display:grid; grid-template-columns:1fr 1fr; gap:3px; border-radius:10px; overflow:hidden; height:170px; background:var(--line2); }
+.share-collage div { position:relative; overflow:hidden; background:var(--line2); }
+.share-collage.n2 { grid-template-rows:1fr; height:120px; }
+.share-collage.n3 { grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr; }
+.share-collage.n3 div:first-child { grid-row:1 / span 2; }
+.share-noimg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:1.6rem; opacity:0.45; }
+.share-collage img { width:100%; height:100%; object-fit:cover; display:block; }
+.share-more { position:absolute; inset:0; background:rgba(12,15,20,0.55); color:white; font-weight:800; font-size:1.1rem; display:flex; align-items:center; justify-content:center; }
+.share-card.multi .share-body { padding:0.35rem 0.3rem 0.2rem; }
+.share-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.5rem; max-height:55vh; overflow-y:auto; }
+.share-tile { position:relative; border:1.5px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; background:white; padding-bottom:0.35rem; }
+.share-tile.na { cursor:default; opacity:0.6; }
+.share-tile .st-img { aspect-ratio:1; background:var(--line2); display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+.share-tile .st-img img { width:100%; height:100%; object-fit:cover; display:block; }
+.share-tile .st-name { font-size:0.72rem; font-weight:800; padding:0.3rem 0.4rem 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.share-tile .st-meta { font-size:0.64rem; color:var(--ink3); padding:0 0.4rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.share-tile .dsg-stage { margin:0.25rem 0.4rem 0; }
+.share-grid.pick .share-tile.on { border-color:#6366f1; box-shadow:0 0 0 2px #6366f1; }
+.pick-tick { position:absolute; top:6px; left:6px; width:22px; height:22px; border-radius:6px; background:rgba(255,255,255,0.9); border:1.5px solid var(--line); color:transparent; font-size:0.75rem; font-weight:800; display:flex; align-items:center; justify-content:center; z-index:2; }
+.share-tile.on .pick-tick { background:#6366f1; border-color:#6366f1; color:white; }
+.share-pick-top { display:flex; align-items:center; gap:0.9rem; margin-bottom:0.6rem; font-size:0.8rem; }
+.share-pick-top span { margin-left:auto; color:var(--ink3); font-weight:600; }
+.share-thumbs { display:flex; gap:0.45rem; overflow-x:auto; padding:0.2rem 0 0.4rem; }
+.sh-th { position:relative; width:72px; flex-shrink:0; }
+.sh-th img, .sh-th > span { width:72px; height:72px; border-radius:10px; object-fit:cover; display:flex; align-items:center; justify-content:center; background:var(--line2); }
+.sh-th-n { font-size:0.62rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:0.2rem; }
+.sh-th button { position:absolute; top:-5px; right:-5px; width:20px; height:20px; border-radius:50%; border:none; background:#0c0f14; color:white; font-size:0.6rem; cursor:pointer; }
+.style-send { margin-left:auto; align-self:center; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:white; cursor:pointer; font-size:0.9rem; flex-shrink:0; }
+.style-send:hover { border-color:#10b981; background:#ecfdf5; }
+body.read-only .style-send { display:inline-block; }
+.prod-wrap.flash { animation:prodFlash 2.2s ease; }
+@keyframes prodFlash { 0%,60% { box-shadow:0 0 0 3px #6366f1; background:#eef2ff; } 100% { box-shadow:none; } }
 .share-img { width:58px; height:58px; border-radius:10px; overflow:hidden; background:var(--line2); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:1.3rem; }
 .share-img img { width:100%; height:100%; object-fit:cover; }
 .share-body { min-width:0; }
@@ -2533,10 +2568,11 @@ function openDetail(devId){
     var pStageLbl=STAGE_LABELS[p.stage||'development']||'Development';
     var pStageCol={inspiration:'#6366f1',development:'#b45309',sampling:'#0891b2',samplereceived:'#7c3aed',rangeplan:'#059669',signedoff:'#7c3aed',ordersent:'#0369a1',stocked:'#166534',dropped:'#b91c1c'}[p.stage||'development']||'#6366f1';
     var pOpen=(window._stagePick===devId+'|'+pIdx);
-    prodHtml+='<div class="prod-wrap"><div class="detail-product-row">'
+    prodHtml+='<div class="prod-wrap" id="prodrow-'+pIdx+'"><div class="detail-product-row">'
       +'<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;">'
       +'<button class="prod-stage-btn" style="color:'+pStageCol+';" onclick="toggleProdStagePick(\''+d.id+'\','+pIdx+')">'+pStageLbl+' '+(pOpen?'&#9652;':'&#9662;')+'</button>'
       +'<span class="save-state" id="pss-'+pIdx+'"></span></div>';
+    var _sendBtn=(p.description?'<button class="style-send" onclick="shareOneStyle(\''+d.id+'\','+pIdx+')" title="Send this style" aria-label="Send this style">&#9992;&#65039;</button>':'');
     // Image
     if(p.image) prodHtml+='<img class="detail-product-img" src="'+imgThumb(p.image,160)+'" loading="lazy" onclick="openImgModal('+Math.max(0,allImgs.indexOf(p.image))+',\''+devId+'\')" style="cursor:zoom-in;">';
     else prodHtml+='<div class="detail-product-img-ph">&#128247;</div>';
@@ -2547,6 +2583,7 @@ function openDetail(devId){
     prodHtml+='<button class="dsg-by" onclick="pickDesigner(\''+d.id+'\','+pIdx+')" title="Change designer">'+(_who?'<span class="dsg-mini">'+initials(_who.name)+'</span>Designed by '+msgEsc(_who.name):'+ Add designer')+'</button>';
     prodHtml+='<div class="detail-product-sub">'+[p.seasonCode, p.department].filter(Boolean).join(' &bull; ')+(p.pantone?' <span style="font-size:0.65rem;background:#fdf4ff;color:#7e22ce;padding:0.1rem 0.35rem;border-radius:5px;font-weight:600;">'+p.pantone+'</span>':'')+'</div>';
     prodHtml+='</div>';
+    prodHtml+=_sendBtn;
     prodHtml+='</div>';
     if(pOpen){
       prodHtml+='<div class="prod-stage-picker">';
@@ -3847,6 +3884,7 @@ function updateBriefBar(){
   bar.innerHTML='<div class="cnt">'+(n?n+' style'+(n!==1?'s':'')+' <span>from '+nd+' development'+(nd!==1?'s':'')+'</span>':'Tap styles to select them')+'</div>'
     +'<button class="ghost" onclick="briefSelectAllShown()">Select all shown</button>'
     +(n?'<button class="ghost" onclick="G.briefSel=[];renderMainContent();updateBriefBar();">Clear</button>':'')
+    +(n?'<button class="ghost" onclick="shareFromBoard()">&#9992;&#65039; Send</button>':'')
     +'<button class="go" '+(n?'':'disabled ')+'onclick="openBriefReview()">Create brief &#8594;</button>'
     +'<button class="ghost" onclick="exitSelectMode()" title="Stop selecting">Done</button>';
   bar.classList.add('on');
@@ -3992,29 +4030,107 @@ function msgWhen(d){
   if(now-d<6*864e5) return d.toLocaleDateString('en-GB',{weekday:'short'});
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 }
-// ── Sharing a development in a message ──
-// Stored as "[[dev:<id>]]" + the note, so it travels through the normal message system.
-function shareParse(t){ var m=/^\[\[dev:([^\]]+)\]\]\n?([\s\S]*)$/.exec(t||''); return m?{devId:m[1],text:m[2]}:null; }
-function msgPreviewText(t){ var sh=shareParse(t); if(!sh) return t||''; var d=(G.devs||[]).find(function(x){return x.id===sh.devId;}); return '📎 '+(d?d.description:'Development')+(sh.text?' · '+sh.text:''); }
-function shareCardHtml(devId, mine){
+// ── Sharing styles in a message ──
+// New format: "[[styles:devId~idx~name,devId~idx~name]]\nnote". Old "[[dev:id]]" messages still work.
+function shareParse(t){
+  var m=/^\[\[(dev|styles):([^\]]+)\]\]\n?([\s\S]*)$/.exec(t||''); if(!m) return null;
+  if(m[1]==='dev') return {devId:m[2], text:m[3]};
+  return {styles:m[2].split(',').map(function(r){ var a=r.split('~'); return {devId:a[0], idx:+a[1], name:decodeURIComponent(a[2]||'')}; }), text:m[3]};
+}
+function styleRef(devId, idx){ var d=(G.devs||[]).find(function(x){return x.id===devId;}); var p=d&&d.products[idx]; return devId+'~'+idx+'~'+encodeURIComponent(p?p.description:''); }
+// Find the style now (by position, or by name if the list changed since it was sent)
+function resolveStyle(ref){
+  var d=(G.devs||[]).find(function(x){return x.id===ref.devId;}); if(!d) return {na:true, name:ref.name};
+  var ps=d.products||[], i=ref.idx, p=ps[i];
+  if(!p||(ref.name&&p.description!==ref.name)){ var j=ps.findIndex(function(x){return x&&x.description===ref.name;}); if(j>=0){ i=j; p=ps[j]; } else if(ref.name) return {gone:true, d:d, name:ref.name}; }
+  if(!p) return {gone:true, d:d, name:ref.name};
+  return {d:d, p:p, i:i};
+}
+function styleImg(r){ return r&&r.p&&isImgSrc(r.p.image)?r.p.image:null; }
+function msgPreviewText(t){
+  var sh=shareParse(t); if(!sh) return t||'';
+  var lbl;
+  if(sh.devId){ var d=(G.devs||[]).find(function(x){return x.id===sh.devId;}); lbl=d?d.description:'Development'; }
+  else lbl=sh.styles.length===1?(sh.styles[0].name||'1 style'):sh.styles.length+' styles';
+  return '📎 '+lbl+(sh.text?' · '+sh.text:'');
+}
+function shareCardHtml(devId){
   var d=(G.devs||[]).find(function(x){return x.id===devId;});
   if(!d) return '<div class="share-card na"><div class="share-img">&#128274;</div><div class="share-body"><div class="share-name">Development</div><div class="share-meta">You don’t have access to this one</div></div></div>';
   var prods=(d.products||[]).filter(function(p){return p&&p.description;});
-  var img=(prods.find(function(p){return isImgSrc(p.image);})||{}).image||((d.files||[]).find(function(f){return f.isImage&&(f.dataUrl||f.url);})||{}).dataUrl;
+  var img=(prods.find(function(p){return isImgSrc(p.image);})||{}).image||((d.files||[]).find(function(f){return f.isImage&&f.dataUrl;})||{}).dataUrl;
   return '<div class="share-card" onclick="shareOpen(\''+devId+'\')"><div class="share-img">'+(img?'<img src="'+imgThumb(img,320)+'">':'&#128247;')+'</div>'
     +'<div class="share-body"><div class="share-name">'+msgEsc(d.description)+'</div><div class="share-meta">'+[canonBrand(d.brand),prods.length+' style'+(prods.length!==1?'s':'')].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div><div class="share-open">Open development &#8250;</div></div></div>';
 }
-function shareOpen(devId){ closeMessages(); var d=(G.devs||[]).find(function(x){return x.id===devId;}); if(!d) return; if(G.view!=='board'&&G.view!=='pipeline'){ var b=canonBrand(d.brand)||NO_BRAND; if(typeof enterBrand==='function') enterBrand(b); } openDetail(devId); }
-async function shareDev(devId){
+function stylesCardHtml(refs, msgId){
+  var rs=refs.map(resolveStyle);
+  if(rs.length===1){
+    var r=rs[0];
+    if(r.na) return '<div class="share-card na"><div class="share-img">&#128274;</div><div class="share-body"><div class="share-name">'+msgEsc(r.name||'Style')+'</div><div class="share-meta">You don’t have access to this one</div></div></div>';
+    if(r.gone) return '<div class="share-card na"><div class="share-img">&#128465;</div><div class="share-body"><div class="share-name">'+msgEsc(r.name||'Style')+'</div><div class="share-meta">This style was removed</div></div></div>';
+    var st=normStage(r.p.stage), img=styleImg(r);
+    return '<div class="share-card style" onclick="shareOpenStyle(\''+r.d.id+'\','+r.i+')"><div class="share-img lg">'+(img?'<img src="'+imgThumb(img,480)+'">':'&#128247;')+'</div>'
+      +'<div class="share-body"><div class="share-name">'+msgEsc(r.p.description)+'</div>'
+      +'<div class="share-meta">'+[r.p.seasonCode||r.d.seasonCode, canonBrand(r.d.brand)].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div>'
+      +'<span class="dsg-stage '+stageClass(st)+'">'+STAGE_LABELS[st]+'</span>'
+      +'<div class="share-meta" style="margin-top:0.3rem;">in '+msgEsc(r.d.description)+'</div></div></div>';
+  }
+  var ok=rs.filter(function(r){return r.p;}), shown=Math.min(4,rs.length);
+  var tiles='';
+  for(var k=0;k<shown;k++){ var im=rs[k]&&styleImg(rs[k]); var more=(k===3&&rs.length>4)?'<span class="share-more">+'+(rs.length-3)+'</span>':'';
+    tiles+='<div>'+(im?'<img src="'+imgThumb(im,240)+'">':'<span class="share-noimg">&#128085;</span>')+more+'</div>'; }
+  return '<div class="share-card multi" onclick="shareOpenMany(\''+msgId+'\')"><div class="share-collage n'+shown+'">'+tiles+'</div>'
+    +'<div class="share-body"><div class="share-name">'+rs.length+' styles</div><div class="share-meta">'+msgEsc(ok.slice(0,3).map(function(r){return r.p.description;}).join(', ')+(ok.length>3?'…':''))+'</div><div class="share-open">View styles &#8250;</div></div></div>';
+}
+function shareOpen(devId){ closeMessages(); var d=(G.devs||[]).find(function(x){return x.id===devId;}); if(!d) return; if(G.view!=='board'&&G.view!=='pipeline'){ if(typeof enterBrand==='function') enterBrand(canonBrand(d.brand)||NO_BRAND); } openDetail(devId); }
+function shareOpenStyle(devId, idx){
+  csCloseSheet(); shareOpen(devId);
+  setTimeout(function(){ var el=document.getElementById('prodrow-'+idx); if(!el) return; el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); },2200); },250);
+}
+function shareOpenMany(msgId){
+  var m=G_msgs.find(function(x){return String(x.id)===String(msgId);}); var sh=m&&shareParse(m.message); if(!sh||!sh.styles) return;
+  var rs=sh.styles.map(resolveStyle);
+  var bg=csSheet('<h3>'+rs.length+' styles</h3><p class="sub">'+(sh.text?'“'+msgEsc(sh.text)+'”':'Tap a style to open it.')+'</p><div class="share-grid">'
+    +rs.map(function(r){
+      if(!r.p) return '<div class="share-tile na"><div class="st-img">'+(r.na?'&#128274;':'&#128465;')+'</div><div class="st-name">'+msgEsc(r.name||'Style')+'</div><div class="st-meta">'+(r.na?'No access':'Removed')+'</div></div>';
+      var st=normStage(r.p.stage), img=styleImg(r);
+      return '<div class="share-tile" data-dev="'+r.d.id+'" data-i="'+r.i+'"><div class="st-img">'+(img?'<img src="'+imgThumb(img,320)+'">':'&#128247;')+'</div><div class="st-name">'+msgEsc(r.p.description)+'</div><div class="st-meta">'+msgEsc(r.d.description)+'</div><span class="dsg-stage '+stageClass(st)+'">'+STAGE_LABELS[st]+'</span></div>';
+    }).join('')+'</div><div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Close</button></div>');
+  bg.querySelectorAll('.share-tile[data-dev]').forEach(function(t){ t.onclick=function(){ shareOpenStyle(t.dataset.dev,+t.dataset.i); }; });
+}
+// Step 1 (from the panel's Send button): pick which styles
+function shareDev(devId){
   var d=(G.devs||[]).find(function(x){return x.id===devId;}); if(!d) return;
+  var idxs=[]; (d.products||[]).forEach(function(p,i){ if(p&&p.description) idxs.push(i); });
+  if(idxs.length<=1){ shareStyles(idxs.map(function(i){return styleRef(devId,i);})); return; }
+  var sel=idxs.slice();
+  var bg=csSheet('<h3>Which styles?</h3><p class="sub">'+msgEsc(d.description)+'</p>'
+    +'<div class="share-pick-top"><button class="lg-link" id="sp-all">Select all</button><button class="lg-link" id="sp-none">None</button><span id="sp-count"></span></div>'
+    +'<div class="share-grid pick">'+idxs.map(function(i){ var p=d.products[i]; return '<div class="share-tile" data-i="'+i+'"><span class="pick-tick">&#10003;</span><div class="st-img">'+(isImgSrc(p.image)?'<img src="'+imgThumb(p.image,320)+'">':'&#128247;')+'</div><div class="st-name">'+msgEsc(p.description)+'</div></div>'; }).join('')+'</div>'
+    +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="sp-next">Next &#8594;</button></div>');
+  function draw(){ bg.querySelectorAll('.share-tile').forEach(function(t){ t.classList.toggle('on', sel.indexOf(+t.dataset.i)>=0); }); bg.querySelector('#sp-count').textContent=sel.length+' selected'; bg.querySelector('#sp-next').disabled=!sel.length; }
+  bg.querySelectorAll('.share-tile').forEach(function(t){ t.onclick=function(){ var i=+t.dataset.i, k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else sel.push(i); draw(); }; });
+  bg.querySelector('#sp-all').onclick=function(){ sel=idxs.slice(); draw(); };
+  bg.querySelector('#sp-none').onclick=function(){ sel=[]; draw(); };
+  bg.querySelector('#sp-next').onclick=function(){ shareStyles(idxs.filter(function(i){return sel.indexOf(i)>=0;}).map(function(i){return styleRef(devId,i);})); };
+  draw();
+}
+// Step 2: who + note (also used from a single style's arrow and from Range Board select mode)
+async function shareStyles(refStrs){
+  var refs=refStrs.slice();
   var r=await api('GET','/admin/users'); var people=((r&&r.users)||[]).filter(function(x){ return x.id!==G.user.id&&x.status==='approved'; });
   var recent=msgConvos().map(function(c){return c.id;});
   var sel=null;
-  var bg=csSheet('<h3>Send this development</h3><div class="share-prev">'+shareCardHtml(devId).replace(/onclick="[^"]*"/,'')+'</div>'
+  var bg=csSheet('<h3>Send '+(refs.length===1?'this style':refs.length+' styles')+'</h3><div class="share-thumbs" id="sh-thumbs"></div>'
     +'<div class="lbl">To</div><input class="form-input" id="sh-to" placeholder="Type a name" autocomplete="off"><div class="share-people" id="sh-people"></div>'
     +'<div class="lbl">Message <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div><textarea class="form-input" id="sh-text" rows="3" placeholder="e.g. Love these designs mate 😍"></textarea>'
     +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="sh-send" disabled>&#9992;&#65039; Send</button></div>');
-  var to=bg.querySelector('#sh-to'), list=bg.querySelector('#sh-people'), send=bg.querySelector('#sh-send');
+  var to=bg.querySelector('#sh-to'), list=bg.querySelector('#sh-people'), send=bg.querySelector('#sh-send'), th=bg.querySelector('#sh-thumbs');
+  function drawThumbs(){
+    th.innerHTML=refs.map(function(s,k){ var a=s.split('~'), rs=resolveStyle({devId:a[0],idx:+a[1],name:decodeURIComponent(a[2]||'')}), img=styleImg(rs);
+      return '<div class="sh-th" title="'+msgEsc(rs.p?rs.p.description:'')+'">'+(img?'<img src="'+imgThumb(img,160)+'">':'<span>&#128247;</span>')+'<div class="sh-th-n">'+msgEsc(rs.p?rs.p.description:'')+'</div>'+(refs.length>1?'<button data-k="'+k+'" aria-label="Remove">&#10005;</button>':'')+'</div>'; }).join('');
+    th.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick=function(){ refs.splice(+b.dataset.k,1); bg.querySelector('h3').textContent='Send '+(refs.length===1?'this style':refs.length+' styles'); drawThumbs(); }; });
+  }
   function draw(){
     var q=to.value.trim().toLowerCase();
     var ppl=people.filter(function(x){ return !q||(x.name+' '+(x.company||'')).toLowerCase().split(/\s+/).some(function(w){return w.indexOf(q)===0;})||x.name.toLowerCase().indexOf(q)===0; })
@@ -4024,19 +4140,21 @@ async function shareDev(devId){
     to.style.display=sel?'none':'';
     list.querySelectorAll('.msg-person').forEach(function(el){ el.onclick=function(){ sel=people.find(function(x){return x.id===el.dataset.id;}); draw(); setTimeout(function(){ bg.querySelector('#sh-text').focus(); },30); }; });
     var ch=list.querySelector('#sh-change'); if(ch) ch.onclick=function(){ sel=null; draw(); to.focus(); };
-    send.disabled=!sel;
+    send.disabled=!sel||!refs.length;
   }
-  to.oninput=draw; draw();
+  to.oninput=draw; drawThumbs(); draw();
   if(window.innerWidth>768) setTimeout(function(){ to.focus(); },50);
   send.onclick=async function(){
-    if(!sel) return; send.disabled=true; send.textContent='Sending…';
-    var note=bg.querySelector('#sh-text').value.trim(), msg='[[dev:'+devId+']]'+(note?'\n'+note:'');
+    if(!sel||!refs.length) return; send.disabled=true; send.textContent='Sending…';
+    var note=bg.querySelector('#sh-text').value.trim(), msg='[[styles:'+refs.join(',')+']]'+(note?'\n'+note:'');
     var res=await api('POST','/direct-messages',{toUserId:sel.id,toUserName:sel.name,message:msg});
-    if(res){ G_msgs.push({id:res.id,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:sel.id,to_user_name:sel.name,message:msg,created_at:new Date().toISOString(),read_at:null}); csCloseSheet(); toast('Sent to '+sel.name.split(' ')[0],'success'); }
+    if(res){ G_msgs.push({id:res.id,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:sel.id,to_user_name:sel.name,message:msg,created_at:new Date().toISOString(),read_at:null}); csCloseSheet(); toast('Sent to '+sel.name.split(' ')[0],'success'); if(G.selectMode&&window._shareFromBoard){ window._shareFromBoard=false; } }
     else { send.disabled=false; send.innerHTML='&#9992;&#65039; Send'; toast('Couldn’t send — try again','error'); }
   };
 }
-window.shareDev=shareDev; window.shareOpen=shareOpen;
+function shareOneStyle(devId, idx){ shareStyles([styleRef(devId, idx)]); }
+function shareFromBoard(){ var refs=briefItems().map(function(it){ return styleRef(it.dev.id, (it.dev.products||[]).indexOf(it.p)); }); if(refs.length){ window._shareFromBoard=true; shareStyles(refs); } }
+window.shareDev=shareDev; window.shareOpen=shareOpen; window.shareOpenStyle=shareOpenStyle; window.shareOpenMany=shareOpenMany; window.shareOneStyle=shareOneStyle; window.shareFromBoard=shareFromBoard;
 function openMessages(){
   $('msg-overlay').classList.add('open');
   var sb=$('msg-search'); if(sb) sb.value='';
@@ -4112,7 +4230,7 @@ function renderConvo(userId, userName){
       wrap.className='msg-bubble-wrap '+(isMine?'mine':'theirs');
       var delBtn=isMine?'<button class="msg-del" data-id="'+m.id+'" title="Delete" onclick="deleteDM(this.dataset.id)">&#10005;</button>':'';
       var sh=shareParse(m.message);
-      wrap.innerHTML=(sh?shareCardHtml(sh.devId,isMine):'')+((!sh||sh.text)?'<div class="msg-bubble">'+msgEsc(sh?sh.text:m.message).replace(/\n/g,'<br>')+(isMine?' '+delBtn:'')+'</div>':(isMine?'<div class="msg-share-del">'+delBtn+'</div>':''))+
+      wrap.innerHTML=(sh?(sh.styles?stylesCardHtml(sh.styles,m.id):shareCardHtml(sh.devId)):'')+((!sh||sh.text)?'<div class="msg-bubble">'+msgEsc(sh?sh.text:m.message).replace(/\n/g,'<br>')+(isMine?' '+delBtn:'')+'</div>':(isMine?'<div class="msg-share-del">'+delBtn+'</div>':''))+
         '<div class="msg-meta">'+new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+
         (isMine&&m.read_at?' &bull; <span style="color:#10b981;">✓ Read</span>':'')+'</div>';
       msgs.appendChild(wrap);
