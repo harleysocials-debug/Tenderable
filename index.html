@@ -128,6 +128,7 @@ input, select, textarea { font-family: inherit; }
 #view-select.on { background:#6366f1; border-color:#6366f1; color:white; }
 .brief-bar { position:fixed; left:50%; bottom:1.25rem; transform:translateX(-50%); z-index:160; display:none; align-items:center; gap:0.6rem; background:#0c0f14; color:white; border-radius:14px; padding:0.6rem 0.7rem 0.6rem 1rem; box-shadow:0 14px 40px rgba(0,0,0,0.3); flex-wrap:wrap; max-width:calc(100vw - 2rem); }
 .brief-bar.on { display:flex; }
+.brief-bar { flex-wrap:nowrap; white-space:nowrap; width:max-content; max-width:calc(100vw - 2rem); }
 .brief-bar .cnt { font-size:0.85rem; font-weight:700; margin-right:0.3rem; }
 .brief-bar .cnt span { color:#a5b4fc; font-weight:600; }
 .brief-bar button { border:none; font:inherit; font-size:0.8rem; font-weight:700; border-radius:9px; padding:0.45rem 0.8rem; cursor:pointer; }
