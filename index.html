@@ -1979,11 +1979,14 @@ function addProductRow(data){
   rowPantone.style.cssText='display:grid;grid-template-columns:1fr;gap:0.4rem;';
   var pantoneInp=document.createElement('input');
   pantoneInp.className='form-input product-pantone';
-  pantoneInp.placeholder='Pantone (optional, e.g. 19-3911 TCX Quiet Shade)';
+  pantoneInp.placeholder='Pantone — start typing to pick a saved one, or enter a new one';
   pantoneInp.value=d.pantone||'';
   pantoneInp.style.cssText='padding:0.5rem 0.65rem;font-size:0.82rem;';
   pantoneInp.addEventListener('input',function(){G.formProducts[pidx].pantone=this.value;});
+  pantoneInp.setAttribute('autocomplete','off');
+  rowPantone.style.position='relative';
   rowPantone.appendChild(pantoneInp);
+  attachPantoneDropdown(pantoneInp, function(v){ G.formProducts[pidx].pantone=v; });
   fields.appendChild(rowPantone);
 
   // Category + Dept row
@@ -2096,6 +2099,46 @@ function addProductRow(data){
 
   row.appendChild(moveBtns); row.appendChild(imgWrap); row.appendChild(fieldsWrap); row.appendChild(del);
   $('f-products').appendChild(row);
+}
+// ── PANTONE DROPDOWN ─────────────────────────────────────────────
+// Suggests Pantones already saved on any development; typing narrows to ones that start with the text.
+function savedPantones(){
+  var seen={}, out=[];
+  function add(v){ v=(v||'').trim(); var k=v.toLowerCase(); if(v&&!seen[k]){ seen[k]=1; out.push(v); } }
+  (G.devs||[]).forEach(function(d){ (d.products||[]).forEach(function(p){ add(p.pantone); }); });
+  document.querySelectorAll('#f-products .product-pantone').forEach(function(el){ add(el.value); });
+  return out.sort(function(a,b){ return a.localeCompare(b); });
+}
+function attachPantoneDropdown(inp, onPick){
+  var box=document.createElement('div');
+  box.className='pantone-dd';
+  box.style.cssText='display:none;position:absolute;top:100%;left:0;right:0;z-index:50;margin-top:2px;background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.12);max-height:220px;overflow-y:auto;';
+  inp.parentNode.appendChild(box);
+  var items=[], active=-1;
+  function render(){
+    var q=inp.value.trim().toLowerCase();
+    items=savedPantones().filter(function(v){ return v.toLowerCase()!==q && (!q || v.toLowerCase().indexOf(q)===0); });
+    active=-1;
+    if(!items.length){ box.style.display='none'; return; }
+    box.innerHTML=items.map(function(v,i){
+      return '<div data-i="'+i+'" style="padding:0.45rem 0.65rem;font-size:0.82rem;cursor:pointer;">'+v.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';
+    }).join('');
+    box.style.display='block';
+  }
+  function highlight(){ [].forEach.call(box.children,function(el,i){ el.style.background=i===active?'#eef2ff':''; }); if(box.children[active]) box.children[active].scrollIntoView({block:'nearest'}); }
+  function pick(i){ if(items[i]==null) return; inp.value=items[i]; onPick(items[i]); box.style.display='none'; }
+  inp.addEventListener('focus',render);
+  inp.addEventListener('input',render);
+  inp.addEventListener('blur',function(){ setTimeout(function(){ box.style.display='none'; },150); });
+  inp.addEventListener('keydown',function(e){
+    if(box.style.display==='none') return;
+    if(e.key==='ArrowDown'){ e.preventDefault(); active=Math.min(active+1,items.length-1); highlight(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); active=Math.max(active-1,0); highlight(); }
+    else if(e.key==='Enter'&&active>=0){ e.preventDefault(); pick(active); }
+    else if(e.key==='Escape'){ box.style.display='none'; }
+  });
+  box.addEventListener('mousedown',function(e){ var t=e.target.closest('[data-i]'); if(t){ e.preventDefault(); pick(+t.dataset.i); } });
+  box.addEventListener('mouseover',function(e){ var t=e.target.closest('[data-i]'); if(t){ active=+t.dataset.i; highlight(); } });
 }
 function syncProductOrder(){
   // Re-read all product rows from DOM in current visual order
