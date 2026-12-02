@@ -1423,9 +1423,9 @@ window.doRegister = async function doRegister(){
   var r = await api('POST','/auth/register',{name,pin,role,company,categories:cats});
   loading(false);
   if(!r||r.error){ $('login-msg').innerHTML='<div class="error-msg">'+(r&&r.error?r.error:'Registration failed')+'</div>'; return; }
-  if(r.pending){ $('login-msg').innerHTML='<div class="pending-msg">Account created! Waiting for Harley to approve.</div>'; showLogin(); return; }
+  if(r.pending){ $('login-msg').innerHTML='<div class="pending-msg">Account created! Waiting for an admin to approve.</div>'; showLogin(); return; }
   var u = r.user || r;
-  if(!u.id){ $('login-msg').innerHTML='<div class="pending-msg">Account created! Waiting for Harley to approve.</div>'; showLogin(); return; }
+  if(!u.id){ $('login-msg').innerHTML='<div class="pending-msg">Account created! Waiting for an admin to approve.</div>'; showLogin(); return; }
   G.user = Object.assign({}, u, { type: u.type || u.role });
   localStorage.setItem('t_user', JSON.stringify(G.user));
   await loadData();
