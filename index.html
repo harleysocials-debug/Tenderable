@@ -2109,6 +2109,7 @@ function addProductRow(data){
   else fields.appendChild(row1);
   // row1b appended inside colour block above
   if(!G.formSimple){ fields.appendChild(rowCatDept); fields.appendChild(row2); }
+  else { catSel.remove(); rowCatDept.style.gridTemplateColumns='1fr'; fields.appendChild(rowCatDept); } // short form keeps Dept
 
   var del=document.createElement('button');
   del.type='button'; del.className='product-row-del'; del.innerHTML='&#10005;';
