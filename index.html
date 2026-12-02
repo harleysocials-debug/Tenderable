@@ -426,6 +426,8 @@ input, select, textarea { font-family: inherit; }
 .stage-step:hover { border-color: var(--line); color: var(--ink); }
 .stage-step.on { border-color: currentColor; box-shadow: 0 1px 4px rgba(12,15,20,0.08); }
 .stage-step.on::before { content:'\2713  '; }
+.move-all { display:flex; align-items:center; gap:0.6rem; margin:-0.25rem 0 0.6rem; }
+.move-all-btn { font-size:0.75rem; font-weight:700; color:#4f46e5; background:#eef2ff; border:none; border-radius:8px; padding:0.45rem 0.75rem; cursor:pointer; font-family:inherit; }
 .stage-all { font-size:0.75rem; font-weight:700; color:#4f46e5; background:#eef2ff; border:none; border-radius:8px; padding:0.45rem 0.7rem; margin-bottom:1.4rem; cursor:pointer; }
 .prod-wrap { background: var(--line2); border-radius:10px; }
 .prod-wrap .detail-product-row { background: transparent; }
@@ -1561,7 +1563,7 @@ function facetPairs(skip){
     var prods=(d.products||[]).filter(function(p){return p.description;});
     if(!prods.length) prods=[null];
     prods.forEach(function(p){
-      var v={brand:canonBrand(d.brand), stage:d.stage||'inspiration', season:(p&&p.seasonCode)||d.seasonCode||'', dept:(p&&p.department)||d.department||''};
+      var v={brand:canonBrand(d.brand), stage:(p&&p.stage)||'inspiration', season:(p&&p.seasonCode)||d.seasonCode||'', dept:(p&&p.department)||d.department||''};
       var ok=['brand','stage','season','dept'].every(function(k){ return k===skip || !(f[k]&&f[k].length) || f[k].indexOf(v[k])>=0; });
       if(ok) pairs.push(v);
     });
@@ -1643,7 +1645,7 @@ function filteredDevs(){
     if(!inActiveBrand(d)) return false;
     // Dev-level filters — only apply when array has values
     if(active(f.season)&&!(d.products||[]).some(function(p){return f.season.indexOf(p.seasonCode||d.seasonCode)>=0;})) return false;
-    if(active(f.stage)&&f.stage.indexOf(d.stage||'inspiration')<0) return false;
+    if(active(f.stage)&&!((d.products||[]).length?d.products.some(function(p){return f.stage.indexOf(p.stage||'inspiration')>=0;}):f.stage.indexOf('inspiration')>=0)) return false;
     if(active(f.brand)&&f.brand.indexOf(canonBrand(d.brand))<0) return false;
     if(active(f.supplier)&&!f.supplier.some(function(s){return s.toLowerCase()===(d.supplierAllocation||'').toLowerCase();})) return false;
     if(active(f.theme)&&!f.theme.some(function(s){return s.toLowerCase()===(d.theme||'').toLowerCase();})) return false;
@@ -1792,6 +1794,7 @@ function renderBoard(mc){
     if(G.filters.cat&&G.filters.cat.length) prods=prods.filter(function(p){return G.filters.cat.indexOf(p.category||dev.category||'')>=0;});
     if(G.filters.dept&&G.filters.dept.length) prods=prods.filter(function(p){return G.filters.dept.indexOf(p.department||dev.department||'')>=0;});
     if(G.filters.season&&G.filters.season.length) prods=prods.filter(function(p){return G.filters.season.indexOf(p.seasonCode||dev.seasonCode||'')>=0;});
+    if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'inspiration')>=0;});
     if(G.filters.retail&&G.filters.retail.length){
       prods=prods.filter(function(p){return G.filters.retail.some(function(band){var b=band.split('-');var lo=parseFloat(b[0]),hi=parseFloat(b[1]);var r=parseFloat(p.retailPrice||0);return r>=lo&&r<hi;});});
     }
@@ -1935,8 +1938,9 @@ function renderPipeline(mc){
     if(G.filters.cat&&G.filters.cat.length) prods=prods.filter(function(p){return G.filters.cat.indexOf(p.category||dev.category||'')>=0;});
     if(G.filters.dept&&G.filters.dept.length) prods=prods.filter(function(p){return G.filters.dept.indexOf(p.department||dev.department||'')>=0;});
     if(G.filters.season&&G.filters.season.length) prods=prods.filter(function(p){return G.filters.season.indexOf(p.seasonCode||dev.seasonCode||'')>=0;});
+    if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'inspiration')>=0;});
     if(G.filters.retail&&G.filters.retail.length){prods=prods.filter(function(p){return G.filters.retail.some(function(band){var b=band.split('-');var r=parseFloat(p.retailPrice||0);return r>=parseFloat(b[0])&&r<parseFloat(b[1]);});});}
-    if(prods.length===0&&!G.filters.colour.length&&!G.filters.intake.length&&!G.filters.stylegrade.length&&!G.filters.retail.length&&!G.filters.cat.length&&!G.filters.dept.length){
+    if(prods.length===0&&!(G.filters.stage||[]).length&&!G.filters.colour.length&&!G.filters.intake.length&&!G.filters.stylegrade.length&&!G.filters.retail.length&&!G.filters.cat.length&&!G.filters.dept.length){
       allStyles.push({_dev:dev,_isPlaceholder:true,stage:dev.stage||'inspiration'});
     } else {
       prods.forEach(function(p){allStyles.push(Object.assign({},p,{_dev:dev,stage:p.stage||'inspiration'}));});
@@ -2039,17 +2043,16 @@ function openDetail(devId){
   prodHtml+='</div>';
 
 
-  // Stage progress
-  var stageBar='<div class="stage-head"><span class="lbl">Development stage &mdash; tap to change</span><span class="save-state" id="dev-stage-state"></span></div><div class="stage-progress">';
-  STAGES.forEach(function(s){
-    var on=(d.stage||'inspiration')===s;
-    stageBar+='<div class="stage-step'+(on?' on '+s:'')+'" data-devid="'+devId+'" data-stage="'+s+'" onclick="quickSetStage(this.dataset.devid,this.dataset.stage)">'+STAGE_LABELS[s]+'</div>';
-  });
-  stageBar+='</div>';
-  var nProd=(d.products||[]).length, curStage=d.stage||'inspiration';
-  var allMatch=(d.products||[]).every(function(p){ return (p.stage||'inspiration')===curStage; });
-  if(nProd&&!allMatch) stageBar+='<button class="stage-all" onclick="setAllProdStages(\''+devId+'\')">Set all '+nProd+' style'+(nProd!==1?'s':'')+' to '+STAGE_LABELS[curStage]+'</button>';
-  else stageBar+='<div style="margin-bottom:1.4rem;"></div>';
+  // Stage lives on each style. Quick way to move every style at once:
+  var stageBar='';
+  var moveAll='';
+  if((d.products||[]).length>1){
+    var mOpen=(window._stagePick===devId+'|all');
+    moveAll='<div class="move-all"><button class="move-all-btn" onclick="toggleProdStagePick(\''+devId+'\',\'all\')">Move all styles to '+(mOpen?'&#9652;':'&#9662;')+'</button><span class="save-state" id="dev-stage-state"></span></div>';
+    if(mOpen){ moveAll+='<div class="prod-stage-picker" style="padding:0 0 0.75rem;">';
+      STAGES.forEach(function(st){ moveAll+='<div class="stage-step" onclick="setAllProdStages(\''+devId+'\',\''+st+'\')">'+STAGE_LABELS[st]+'</div>'; });
+      moveAll+='</div>'; }
+  }
 
   // Comments
   var commHtml='<div class="comment-thread">';
@@ -2066,9 +2069,9 @@ function openDetail(devId){
 
   panel.innerHTML=
     '<div class="detail-head"><div class="detail-head-top"><div class="detail-title">'+d.description+'</div><button class="detail-close" onclick="closeDetail()">&#10005;</button></div>'+
-    '<div class="detail-pills">'+detailPill(d.stage||'inspiration')+(d.brand?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.brand+'</span>':'')+(d.seasonCode?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.seasonCode+'</span>':'')+'</div></div>'+
+    '<div class="detail-pills">'+(d.brand?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.brand+'</span>':'')+(d.seasonCode?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.seasonCode+'</span>':'')+'</div></div>'+
     '<div class="detail-body">'+stageBar+imgGrid+
-    ((d.products&&d.products.length>0)?'<div class="detail-section-title">Products ('+(d.products.length)+')</div>'+prodHtml:'')+
+    ((d.products&&d.products.length>0)?'<div class="detail-section-title">Products ('+(d.products.length)+')</div>'+moveAll+prodHtml:'')+
     '<div class="detail-section-title">Team Comments ('+(comments.length)+')</div>'+commHtml+
     '</div>';
 
@@ -2141,9 +2144,9 @@ async function setProdStage(devId, pidx, stage){
   var prev=d.products, prods=prev.map(function(p,i){ return i===pidx?Object.assign({},p,{stage:stage}):p; });
   await saveProducts(devId, prods, prev, 'pss-'+pidx);
 }
-async function setAllProdStages(devId){
+async function setAllProdStages(devId, st){
   var d=G.devs.find(function(x){return x.id===devId;}); if(!d) return;
-  var st=d.stage||'inspiration', prev=d.products||[];
+  var prev=d.products||[];
   var prods=prev.map(function(p){ return Object.assign({},p,{stage:st}); });
   window._stagePick=null;
   await saveProducts(devId, prods, prev, 'dev-stage-state');
@@ -2746,6 +2749,7 @@ function exportRangePDF(){
     if(G.filters.cat&&G.filters.cat.length) prods=prods.filter(function(p){return G.filters.cat.indexOf(p.category||dev.category||'')>=0;});
     if(G.filters.dept&&G.filters.dept.length) prods=prods.filter(function(p){return G.filters.dept.indexOf(p.department||dev.department||'')>=0;});
     if(G.filters.season&&G.filters.season.length) prods=prods.filter(function(p){return G.filters.season.indexOf(p.seasonCode||dev.seasonCode||'')>=0;});
+    if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'inspiration')>=0;});
     if(G.filters.colour&&G.filters.colour.length) prods=prods.filter(function(p){return G.filters.colour.indexOf(p.colour)>=0;});
     if(prods.length===0) return; // skip devs with no matching styles after all filters
     prods.forEach(function(p){ allStyles.push(Object.assign({},p,{_dev:dev,category:p.category||dev.category||'Other'})); });
