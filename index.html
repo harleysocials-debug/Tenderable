@@ -41,40 +41,60 @@ input, select, textarea { font-family: inherit; }
 .hidden { display: none !important; }
 
 /* ── LOGIN ───────────────────────────────────────── */
-#login-page {
-  min-height: 100vh;
-  background: var(--ink);
-  display: flex; align-items: center; justify-content: center;
-  position: relative; overflow: hidden;
+#login-page { min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; background:#0c0f14; padding:1.25rem; box-sizing:border-box; transition:opacity 0.35s ease, transform 0.35s ease; }
+#login-page.lg-out { opacity:0; transform:scale(1.02); }
+.lg-bg { position:absolute; inset:0; overflow:hidden; }
+.lg-blob { position:absolute; border-radius:50%; filter:blur(70px); opacity:0.55; animation:lgFloat 18s ease-in-out infinite alternate; }
+.lg-blob.b1 { width:46vmax; height:46vmax; background:#6366f1; top:-14vmax; right:-10vmax; }
+.lg-blob.b2 { width:38vmax; height:38vmax; background:#0ea5e9; bottom:-16vmax; left:-12vmax; animation-delay:-6s; opacity:0.35; }
+.lg-blob.b3 { width:26vmax; height:26vmax; background:#a855f7; top:40%; left:45%; animation-delay:-12s; opacity:0.3; }
+@keyframes lgFloat { from { transform:translate(0,0) scale(1); } to { transform:translate(3vmax,-2vmax) scale(1.08); } }
+.lg-grid { position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px); background-size:22px 22px; mask-image:radial-gradient(ellipse at center, black 30%, transparent 75%); -webkit-mask-image:radial-gradient(ellipse at center, black 30%, transparent 75%); }
+@media (prefers-reduced-motion: reduce) { .lg-blob { animation:none; } }
+.lg-wrap { position:relative; z-index:2; width:100%; max-width:420px; }
+.lg-brand { text-align:center; margin-bottom:1.4rem; }
+.lg-logo { font-family:"Syne",sans-serif; font-size:2.3rem; font-weight:800; color:white; letter-spacing:-1px; }
+.lg-logo span { color:#a5b4fc; }
+.lg-tag { color:rgba(255,255,255,0.7); font-size:0.92rem; margin-top:0.35rem; }
+.lg-card { background:white; border-radius:22px; padding:1.6rem 1.5rem 1.4rem; box-shadow:0 24px 60px rgba(0,0,0,0.35); color:var(--ink); }
+.lg-card h2 { font-family:"DM Sans",sans-serif; font-size:1.25rem; font-weight:800; letter-spacing:-0.3px; }
+.lg-card .lg-sub { font-size:0.85rem; color:var(--ink3); margin:0.25rem 0 1.1rem; }
+.lg-lbl { display:block; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink4); margin:0.9rem 0 0.4rem; }
+.lg-input { width:100%; box-sizing:border-box; padding:0.8rem 0.95rem; border:1.5px solid var(--line); border-radius:12px; font:inherit; font-size:16px; background:var(--line2); color:var(--ink); transition:border-color 0.15s, background 0.15s; }
+.lg-input:focus { outline:none; border-color:#6366f1; background:white; }
+.lg-btn { width:100%; padding:0.9rem; border:none; border-radius:12px; font:inherit; font-size:0.95rem; font-weight:800; background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; margin-top:1.1rem; cursor:pointer; transition:transform 0.15s, box-shadow 0.15s; }
+.lg-btn:hover { transform:translateY(-1px); box-shadow:0 8px 22px rgba(99,102,241,0.4); }
+.lg-btn:disabled { opacity:0.6; cursor:default; transform:none; box-shadow:none; }
+.lg-link { background:none; border:none; font:inherit; font-size:0.84rem; font-weight:700; color:#4f46e5; cursor:pointer; padding:0; }
+.lg-foot { display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:1rem; font-size:0.84rem; color:var(--ink3); flex-wrap:wrap; }
+.lg-err { display:none; margin-top:0.85rem; background:#fef2f2; color:#b91c1c; border-radius:10px; padding:0.65rem 0.8rem; font-size:0.84rem; font-weight:600; }
+.lg-err.on { display:block; }
+.lg-note { margin-top:0.85rem; background:#eef2ff; color:#3730a3; border-radius:10px; padding:0.65rem 0.8rem; font-size:0.84rem; }
+.lg-me { display:flex; align-items:center; gap:0.85rem; margin-bottom:0.4rem; }
+.lg-avatar { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#6366f1,#a855f7); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.05rem; flex-shrink:0; }
+.lg-pin { position:relative; display:flex; align-items:center; gap:0.5rem; }
+.lg-pin-boxes { display:flex; gap:0.5rem; flex:1; }
+.lg-pin-box { flex:1; max-width:56px; height:56px; border:1.5px solid var(--line); border-radius:12px; background:var(--line2); display:flex; align-items:center; justify-content:center; font-size:1.35rem; font-weight:800; color:var(--ink); transition:all 0.12s; }
+.lg-pin-box.filled { background:white; border-color:#c7d2fe; }
+.lg-pin-box.cur { border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,0.15); background:white; }
+.lg-pin-input { position:absolute; top:0; left:0; bottom:0; width:calc(100% - 48px); opacity:0; font-size:16px; border:none; background:transparent; color:transparent; caret-color:transparent; z-index:2; cursor:text; }
+.lg-eye { width:40px; height:40px; border:none; background:none; color:var(--ink3); cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.lg-eye svg { width:20px; height:20px; }
+.lg-stay { display:flex; align-items:center; gap:0.5rem; font-size:0.84rem; color:var(--ink2); margin-top:1rem; cursor:pointer; user-select:none; }
+.lg-stay input { width:18px; height:18px; accent-color:#6366f1; }
+.lg-chips { display:flex; flex-wrap:wrap; gap:0.35rem; }
+.lg-done { text-align:center; padding:0.6rem 0 0.2rem; }
+.lg-done .ic { font-size:2.4rem; }
+@keyframes lgShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-9px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(4px)} }
+.lg-shake { animation:lgShake 0.4s ease; }
+.lg-card-in { animation:lgIn 0.25s ease; }
+@keyframes lgIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+@media (max-width: 520px) {
+  #login-page { align-items:flex-start; padding-top:calc(9vh + env(safe-area-inset-top)); }
+  .lg-logo { font-size:2rem; }
+  .lg-card { padding:1.35rem 1.2rem 1.2rem; border-radius:20px; }
+  .lg-pin-box { height:52px; }
 }
-#login-page::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse 80% 60% at 60% 20%, rgba(99,102,241,0.25) 0%, transparent 60%),
-              radial-gradient(ellipse 50% 40% at 20% 80%, rgba(16,185,129,0.15) 0%, transparent 50%);
-}
-.login-wrap { position: relative; z-index: 10; width: 100%; max-width: 480px; padding: 2rem; }
-.login-logo { font-family: "Syne", sans-serif; font-size: 2.5rem; font-weight: 800; color: white; margin-bottom: 0.25rem; letter-spacing: -1px; }
-.login-sub { color: rgba(255,255,255,0.45); font-size: 0.9rem; margin-bottom: 3rem; font-weight: 300; }
-.login-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(20px); border-radius: 20px; padding: 2rem; }
-.login-card label { display: block; font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
-.login-card input, .login-card select { font-size: 16px !important; /* prevent iOS zoom */
-  width: 100%; padding: 0.85rem 1rem; background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; color: white;
-  font-size: 1rem; margin-bottom: 1rem; transition: border-color 0.2s;
-}
-.login-card input::placeholder { color: rgba(255,255,255,0.25); }
-.login-card input:focus, .login-card select:focus { outline: none; border-color: rgba(99,102,241,0.8); }
-.login-card select option { background: #1a1f2e; color: white; }
-.login-btn {
-  width: 100%; padding: 0.95rem; border: none; border-radius: 10px;
-  font-size: 0.95rem; font-weight: 700; letter-spacing: 0.3px;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
-  color: white; margin-top: 0.5rem; transition: all 0.2s;
-}
-.login-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(99,102,241,0.4); }
-.login-toggle { margin-top: 1rem; text-align: center; font-size: 0.85rem; color: rgba(255,255,255,0.4); }
-.login-toggle button { background: none; border: none; color: rgba(99,102,241,0.8); font-weight: 600; cursor: pointer; }
 .pending-msg { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; padding: 1rem; color: #fbbf24; font-size: 0.875rem; margin-top: 1rem; text-align: center; }
 .error-msg { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); border-radius: 10px; padding: 0.85rem; color: #fca5a5; font-size: 0.875rem; margin-top: 0.75rem; text-align: center; }
 
@@ -981,7 +1001,6 @@ input, select, textarea { font-family: inherit; }
 @media(max-width:720px){ .cs-edit-split{grid-template-columns:1fr;} .cs-edit-preview{min-height:0;max-height:38vh;} .cs-edit-preview img{max-height:38vh;} }
 
 /* ── MOBILE LOGIN FIX ────────────────────────────────── */
-#login-page { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box; }
 @media (max-width: 480px) {
   .login-wrap { padding: 1rem; max-width: 100%; }
   .login-logo { font-size: 2rem; }
@@ -1220,41 +1239,10 @@ input, select, textarea { font-family: inherit; }
 
 <!-- Login -->
 <div id="login-page">
-  <div class="login-wrap">
-    <div class="login-logo">Tenderable</div>
-    <div class="login-sub">Range Studio — Development Tracking Platform</div>
-    <div class="login-card">
-      <div id="login-form">
-        <label>Name</label>
-        <input type="text" id="login-name" placeholder="Your full name" autocomplete="name">
-        <label>PIN</label>
-        <input type="password" id="login-pin" placeholder="4-digit PIN" maxlength="6" inputmode="numeric" autocomplete="current-password">
-        <button class="login-btn" onclick="doLogin()">Sign In</button>
-        <div class="login-toggle">New user? <button onclick="showRegister()">Create account</button></div>
-      </div>
-      <div id="register-form" style="display:none;">
-        <label>Full Name</label>
-        <input type="text" id="reg-name" placeholder="Your full name">
-        <label>PIN (4-6 digits)</label>
-        <input type="password" id="reg-pin" placeholder="Choose a PIN" maxlength="6" inputmode="numeric">
-        <label>Role</label>
-        <select id="reg-role">
-          <option value="">Select role</option>
-          <option value="buyer">Buyer</option>
-          <option value="supplier">Supplier</option>
-          <option value="stakeholder">Stakeholder</option>
-        </select>
-        <label>Company / Brand</label>
-        <input type="text" id="reg-company" placeholder="e.g. BadRhino">
-        <div id="reg-cats-wrap" style="display:none;">
-          <label>Supplier Categories</label>
-          <div id="reg-cats" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1rem;"></div>
-        </div>
-        <button class="login-btn" onclick="doRegister()">Create Account</button>
-        <div class="login-toggle">Already registered? <button onclick="showLogin()">Sign in</button></div>
-      </div>
-      <div id="login-msg"></div>
-    </div>
+  <div class="lg-bg" aria-hidden="true"><div class="lg-blob b1"></div><div class="lg-blob b2"></div><div class="lg-blob b3"></div><div class="lg-grid"></div></div>
+  <div class="lg-wrap">
+    <div class="lg-brand"><div class="lg-logo">Tender<span>able</span></div><div class="lg-tag">Develop, brief and track your range &mdash; all in one place.</div></div>
+    <div class="lg-card" id="lg-card"></div>
   </div>
 </div>
 
@@ -1483,8 +1471,8 @@ const API = 'https://tenderable-production.up.railway.app';
 // so a page refresh keeps you signed in instead of logging you out.
 setTimeout(async function restoreSession(){
   try {
-    var saved = localStorage.getItem('t_user');
-    if(!saved) return;
+    var saved = localStorage.getItem('t_user') || sessionStorage.getItem('t_user');
+    if(!saved){ return; }
     var u = JSON.parse(saved);
     if(!u||!u.id) return;
     G.user = u;
@@ -1550,63 +1538,142 @@ function detailPill(s, extra){ return '<span class="detail-pill '+stageClass(s)+
 function initials(name){ if(!name) return '?'; return name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase(); }
 
 // ── AUTH ───────────────────────────────────────────────────────────────────
-window.showRegister = function showRegister(){ $('login-form').style.display='none'; $('register-form').style.display=''; $('login-msg').innerHTML=''; }
-window.showLogin = function showLogin(){ $('login-form').style.display=''; $('register-form').style.display='none'; $('login-msg').innerHTML=''; }
-document.getElementById('reg-role').addEventListener('change', function(){ $('reg-cats-wrap').style.display = this.value==='supplier' ? '' : 'none'; renderRegCats(); });
-function renderRegCats(){
-  var el = $('reg-cats'); el.innerHTML='';
-  CATS.forEach(function(c){
-    var btn = document.createElement('button');
-    btn.type='button'; btn.textContent=c;
-    btn.style.cssText='border:1px solid var(--line);background:var(--line2);padding:0.3rem 0.65rem;border-radius:20px;font-size:0.78rem;cursor:pointer;';
-    btn.dataset.cat=c; btn.dataset.on='0';
-    btn.onclick=function(){ this.dataset.on=this.dataset.on==='0'?'1':'0'; this.style.background=this.dataset.on==='1'?'#6366f1':''; this.style.color=this.dataset.on==='1'?'white':''; this.style.borderColor=this.dataset.on==='1'?'#6366f1':''; };
-    el.appendChild(btn);
-  });
+// Login screen: remembers the last person on this device, PIN boxes, friendly states
+var LG={mode:null};
+function lgLast(){ try{ return JSON.parse(localStorage.getItem('t_last')||'null'); }catch(e){ return null; } }
+function lgStayPref(){ try{ return localStorage.getItem('t_stay')!=='0'; }catch(e){ return true; } }
+function lgSaveUser(u, stay){
+  try{
+    localStorage.setItem('t_stay', stay?'1':'0');
+    if(stay){ localStorage.setItem('t_user',JSON.stringify(u)); sessionStorage.removeItem('t_user'); }
+    else { sessionStorage.setItem('t_user',JSON.stringify(u)); localStorage.removeItem('t_user'); }
+  }catch(e){}
 }
-
+async function lgPost(path, body){
+  try{ var r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); var d=await r.json().catch(function(){return {};}); return {ok:r.ok,status:r.status,data:d}; }
+  catch(e){ return {ok:false,status:0,data:{error:'Can’t reach Tenderable — check your connection'}}; }
+}
+function lgPinHtml(id, label){ return '<label class="lg-lbl" for="'+id+'">'+label+'</label><div class="lg-pin"><div class="lg-pin-boxes"></div><input id="'+id+'" class="lg-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="'+(id==='login-pin'?'current-password':'new-password')+'" aria-label="'+label+'"><button type="button" class="lg-eye" title="Show PIN" aria-label="Show PIN">'+EYE_OPEN+'</button></div>'; }
+function lgWirePin(id, knownLen, onFull){
+  var inp=$(id); if(!inp) return; var wrap=inp.closest('.lg-pin'), boxes=wrap.querySelector('.lg-pin-boxes'), eye=wrap.querySelector('.lg-eye'), show=false;
+  function draw(){
+    var v=inp.value, n=knownLen||Math.min(6,Math.max(4,v.length+(v.length>=4&&v.length<6?1:0))), h='';
+    var focused=document.activeElement===inp;
+    for(var i=0;i<n;i++){ var c=v[i]; h+='<div class="lg-pin-box'+(c?' filled':'')+(focused&&i===Math.min(v.length,n-1)?' cur':'')+'">'+(c?(show?c:'&bull;'):'')+'</div>'; }
+    boxes.innerHTML=h;
+  }
+  inp.addEventListener('input',function(){ var v=inp.value.replace(/\D/g,'').slice(0,6); if(v!==inp.value) inp.value=v; lgErr(''); draw(); if(knownLen&&v.length===knownLen&&onFull) onFull(); });
+  inp.addEventListener('focus',draw); inp.addEventListener('blur',draw);
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'&&onFull){ e.preventDefault(); onFull(); } });
+  eye.onclick=function(){ show=!show; eye.innerHTML=show?EYE_SHUT:EYE_OPEN; eye.title=show?'Hide PIN':'Show PIN'; draw(); inp.focus(); };
+  draw();
+}
+function lgErr(msg){ var e=$('lg-err'); if(!e) return; e.textContent=msg||''; e.classList.toggle('on',!!msg); }
+function lgShake(){ var c=$('lg-card'); c.classList.remove('lg-shake'); void c.offsetWidth; c.classList.add('lg-shake'); }
+function lgFirst(n){ return String(n||'').split(' ')[0]; }
+function lgRender(mode){
+  LG.mode=mode; var c=$('lg-card'), last=lgLast(), h='';
+  if(mode==='welcome'&&!last) mode=LG.mode='signin';
+  var stay='<label class="lg-stay"><input type="checkbox" id="lg-stay"'+(lgStayPref()?' checked':'')+'> Stay signed in on this device</label>';
+  if(mode==='welcome'){
+    h='<div class="lg-me"><div class="lg-avatar">'+initials(last.name)+'</div><div><h2>Welcome back, '+msgEsc(lgFirst(last.name))+'</h2><div class="lg-sub" style="margin:0.15rem 0 0;">Enter your PIN to carry on</div></div></div>'
+      +lgPinHtml('login-pin','PIN')+stay
+      +(last.pinLen?'':'<button class="lg-btn" id="lg-go">Sign in</button>')
+      +'<div class="lg-err" id="lg-err"></div><div id="lg-forgot-note"></div>'
+      +'<div class="lg-foot"><button class="lg-link" onclick="lgForgot()">Forgot your PIN?</button><button class="lg-link" onclick="lgNotMe()">Not '+msgEsc(lgFirst(last.name))+'?</button></div>';
+  } else if(mode==='register'){
+    h='<h2>Create your account</h2><div class="lg-sub">An admin will approve it before you can sign in.</div>'
+      +'<label class="lg-lbl" for="reg-name">Your full name</label><input class="lg-input" id="reg-name" autocomplete="name" placeholder="e.g. Sam Taylor">'
+      +'<label class="lg-lbl">Brand</label><div class="lg-chips" id="reg-brands">'+BRANDS.map(function(b){ return '<button type="button" class="filter-chip" data-v="'+msgEsc(b)+'">'+msgEsc(b)+'</button>'; }).join('')+'</div>'
+      +'<input class="lg-input" id="reg-company" placeholder="Or type another brand" style="margin-top:0.45rem;">'
+      +lgPinHtml('reg-pin','Choose a PIN (4–6 digits)')+lgPinHtml('reg-pin2','Type it again')
+      +'<button class="lg-btn" id="lg-reg">Create account</button><div class="lg-err" id="lg-err"></div>'
+      +'<div class="lg-foot" style="justify-content:center;">Already have an account? <button class="lg-link" onclick="showLogin()">Sign in</button></div>';
+  } else if(mode==='pending'){
+    h='<div class="lg-done"><div class="ic">&#9203;</div><h2 style="margin-top:0.4rem;">You’re on the list</h2><div class="lg-sub" style="margin-bottom:0.4rem;">'+(LG.pendingName?msgEsc(lgFirst(LG.pendingName))+', your':'Your')+' account is waiting for an admin (Harley or Adam) to approve it. Once they do, sign in here with your name and PIN.</div></div>'
+      +'<button class="lg-btn" onclick="lgRender(\'signin\')">Back to sign in</button>';
+  } else {
+    h='<h2>Sign in</h2><div class="lg-sub">Use your full name and PIN.</div>'
+      +'<label class="lg-lbl" for="login-name">Full name</label><input class="lg-input" id="login-name" autocomplete="username" placeholder="e.g. Sam Taylor" value="'+msgEsc(LG.prefillName||'')+'">'
+      +lgPinHtml('login-pin','PIN')+stay
+      +'<button class="lg-btn" id="lg-go">Sign in</button><div class="lg-err" id="lg-err"></div><div id="lg-forgot-note"></div>'
+      +'<div class="lg-foot"><button class="lg-link" onclick="lgForgot()">Forgot your PIN?</button><span>New here? <button class="lg-link" onclick="showRegister()">Create account</button></span></div>';
+  }
+  c.innerHTML=h; c.classList.remove('lg-card-in'); void c.offsetWidth; c.classList.add('lg-card-in');
+  if(mode==='welcome'||mode==='signin'){
+    lgWirePin('login-pin', mode==='welcome'?(last.pinLen||0):0, doLogin);
+    var go=$('lg-go'); if(go) go.onclick=doLogin;
+    var nm=$('login-name'); if(nm) nm.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('login-pin').focus(); } });
+    setTimeout(function(){ var f=(mode==='signin'&&nm&&!nm.value)?nm:$('login-pin'); if(f&&window.innerWidth>520) f.focus(); },60);
+  }
+  if(mode==='register'){
+    lgWirePin('reg-pin'); lgWirePin('reg-pin2',0,doRegister);
+    var w=$('reg-brands'), ci=$('reg-company');
+    w.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=function(){ w.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); ci.value=b.dataset.v; }; });
+    ci.addEventListener('input',function(){ w.querySelectorAll('.filter-chip').forEach(function(x){ x.classList.toggle('active',x.dataset.v.toLowerCase()===ci.value.trim().toLowerCase()); }); });
+    $('lg-reg').onclick=doRegister;
+  }
+}
+function lgForgot(){ var n=$('lg-forgot-note'); if(n) n.innerHTML='<div class="lg-note">PINs can’t be recovered, but an admin (Harley or Adam) can set you a new one from the Admin page.</div>'; }
+function lgNotMe(){ try{ localStorage.removeItem('t_last'); }catch(e){} LG.prefillName=''; lgRender('signin'); }
+window.lgRender=lgRender; window.lgForgot=lgForgot; window.lgNotMe=lgNotMe;
+window.showRegister=function(){ lgRender('register'); };
+window.showLogin=function(){ lgRender(lgLast()?'welcome':'signin'); };
 
 window.doLogin = async function doLogin(){
-  var name=$('login-name').value.trim(), pin=$('login-pin').value.trim();
-  if(!name||!pin){ $('login-msg').innerHTML='<div class="error-msg">Please enter your name and PIN</div>'; return; }
+  if(LG.busy) return;
+  var last=lgLast();
+  var name=LG.mode==='welcome'&&last?last.name:(($('login-name')||{}).value||'').trim();
+  var pin=(($('login-pin')||{}).value||'').trim();
+  if(!name){ lgErr('Please enter your full name'); lgShake(); var n=$('login-name'); if(n) n.focus(); return; }
+  if(pin.length<4){ lgErr('Enter your PIN (at least 4 digits)'); lgShake(); $('login-pin').focus(); return; }
+  LG.busy=true; var go=$('lg-go'); if(go){ go.disabled=true; go.textContent='Signing in…'; }
   loading(true);
-  var r = await api('POST','/auth/login',{name,pin});
-  loading(false);
-  if(!r||r.error){ $('login-msg').innerHTML='<div class="error-msg">'+(r&&r.error?r.error:'Invalid name or PIN')+'</div>'; return; }
-  var u = r.user || r;
-  if(u.status==='pending'){ $('login-msg').innerHTML='<div class="pending-msg">Your account is awaiting approval.</div>'; return; }
-  if(u.status==='rejected'){ $('login-msg').innerHTML='<div class="error-msg">Your account has been rejected.</div>'; return; }
-  G.user = Object.assign({}, u, { type: u.type || u.role });
-  localStorage.setItem('t_user', JSON.stringify(G.user));
+  var r=await lgPost('/auth/login',{name:name,pin:pin});
+  loading(false); LG.busy=false; if(go){ go.disabled=false; go.textContent='Sign in'; }
+  var err=(r.data&&r.data.error)||'';
+  if(!r.ok){
+    if(/approval/i.test(err)){ LG.pendingName=name; lgRender('pending'); return; }
+    var pi=$('login-pin'); if(pi){ pi.value=''; pi.dispatchEvent(new Event('input')); pi.focus(); }
+    if(/name not found/i.test(err)) lgErr('We couldn’t find “'+name+'” — check the spelling or create an account.');
+    else if(/pin/i.test(err)) lgErr('That PIN didn’t match. Try again.');
+    else lgErr(err||'Sign in failed — please try again');
+    lgShake();
+    return;
+  }
+  var u=r.data.user||r.data;
+  if(u.status==='pending'){ LG.pendingName=name; lgRender('pending'); return; }
+  G.user=Object.assign({}, u, { type: u.type || u.role });
+  lgSaveUser(G.user, !!(($('lg-stay')||{}).checked));
+  try{ localStorage.setItem('t_last',JSON.stringify({name:G.user.name,pinLen:pin.length})); }catch(e){}
+  $('login-page').classList.add('lg-out');
   await loadData();
-  startApp();
-}
+  setTimeout(function(){ startApp(); $('login-page').classList.remove('lg-out'); },200);
+};
 window.doRegister = async function doRegister(){
-  var name=$('reg-name').value.trim(), pin=$('reg-pin').value.trim(), role=$('reg-role').value, company=$('reg-company').value.trim();
-  if(!name||!pin||!role){ $('login-msg').innerHTML='<div class="error-msg">Please fill all required fields</div>'; return; }
-  var cats=[]; if(role==='supplier') $('reg-cats').querySelectorAll('[data-on="1"]').forEach(function(b){cats.push(b.dataset.cat);});
-  loading(true);
-  var r = await api('POST','/auth/register',{name,pin,role,company,categories:cats});
-  loading(false);
-  if(!r||r.error){ $('login-msg').innerHTML='<div class="error-msg">'+(r&&r.error?r.error:'Registration failed')+'</div>'; return; }
-  if(r.pending){ $('login-msg').innerHTML='<div class="pending-msg">Account created! Waiting for an admin to approve.</div>'; showLogin(); return; }
-  var u = r.user || r;
-  if(!u.id){ $('login-msg').innerHTML='<div class="pending-msg">Account created! Waiting for an admin to approve.</div>'; showLogin(); return; }
-  G.user = Object.assign({}, u, { type: u.type || u.role });
-  localStorage.setItem('t_user', JSON.stringify(G.user));
-  await loadData();
-  startApp();
-}
+  var name=$('reg-name').value.trim(), company=$('reg-company').value.trim(), pin=$('reg-pin').value, pin2=$('reg-pin2').value;
+  if(!name){ lgErr('Please enter your full name'); lgShake(); return; }
+  if(name.split(/\s+/).length<2){ lgErr('Please use your full name (first and last)'); lgShake(); return; }
+  if(!company){ lgErr('Pick your brand'); lgShake(); return; }
+  if(pin.length<4){ lgErr('Choose a PIN of 4–6 digits'); lgShake(); return; }
+  if(pin!==pin2){ $('reg-pin2').value=''; $('reg-pin2').dispatchEvent(new Event('input')); lgErr('Those PINs don’t match — type them again'); lgShake(); $('reg-pin2').focus(); return; }
+  var btn=$('lg-reg'); btn.disabled=true; btn.textContent='Creating…'; loading(true);
+  var r=await lgPost('/auth/register',{name:name,pin:pin,role:'buyer',company:canonBrand(company),categories:[]});
+  loading(false); btn.disabled=false; btn.textContent='Create account';
+  if(!r.ok){ var e=(r.data&&r.data.error)||'Couldn’t create the account'; lgErr(/taken/i.test(e)?'Someone already has that name — sign in instead, or add a middle initial.':e); lgShake(); return; }
+  if(r.data.pending||!r.data.id){ LG.pendingName=name; LG.prefillName=name; lgRender('pending'); return; }
+  var u=r.data.user||r.data; G.user=Object.assign({},u,{type:u.type||u.role}); lgSaveUser(G.user,true);
+  try{ localStorage.setItem('t_last',JSON.stringify({name:G.user.name,pinLen:pin.length})); }catch(e){}
+  await loadData(); startApp();
+};
 function doLogout(){
   stopPolling();
-  G.activeBrand=null; try{ sessionStorage.removeItem('t_brand'); }catch(e){}
+  G.activeBrand=null; try{ sessionStorage.removeItem('t_brand'); sessionStorage.removeItem('t_user'); }catch(e){}
   localStorage.removeItem('t_user');
   G.user=null;
   $('app').classList.remove('active');
   $('login-page').style.display='';
-  $('login-msg').innerHTML='';
-  $('login-name').value='';
-  $('login-pin').value='';
+  lgRender(lgLast()?'welcome':'signin');
 }
 
 // ── DATA ────────────────────────────────────────────────────────────────────
@@ -1898,7 +1965,7 @@ function timeAgo(t){
 function renderBrandHome(mc){
   var first=(G.user&&G.user.name||'').split(' ')[0];
   var list=brandSummaries();
-  var html='<div class="brand-home"><h1>'+(first?'<span class="hi">Hi '+first+',</span> ':'')+'which brand are you working on?</h1>'
+  var html='<div class="brand-home"><h1>'+(first?'<span class="hi">'+(function(){ var h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; })()+', '+first+'.</span> ':'')+'which brand are you working on?</h1>'
     +'<div class="sub">Pick a brand to open its range board. You can switch brand any time from the top bar.</div><div class="brand-grid">';
   list.forEach(function(m){
     var cover;
@@ -6443,8 +6510,9 @@ function addPinEye(inp){
   b.onclick=function(){ var show=inp.type==='password'; inp.type=show?'text':'password'; b.innerHTML=show?EYE_SHUT:EYE_OPEN; b.title=show?'Hide PIN':'Show PIN'; b.setAttribute('aria-label',b.title); inp.focus(); };
   w.appendChild(b);
 }
-document.addEventListener('DOMContentLoaded',function(){ addPinEye($('login-pin')); addPinEye($('reg-pin')); });
-if(document.readyState!=='loading'){ setTimeout(function(){ addPinEye($('login-pin')); addPinEye($('reg-pin')); },0); }
+// Draw the login card once the page is ready
+function lgBoot(){ if(!G.user&&$('lg-card')&&!$('lg-card').innerHTML) lgRender(lgLast()?'welcome':'signin'); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(lgBoot,0); }); else setTimeout(lgBoot,0);
 
 // ── Reset PIN ── PINs are stored hashed, so they can't be shown; the admin sets a new one instead.
 var _adminPinCache=null; // your admin PIN, remembered until the page is closed
