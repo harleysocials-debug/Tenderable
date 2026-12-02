@@ -1162,7 +1162,7 @@ input, select, textarea { font-family: inherit; }
     <div class="form-body">
       <div class="form-grid">
         <div class="form-group full"><label class="form-label">Pack Name</label><input class="form-input" id="pf-name" placeholder="e.g. SS27 Beach Shoot"></div>
-        <div class="form-group"><label class="form-label">Brand</label><select class="form-input" id="pf-brand"><option value="">Select brand</option><option>BadRhino</option><option>Evan's</option><option>Long Tall Sally</option><option>Pixie Girl</option><option>M&Co</option><option>Star x JM</option></select></div>
+        <div class="form-group"><label class="form-label">Brand</label><select class="form-input" id="pf-brand"><option value="">Select brand</option><option>BadRhino</option><option>Evans</option><option>Long Tall Sally</option><option>Pixie Girl</option><option>M&Co</option><option>Star x JM</option></select></div>
         <div class="form-group"><label class="form-label">Season</label><select class="form-input" id="pf-season"><option value="">Select season</option><option>SS27</option><option>AW27</option><option>SS26</option><option>AW26</option><option>SS25</option><option>AW25</option><option>Flow</option></select></div>
         <div class="form-group"><label class="form-label">Shoot Type</label><select class="form-input" id="pf-type"><option value="">Select type</option><option value="Reactive">Reactive</option><option value="Capsule">Capsule</option><option value="Campaign">Campaign</option><option value="Social">Social</option><option value="Flat Shots">Flat Shots</option></select></div>
         <div class="form-group"><label class="form-label">Location</label><input class="form-input" id="pf-location" placeholder="e.g. Marbella, Spain"></div>
@@ -1275,7 +1275,7 @@ setTimeout(async function restoreSession(){
 const STAGES = ['inspiration','development','sampling','rangeplan','signedoff','ordersent','stocked','dropped'];
 const STAGE_LABELS = {inspiration:'Inspiration',development:'Development',sampling:'Sampling',rangeplan:'Range Plan',signedoff:'Signed Off',ordersent:'Order Sent',stocked:'Stocked',dropped:'Not Placed'};
 const CATS = ['Outerwear','Tops','Bottoms','Underwear','Nightwear','Swimwear','Accessories','Footwear'];
-const BRANDS = ['BadRhino',"Evan\'s",'Long Tall Sally','Pixie Girl','M&Co','Star x JM'];
+const BRANDS = ['BadRhino','Evans','Long Tall Sally','Pixie Girl','M&Co','Star x JM'];
 const GRADES = ['A','B','C','D','E','F','Web Only'];
 
 var G = {
@@ -2448,7 +2448,7 @@ function savedPantones(){
   document.querySelectorAll('#f-products .product-pantone').forEach(function(el){ add(el.value); });
   return out.sort(function(a,b){ return a.localeCompare(b); });
 }
-// Match a typed brand to its saved spelling ("evans" -> "Evan's")
+// Match a typed brand to its saved spelling ("evan's" -> "Evans")
 function brandSquash(v){ return (v||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 function canonBrand(v){
   v=(v||'').trim(); if(!v) return v;
@@ -3965,7 +3965,7 @@ async function atpNewPack(){
     '<div style="font-size:0.875rem;font-weight:700;">New Pack</div></div>'+
     '<div class="form-grid">'+
     '<div class="form-group full"><label class="form-label">Pack Name</label><input class="form-input" id="atp-pname" placeholder="e.g. SS27 Beach Shoot"></div>'+
-    '<div class="form-group"><label class="form-label">Brand</label><select class="form-input" id="atp-pbrand"><option value="">Select brand</option><option>BadRhino</option><option>Evan&#39;s</option><option>Long Tall Sally</option><option>Pixie Girl</option><option>M&Co</option><option>Star x JM</option></select></div>'+
+    '<div class="form-group"><label class="form-label">Brand</label><select class="form-input" id="atp-pbrand"><option value="">Select brand</option><option>BadRhino</option><option>Evans</option><option>Long Tall Sally</option><option>Pixie Girl</option><option>M&Co</option><option>Star x JM</option></select></div>'+
     '<div class="form-group"><label class="form-label">Season</label><select class="form-input" id="atp-pseason"><option value="">Select season</option><option>SS27</option><option>AW27</option><option>SS26</option><option>AW26</option><option>SS25</option><option>AW25</option><option>Flow</option></select></div>'+
     '<div class="form-group"><label class="form-label">Shoot Type</label><select class="form-input" id="atp-ptype"><option value="">Select type</option><option value="Reactive">Reactive</option><option value="Capsule">Capsule</option><option value="Campaign">Campaign</option><option value="Social">Social</option><option value="Flat Shots">Flat Shots</option></select></div>'+
     '<div class="form-group"><label class="form-label">Location</label><input class="form-input" id="atp-ploc" placeholder="e.g. Marbella"></div>'+
