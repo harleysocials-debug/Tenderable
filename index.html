@@ -1506,13 +1506,16 @@ function startApp(){
   startPolling();
 }
 
+// Master/admin accounts
+var ADMIN_NAMES=['harley killingsworth','adam nicholls'];
+function isAdminUser(u){ return !!u && ADMIN_NAMES.indexOf(String(u.name||'').trim().toLowerCase())>=0; }
 function buildTopbarNav(){
   var u=G.user; var nav=$('topbar-nav'); nav.innerHTML='';
   var tabs = u.type==='buyer'||u.type==='stakeholder'
     ? [{id:'board',label:'Range Board'},{id:'compshop',label:'Comp Shop'},{id:'admin',label:'Admin',admin:true}]
     : [{id:'available',label:'Available'},{id:'active',label:'Active'},{id:'accepted',label:'Accepted'}];
   tabs.forEach(function(t){
-    if(t.admin && u.name!=='Harley Killingsworth') return;
+    if(t.admin && !isAdminUser(u)) return;
     var b=document.createElement('button');
     b.className='nav-btn'+(G.view===t.id?' active':'');
     b.textContent=t.label; b.dataset.view=t.id;
@@ -5999,7 +6002,7 @@ async function saveResetPin(u){
   if(!adminPin){ err.textContent='Enter your PIN to confirm.'; return; }
   var btn=$('rp-save'); btn.disabled=true; btn.textContent='Saving…';
   var res, data={};
-  try{ res=await fetch(API+'/admin/users/'+encodeURIComponent(u.id)+'/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPin:adminPin,pin:pin})}); data=await res.json().catch(function(){return {};}); }catch(e){}
+  try{ res=await fetch(API+'/admin/users/'+encodeURIComponent(u.id)+'/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPin:adminPin,pin:pin,adminName:G.user&&G.user.name})}); data=await res.json().catch(function(){return {};}); }catch(e){}
   if(!res||!res.ok){
     btn.disabled=false; btn.textContent='Set new PIN';
     if(res&&res.status===403){ _adminPinCache=null; if(!adminEl){ closeNewUser(); openResetPin(u.id); $('nu-err').textContent='Your admin PIN is incorrect.'; return; } }
