@@ -132,6 +132,11 @@ input, select, textarea { font-family: inherit; }
 .filter-clear { font-size: 0.78rem; color: var(--ink4); background: none; border: none; padding: 0.3rem 0.5rem; border-radius: 6px; }
 .filter-clear:hover { color: var(--ink); background: var(--line2); }
 .view-toggle { display: flex; gap: 0.25rem; margin-left: auto; }
+.filter-toggle { font-size: 0.78rem; font-weight: 700; color: var(--ink); background: var(--line2); border: 1px solid var(--line); padding: 0.35rem 0.8rem; border-radius: 20px; white-space: nowrap; }
+.filter-toggle:hover { border-color: #6366f1; color: #6366f1; }
+.filter-toggle.has-active { background: #eef2ff; border-color: #6366f1; color: #4f46e5; }
+.filter-groups { display: contents; }
+.filter-bar.collapsed .filter-groups { display: none; }
 .view-btn { background: none; border: 1px solid var(--line); padding: 0.4rem 0.65rem; border-radius: 8px; font-size: 0.8rem; color: var(--ink3); }
 .view-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
 
@@ -822,13 +827,16 @@ input, select, textarea { font-family: inherit; }
   </nav>
 
   <!-- Filter bar (buyer only) -->
-  <div class="filter-bar hidden" id="filter-bar">
+  <div class="filter-bar hidden collapsed" id="filter-bar"><!-- filters start minimised -->
+    <button class="filter-toggle" id="filter-toggle" onclick="toggleFilters()">Filters &#9656;</button>
+    <div class="filter-groups">
     <div id="filter-season" style="display:contents;"></div>
     <div class="filter-sep"></div>
     <div id="filter-stage" style="display:contents;"></div>
     <div class="filter-sep"></div>
     <div id="filter-dept" style="display:contents;"></div>
     <button class="filter-clear" onclick="clearFilters()" id="filter-clear-btn" style="display:none;">&#10005; Clear</button>
+    </div>
     <div class="view-toggle">
       <button class="view-btn active" id="view-board" onclick="setView('board')">&#9641; Board</button>
       <button class="view-btn" id="view-pipeline" onclick="setView('pipeline')">&#9776; Pipeline</button>
@@ -1330,8 +1338,18 @@ function buildChips(containerId, items, filterKey, label){
 function updateClearBtn(){
   var any=Object.values(G.filters).some(function(v){return Array.isArray(v)?v.length>0:v!==''&&v!==null;});
   $('filter-clear-btn').style.display=any?'':'none';
+  updateFilterToggle();
 }
-function clearFilters(){ G.filters={season:[],stage:[],cat:[],dept:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]}; buildFilters(); renderMainContent(); $('filter-clear-btn').style.display='none'; }
+// Collapsible filter bar — shows how many filters are on while minimised
+function toggleFilters(){ $('filter-bar').classList.toggle('collapsed'); updateFilterToggle(); }
+function updateFilterToggle(){
+  var btn=$('filter-toggle'); if(!btn) return;
+  var n=Object.values(G.filters||{}).reduce(function(t,v){return t+(Array.isArray(v)?v.length:0);},0);
+  var open=!$('filter-bar').classList.contains('collapsed');
+  btn.innerHTML='Filters'+(n?' ('+n+')':'')+' '+(open?'&#9662;':'&#9656;');
+  btn.classList.toggle('has-active',n>0);
+}
+function clearFilters(){ G.filters={season:[],stage:[],cat:[],dept:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]}; buildFilters(); renderMainContent(); $('filter-clear-btn').style.display='none'; updateFilterToggle(); }
 
 function filteredDevs(){
   var f=G.filters;
