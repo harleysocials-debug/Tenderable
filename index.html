@@ -1283,24 +1283,35 @@ function switchView(v){
 function setView(v){ switchView(v); }
 
 // ── FILTERS ─────────────────────────────────────────────────────────────────
+// Smart filters: each group only offers values that still have styles once the
+// OTHER active filters are applied. Values already ticked always stay visible.
+function facetPairs(skip){
+  var f=G.filters||{}, pairs=[];
+  (G.devs||[]).forEach(function(d){
+    if(d.description==='null') return;
+    var prods=(d.products||[]).filter(function(p){return p.description;});
+    if(!prods.length) prods=[null];
+    prods.forEach(function(p){
+      var v={brand:(d.brand||'').trim(), stage:d.stage||'inspiration', season:(p&&p.seasonCode)||d.seasonCode||'', dept:(p&&p.department)||d.department||''};
+      var ok=['brand','stage','season','dept'].every(function(k){ return k===skip || !(f[k]&&f[k].length) || f[k].indexOf(v[k])>=0; });
+      if(ok) pairs.push(v);
+    });
+  });
+  return pairs;
+}
+function facetValues(key){
+  var vals=[];
+  facetPairs(key).forEach(function(v){ if(v[key]&&vals.indexOf(v[key])<0) vals.push(v[key]); });
+  (G.filters[key]||[]).forEach(function(x){ if(vals.indexOf(x)<0) vals.push(x); });
+  return vals;
+}
 function buildFilters(){
-  // Board filters match the New Development form: Season, Stage, Dept
-  // Season - from style-level products
-  var seasons=['All']; G.devs.forEach(function(d){ (d.products||[]).forEach(function(p){ if(p.seasonCode&&!seasons.includes(p.seasonCode)) seasons.push(p.seasonCode); }); if(d.seasonCode&&!seasons.includes(d.seasonCode)) seasons.push(d.seasonCode); });
-  buildChips('filter-season', seasons, 'season', 'Season');
-
-  // Stage - fixed
-  buildChips('filter-stage', ['All'].concat(STAGES.map(function(s){return {val:s,label:STAGE_LABELS[s]};})), 'stage', 'Stage');
-
-  // Department - from style-level products
-  var depts=['All']; G.devs.forEach(function(d){ (d.products||[]).forEach(function(p){ var dep=p.department||d.department; if(dep&&!depts.includes(dep)) depts.push(dep); }); });
-  buildChips('filter-dept', depts, 'dept', 'Dept');
-
-  // Brand - from developments (the Brand box on the form)
-  var brands=['All']; G.devs.forEach(function(d){ var b=(d.brand||'').trim(); if(b&&!brands.includes(b)) brands.push(b); });
-  brands=['All'].concat(brands.slice(1).sort(function(a,b){return a.localeCompare(b);}));
-  buildChips('filter-brand', brands, 'brand', 'Brand');
-
+  var az=function(a,b){return a.localeCompare(b);};
+  buildChips('filter-brand', ['All'].concat(facetValues('brand').sort(az)), 'brand', 'Brand');
+  buildChips('filter-season', ['All'].concat(facetValues('season').sort(az)), 'season', 'Season');
+  var stages=facetValues('stage');
+  buildChips('filter-stage', ['All'].concat(STAGES.filter(function(s){return stages.indexOf(s)>=0;}).map(function(s){return {val:s,label:STAGE_LABELS[s]};})), 'stage', 'Stage');
+  buildChips('filter-dept', ['All'].concat(facetValues('dept').sort(az)), 'dept', 'Dept');
 }
 function buildChips(containerId, items, filterKey, label){
   var el=$(containerId); el.innerHTML='<span style="background:#0c0f14;color:white;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;padding:0.25rem 0.6rem;border-radius:20px;white-space:nowrap;">'+label+'</span>';
