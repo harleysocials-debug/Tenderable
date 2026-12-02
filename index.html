@@ -1464,7 +1464,7 @@ function styleCard(s,_si,_allStyles){
     // Dev with no styles yet
     var imgs=(dev.files||[]).filter(function(f){return f.isImage&&f.dataUrl;});
     var imgHtml=imgs.length>0?'<div class="card-img"><img src="'+imgThumb(imgs[0].dataUrl,480)+'"></div>':'<div class="card-img"><div class="card-img-placeholder">&#127912;</div></div>';
-    return '<div class="dev-card" onclick="openDetail(\''+dev.id+'\')">'+imgHtml+'<div class="card-body"><div class="card-name">'+dev.description+'</div><div class="card-sub">'+( dev.brand||'')+' &bull; '+( dev.seasonCode||'')+'</div><div style="font-size:0.72rem;color:var(--ink4);margin-top:0.3rem;">No styles added yet</div></div></div>';
+    return '<div class="dev-card" onclick="openDetail(\''+dev.id+'\')">'+imgHtml+'<div class="card-body"><div class="card-name">'+dev.description+'</div><div class="card-sub">'+( dev.seasonCode||'')+'</div><div style="font-size:0.72rem;color:var(--ink4);margin-top:0.3rem;">No styles added yet</div></div></div>';
   }
   // Style card
   var imgSrc = s.image || ((dev.files||[]).find(function(f){return f.isImage&&f.dataUrl;})||{}).dataUrl;
@@ -1489,13 +1489,13 @@ function styleCard(s,_si,_allStyles){
   return '<div class="dev-card" onclick="openDetail(\''+dev.id+'\')">'+
     '<div class="card-img" style="position:relative;">'+
     (imgSrc?'<img src="'+imgThumb(imgSrc,480)+'" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">':'<div class="card-img-placeholder" style="width:100%;height:100%;">&#127912;</div>')+
-    stagePillHtml+gradeHtml+
+    stagePillHtml+
     '</div>'+
     '<div class="card-body">'+
     '<button onclick="event.stopPropagation();quickAddToPack(this)" data-devid="'+dev.id+'" data-pidx="'+(_allStyles?_allStyles.indexOf(s):0)+'" style="position:absolute;bottom:6px;right:6px;background:rgba(99,102,241,0.85);color:white;border:none;border-radius:6px;padding:0.2rem 0.5rem;font-size:0.65rem;font-weight:700;cursor:pointer;z-index:3;">+ Pack</button>'+
     '<div class="card-name">'+s.description+'</div>'+
-    '<div class="card-sub">'+( s.colour||'')+( s.category||dev.category?' &bull; '+(s.category||dev.category):'')+( dev.brand?' &bull; '+dev.brand:'')+( (s.seasonCode||dev.seasonCode)?' &bull; '+(s.seasonCode||dev.seasonCode):'')+( s.intakeMonth?' &bull; '+s.intakeMonth:'')+'</div>'+
-    '<div class="card-meta" style="display:flex;flex-wrap:wrap;gap:0.3rem 0.6rem;align-items:center;margin-top:0.35rem;">'+costHtml+retailHtml+qtyHtml+gradeBodyHtml+confirmedHtml+'</div>'+
+    '<div class="card-sub">'+[s.seasonCode||dev.seasonCode, s.department||dev.department].filter(Boolean).join(' &bull; ')+'</div>'+
+    '<div class="card-meta" style="display:flex;flex-wrap:wrap;gap:0.3rem 0.6rem;align-items:center;margin-top:0.35rem;">'+stageChip+'</div>'+
     '</div></div>';
 }
 
@@ -1522,10 +1522,9 @@ function devCard(d){
     }
   }
   imgHtml+=stagePill(stage);
-  if(d.storeGrade) imgHtml+='<div class="card-grade-badge">'+d.storeGrade+'</div>';
   imgHtml+='</div>';
   var agreedBar=d.status==='agreed_offline'?'<div class="card-agreed-bar">&#10003; Agreed &bull; &pound;'+parseFloat(d.agreedPrice||0).toFixed(2)+(d.agreedSupplier?' &bull; '+d.agreedSupplier:'')+'</div>':'';
-  return '<div class="dev-card'+(d.status==='agreed_offline'?' agreed':'')+'" onclick="openDetail(\''+d.id+'\')">'+imgHtml+'<div class="card-body"><div class="card-name">'+d.description+'</div><div class="card-sub">'+( d.brand||'')+' &bull; '+(d.seasonCode||'')+'</div><div class="card-meta"><span class="card-price">&pound;'+parseFloat(d.priceTarget||0).toFixed(2)+'</span><span class="card-supplier">'+( d.supplierAllocation||'')+'</span></div></div>'+agreedBar+'</div>';
+  return '<div class="dev-card'+(d.status==='agreed_offline'?' agreed':'')+'" onclick="openDetail(\''+d.id+'\')">'+imgHtml+'<div class="card-body"><div class="card-name">'+d.description+'</div><div class="card-sub">'+(d.seasonCode||'')+'</div></div>'+agreedBar+'</div>';
 }
 
 function carNav(btn){
