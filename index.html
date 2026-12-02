@@ -549,6 +549,7 @@ body.read-only .prod-stage-btn { border-style:solid; }
 .ba-btn:hover { border-color:#c7d2fe; background:#f8faff; }
 .ba-chip { font-size:0.68rem; font-weight:700; background:var(--line2); color:var(--ink2); padding:0.15rem 0.5rem; border-radius:999px; white-space:nowrap; }
 .ba-chip.all { background:#eef2ff; color:#4f46e5; }
+.ba-chip.none { background:#f3f4f6; color:#9ca3af; }
 .ba-chip.sup { background:#fff7ed; color:#c2410c; }
 .ba-edit { font-size:0.68rem; color:var(--ink4); margin-left:0.15rem; }
 .admin-row:last-child { border-bottom:none; }
@@ -7089,6 +7090,7 @@ function adminBrands(uid){
 }
 function adminBrandChips(u){
   if(isAdminUser(u)) return '<span class="ba-chip all">Admin &middot; all</span>';
+  if(u.status!=='approved') return '<span class="ba-chip none">Set on approval</span>';
   var sup=isSupplier(u)?'<span class="ba-chip sup">Supplier &middot; view only</span>':'';
   var b=Array.isArray(u.brands)?u.brands:null;
   var inner=b===null?'<span class="ba-chip all">All brands</span>':b.slice(0,2).map(function(x){ return '<span class="ba-chip">'+adminEsc(x)+'</span>'; }).join('')+(b.length>2?'<span class="ba-chip">+'+(b.length-2)+'</span>':'');
@@ -7096,7 +7098,11 @@ function adminBrandChips(u){
   return u.status==='approved'?'<button class="ba-btn" onclick="adminBrands(\''+u.id+'\')" title="Change access">'+inner+'<span class="ba-edit">&#9998;</span></button>':inner;
 }
 window.adminBrands=adminBrands;
-async function adminReject(uid){ var r=await api('POST','/admin/reject/'+uid); if(r) toast('User rejected'); else toast('Reject failed','error'); renderAdmin($('main-content')); }
+async function adminReject(uid){
+  var u=(_adminUsers||[]).find(function(x){ return String(x.id)===String(uid); }), nm=u?u.name:'this person';
+  if(!confirm('Reject '+nm+'\'s request?\n\nTheir request is deleted completely. They can sign up again if needed.')) return;
+  var r=await api('POST','/admin/reject/'+uid); if(r) toast('Request rejected and removed','success'); else toast('Reject failed','error'); renderAdmin($('main-content'));
+}
 
 window.adminApprove=adminApprove; window.adminReject=adminReject;
 </script>
