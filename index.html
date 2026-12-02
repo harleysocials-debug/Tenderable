@@ -89,7 +89,36 @@ input, select, textarea { font-family: inherit; }
   display: flex; align-items: center; justify-content: space-between;
   position: sticky; top: 0; z-index: 100;
 }
-.topbar-logo { font-family: "Syne", sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); }
+.topbar-logo { font-family: "Syne", sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); cursor: pointer; }
+/* ── Brand home ── */
+.brand-switch { display:none; align-items:center; gap:0.35rem; margin-left:0.75rem; padding:0.3rem 0.7rem; border:1px solid var(--line); border-radius:20px; background:white; font:inherit; font-size:0.8rem; font-weight:700; color:var(--ink); cursor:pointer; }
+.brand-switch.on { display:inline-flex; }
+.brand-switch:hover { border-color:#6366f1; color:#4f46e5; }
+.brand-home { max-width:1300px; margin:0 auto; padding:2rem 1.5rem 3rem; width:100%; box-sizing:border-box; }
+.brand-home h1 { font-size:1.6rem; font-weight:800; letter-spacing:-0.02em; }
+.brand-home .sub { font-size:0.9rem; color:var(--ink3); margin-top:0.3rem; margin-bottom:1.75rem; }
+.brand-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.25rem; }
+.brand-tile { position:relative; text-align:left; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:white; cursor:pointer; padding:0; font:inherit; color:inherit; transition:transform 0.18s, box-shadow 0.18s, border-color 0.18s; }
+.brand-tile:hover, .brand-tile:focus-visible { transform:translateY(-3px); box-shadow:0 14px 34px rgba(15,23,42,0.14); border-color:#6366f1; outline:none; }
+.brand-cover { position:relative; height:210px; display:grid; grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr; gap:2px; background:#111827; }
+.brand-cover .b0 { grid-row:1 / span 2; }
+.brand-cover > div { overflow:hidden; background:#1f2937; }
+.brand-cover img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.4s; }
+.brand-tile:hover .brand-cover img { transform:scale(1.04); }
+.brand-cover.solo { grid-template-columns:1fr; grid-template-rows:1fr; }
+.brand-cover.solo .b0 { grid-row:auto; }
+.brand-cover.empty { display:flex; align-items:center; justify-content:center; }
+.brand-shade { position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,0.72) 100%); pointer-events:none; }
+.brand-name { position:absolute; left:1.1rem; bottom:0.9rem; right:1.1rem; color:white; font-size:1.45rem; font-weight:800; letter-spacing:-0.02em; text-shadow:0 2px 10px rgba(0,0,0,0.35); }
+.brand-body { padding:0.95rem 1.1rem 1.05rem; }
+.brand-stats { display:flex; gap:1rem; font-size:0.8rem; color:var(--ink3); }
+.brand-stats strong { color:var(--ink); font-size:0.95rem; }
+.brand-bar { display:flex; height:6px; border-radius:6px; overflow:hidden; background:var(--line2); margin:0.75rem 0 0.45rem; }
+.brand-bar span { display:block; height:100%; }
+.brand-foot { display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:var(--ink4); }
+.brand-go { font-weight:700; color:#6366f1; }
+.brand-tile.muted .brand-name { font-size:1.15rem; }
+
 .topbar-logo span { color: #6366f1; }
 .topbar-nav { display: flex; gap: 0.25rem; }
 .nav-btn {
@@ -861,7 +890,8 @@ input, select, textarea { font-family: inherit; }
 <!-- App -->
 <div id="app">
   <nav class="topbar">
-    <div class="topbar-logo">Tender<span>able</span></div>
+    <div class="topbar-logo" onclick="goBrandHome()" title="All brands">Tender<span>able</span></div>
+    <button class="brand-switch" id="brand-switch" onclick="goBrandHome()" title="Switch brand"></button>
     <div class="topbar-nav" id="topbar-nav"></div>
     <div class="topbar-right">
       <span class="topbar-user" id="topbar-user"></span>
@@ -875,8 +905,7 @@ input, select, textarea { font-family: inherit; }
   <div class="filter-bar hidden collapsed" id="filter-bar"><!-- filters start minimised -->
     <button class="filter-toggle" id="filter-toggle" onclick="toggleFilters()">Filters &#9656;</button>
     <div class="filter-groups">
-    <div id="filter-brand" style="display:contents;"></div>
-    <div class="filter-sep"></div>
+    <div id="filter-brand" style="display:none;"></div>
     <div id="filter-season" style="display:contents;"></div>
     <div class="filter-sep"></div>
     <div id="filter-stage" style="display:contents;"></div>
@@ -1111,7 +1140,9 @@ input, select, textarea { font-family: inherit; }
 const API = 'https://tenderable-production.up.railway.app';
 
 // Restore session on page load
-(async function restoreSession(){
+// Runs once the whole script has loaded (G and the helpers below must exist first),
+// so a page refresh keeps you signed in instead of logging you out.
+setTimeout(async function restoreSession(){
   try {
     var saved = localStorage.getItem('t_user');
     if(!saved) return;
@@ -1121,9 +1152,10 @@ const API = 'https://tenderable-production.up.railway.app';
     await loadData();
     startApp();
   } catch(e) {
+    console.error('Session restore failed:', e);
     localStorage.removeItem('t_user');
   }
-})();
+}, 0);
 const STAGES = ['inspiration','development','sampling','rangeplan','signedoff','ordersent','stocked','dropped'];
 const STAGE_LABELS = {inspiration:'Inspiration',development:'Development',sampling:'Sampling',rangeplan:'Range Plan',signedoff:'Signed Off',ordersent:'Order Sent',stocked:'Stocked',dropped:'Not Placed'};
 const CATS = ['Outerwear','Tops','Bottoms','Underwear','Nightwear','Swimwear','Accessories','Footwear'];
@@ -1224,6 +1256,7 @@ window.doRegister = async function doRegister(){
 }
 function doLogout(){
   stopPolling();
+  G.activeBrand=null; try{ sessionStorage.removeItem('t_brand'); }catch(e){}
   localStorage.removeItem('t_user');
   G.user=null;
   $('app').classList.remove('active');
@@ -1286,8 +1319,10 @@ function startApp(){
   if(u.type==='buyer'||u.type==='stakeholder'){
     $('filter-bar').classList.remove('hidden');
     $('new-dev-btn').classList.remove('hidden');
+    var savedBrand=null; try{ savedBrand=sessionStorage.getItem('t_brand'); }catch(e){}
+    G.activeBrand=savedBrand||null;
     buildFilters();
-    renderMainContent();
+    switchView(G.activeBrand?'board':'brands');
   } else {
     renderSupplierMain();
   }
@@ -1314,9 +1349,10 @@ function buildTopbarNav(){
 }
 
 function switchView(v){
+  if((v==='board'||v==='pipeline') && !G.activeBrand) v='brands'; // pick a brand first
   G.view=v;
   // Update nav buttons
-  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.view===v || (v==='pipeline'&&b.dataset.view==='board')); }); // Pipeline lives under Range Board
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.view===v || ((v==='pipeline'||v==='brands')&&b.dataset.view==='board')); }); // Pipeline lives under Range Board
   // Update filter bar view toggle
   var vb=$('view-board'), vp=$('view-pipeline');
   if(vb) vb.classList.toggle('active', v==='board');
@@ -1336,7 +1372,7 @@ function setView(v){ switchView(v); }
 function facetPairs(skip){
   var f=G.filters||{}, pairs=[];
   (G.devs||[]).forEach(function(d){
-    if(d.description==='null') return;
+    if(d.description==='null' || !inActiveBrand(d)) return;
     var prods=(d.products||[]).filter(function(p){return p.description;});
     if(!prods.length) prods=[null];
     prods.forEach(function(p){
@@ -1355,7 +1391,7 @@ function facetValues(key){
 }
 function buildFilters(){
   var az=function(a,b){return a.localeCompare(b);};
-  buildChips('filter-brand', ['All'].concat(facetValues('brand').sort(az)), 'brand', 'Brand');
+  // Brand is chosen on the brand home screen, so there's no brand filter here
   buildChips('filter-season', ['All'].concat(facetValues('season').sort(az)), 'season', 'Season');
   var stages=facetValues('stage');
   buildChips('filter-stage', ['All'].concat(STAGES.filter(function(s){return stages.indexOf(s)>=0;}).map(function(s){return {val:s,label:STAGE_LABELS[s]};})), 'stage', 'Stage');
@@ -1410,6 +1446,7 @@ function filteredDevs(){
   function active(arr){ return Array.isArray(arr)&&arr.length>0; }
   return G.devs.filter(function(d){
     if(d.description==='null') return false;
+    if(!inActiveBrand(d)) return false;
     // Dev-level filters — only apply when array has values
     if(active(f.season)&&!(d.products||[]).some(function(p){return f.season.indexOf(p.seasonCode||d.seasonCode)>=0;})) return false;
     if(active(f.stage)&&f.stage.indexOf(d.stage||'inspiration')<0) return false;
@@ -1434,9 +1471,101 @@ function filteredDevs(){
 }
 
 // ── MAIN CONTENT ─────────────────────────────────────────────────────────────
+// ── BRAND HOME ─────────────────────────────────────────────────────
+// Landing screen: one tile per brand. Choosing a tile scopes the whole board to that brand.
+var NO_BRAND='__none';
+function devBrandKey(d){ return (d.brand||'').trim()||NO_BRAND; }
+function brandLabel(k){ return k===NO_BRAND?'No brand':k; }
+function inActiveBrand(d){ return !G.activeBrand || devBrandKey(d)===G.activeBrand; }
+function updateBrandSwitch(){
+  var b=$('brand-switch'); if(!b) return;
+  var on=!!G.activeBrand && G.view!=='brands';
+  b.classList.toggle('on',on);
+  if(on) b.innerHTML=brandLabel(G.activeBrand).replace(/</g,'&lt;')+' <span style="color:var(--ink4);font-weight:600;">&#8645; Switch</span>';
+}
+function enterBrand(key){
+  G.activeBrand=key;
+  try{ sessionStorage.setItem('t_brand',key); }catch(e){}
+  G.filters={season:[],stage:[],brand:[],cat:[],dept:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]};
+  if($('filter-clear-btn')) $('filter-clear-btn').style.display='none';
+  buildFilters(); updateFilterToggle && updateFilterToggle();
+  switchView('board');
+  window.scrollTo(0,0);
+}
+function goBrandHome(){
+  if(!G.user||!(G.user.type==='buyer'||G.user.type==='stakeholder')) return;
+  G.activeBrand=null; try{ sessionStorage.removeItem('t_brand'); }catch(e){}
+  if(typeof closeDetail==='function') closeDetail();
+  switchView('brands');
+  window.scrollTo(0,0);
+}
+function brandSummaries(){
+  var map={};
+  savedBrands().forEach(function(b){ map[b]={key:b,devs:[],styles:0,stages:{},last:0,imgs:[]}; });
+  (G.devs||[]).forEach(function(d){
+    if(d.description==='null') return;
+    var k=devBrandKey(d);
+    var m=map[k]||(map[k]={key:k,devs:[],styles:0,stages:{},last:0,imgs:[]});
+    m.devs.push(d);
+    var t=new Date(d.editedAt||d.createdAt||0).getTime(); if(t>m.last) m.last=t;
+    var prods=(d.products||[]).filter(function(p){return p.description;});
+    m.styles+=prods.length;
+    (prods.length?prods:[{stage:d.stage}]).forEach(function(p){ var st=p.stage||d.stage||'inspiration'; m.stages[st]=(m.stages[st]||0)+1; });
+  });
+  Object.keys(map).forEach(function(k){
+    var m=map[k];
+    m.devs.slice().sort(function(a,b){ return new Date(b.editedAt||b.createdAt||0)-new Date(a.editedAt||a.createdAt||0); }).forEach(function(d){
+      (d.products||[]).forEach(function(p){ if(m.imgs.length<3 && isImgSrc(p.image)) m.imgs.push(p.image); });
+      (d.files||[]).forEach(function(f){ if(m.imgs.length<3 && f.isImage && f.dataUrl) m.imgs.push(f.dataUrl); });
+    });
+  });
+  return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){
+    if(a.key===NO_BRAND) return 1; if(b.key===NO_BRAND) return -1;
+    if(!!b.devs.length!==!!a.devs.length) return b.devs.length?1:-1;   // brands with work first
+    if(a.devs.length&&b.devs.length) return b.last-a.last;             // most recently active first
+    return a.key.localeCompare(b.key);
+  }).filter(function(m){ return m.key!==NO_BRAND || m.devs.length; });
+}
+var STAGE_COLOURS={inspiration:'#6366f1',development:'#f59e0b',sampling:'#06b6d4',rangeplan:'#10b981',signedoff:'#8b5cf6',ordersent:'#0369a1',stocked:'#166534',dropped:'#ef4444'};
+function timeAgo(t){
+  if(!t) return '';
+  var days=Math.floor((Date.now()-t)/86400000);
+  if(days<1) return 'Updated today'; if(days===1) return 'Updated yesterday';
+  if(days<30) return 'Updated '+days+' days ago';
+  return 'Updated '+new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+}
+function renderBrandHome(mc){
+  var first=(G.user&&G.user.name||'').split(' ')[0];
+  var list=brandSummaries();
+  var html='<div class="brand-home"><h1>'+(first?'Hi '+first+' &mdash; ':'')+'which brand are you working on?</h1>'
+    +'<div class="sub">Pick a brand to open its range board. You can switch brand any time from the top bar.</div><div class="brand-grid">';
+  list.forEach(function(m){
+    var cover;
+    if(!m.imgs.length) cover='<div class="brand-cover empty"><span style="font-size:2.2rem;opacity:0.5;">&#127912;</span>';
+    else if(m.imgs.length===1) cover='<div class="brand-cover solo"><div class="b0"><img src="'+imgThumb(m.imgs[0],800)+'" loading="lazy"></div>';
+    else { cover='<div class="brand-cover">'; for(var i=0;i<3;i++) cover+='<div class="b'+i+'">'+(m.imgs[i]?'<img src="'+imgThumb(m.imgs[i],i?320:800)+'" loading="lazy">':'')+'</div>'; }
+    cover+='<div class="brand-shade"></div><div class="brand-name">'+brandLabel(m.key).replace(/</g,'&lt;')+'</div></div>';
+    var total=0; Object.keys(m.stages).forEach(function(k){ total+=m.stages[k]; });
+    var bar=total?'<div class="brand-bar" title="Styles by stage">'+STAGES.filter(function(st){return m.stages[st];}).map(function(st){
+        return '<span style="width:'+(m.stages[st]/total*100)+'%;background:'+(STAGE_COLOURS[st]||'#9ca3af')+';" title="'+STAGE_LABELS[st]+': '+m.stages[st]+'"></span>'; }).join('')+'</div>'
+      :'<div class="brand-bar"></div>';
+    var n=m.devs.length;
+    html+='<button class="brand-tile'+(m.key===NO_BRAND?' muted':'')+'" data-brand="'+m.key.replace(/"/g,'&quot;')+'" onclick="enterBrand(this.dataset.brand)">'+cover
+      +'<div class="brand-body"><div class="brand-stats">'
+      +(n?'<span><strong>'+n+'</strong> development'+(n!==1?'s':'')+'</span><span><strong>'+m.styles+'</strong> style'+(m.styles!==1?'s':'')+'</span>':'<span>No developments yet</span>')
+      +'</div>'+bar
+      +'<div class="brand-foot"><span>'+(n?timeAgo(m.last):'Start the first one')+'</span><span class="brand-go">Open &#8594;</span></div>'
+      +'</div></button>';
+  });
+  html+='</div></div>';
+  mc.innerHTML=html;
+}
+
 function renderMainContent(){
   var mc=$('main-content');
-  if(G.view==='board') renderBoard(mc);
+  updateBrandSwitch();
+  if(G.view==='brands') renderBrandHome(mc);
+  else if(G.view==='board') renderBoard(mc);
   else if(G.view==='pipeline') renderPipeline(mc);
   else if(G.view==='tenders') renderTenders(mc);
   else if(G.view==='compshop') renderCompShopPage(mc);
@@ -1843,7 +1972,7 @@ function renderFormBody(d){
   var html = '<div class="form-grid">';
   var simple = true; // New and Edit: description, brand, images, products only
   html += '<div class="form-group'+(simple?' full':'')+'"><label class="form-label">Description</label>'+inp('f-desc',d?esc(d.description):'','e.g. License Tee Package')+'</div>';
-  html += '<div class="form-group'+(simple?' full':'')+'" style="position:relative;"><label class="form-label">Brand</label><input class="form-input" id="f-brand" autocomplete="off" value="'+(d?esc(d.brand||''):'')+'" placeholder="Start typing to pick a saved brand, or enter a new one"></div>';
+  html += '<div class="form-group'+(simple?' full':'')+'" style="position:relative;"><label class="form-label">Brand</label><input class="form-input" id="f-brand" autocomplete="off" value="'+(d?esc(d.brand||''):(G.activeBrand&&G.activeBrand!==NO_BRAND?esc(G.activeBrand):''))+'" placeholder="Start typing to pick a saved brand, or enter a new one"></div>';
   if(!simple) html += '<div class="form-group"><label class="form-label">Theme</label><input class="form-input" id="f-theme" value="'+(d?esc(d.theme||''):'')+'" placeholder="e.g. Japanese, Vintage Sport, Floral"></div>';
   // Category moved to style level
   var gradeOptions = [''].concat(GRADES);
@@ -2379,7 +2508,7 @@ function exportRangePDF(){
   var active=function(v){return Array.isArray(v)?v.length>0:!!v;};
   var join=function(v){return Array.isArray(v)?v.join(', '):v;};
   if(active(G.filters.season)) filterSummary.push('Season: '+join(G.filters.season));
-  if(active(G.filters.brand)) filterSummary.push('Brand: '+join(G.filters.brand));
+  if(G.activeBrand) filterSummary.push('Brand: '+brandLabel(G.activeBrand));
   if(active(G.filters.stage)) filterSummary.push('Stage: '+(STAGE_LABELS[G.filters.stage]||join(G.filters.stage)));
   if(active(G.filters.cat)) filterSummary.push('Category: '+join(G.filters.cat));
   if(active(G.filters.dept)) filterSummary.push('Dept: '+join(G.filters.dept));
@@ -2484,7 +2613,7 @@ function exportRangePDF(){
     '</style></head><body>'+
     '<div id="range-content"><div class="page-header">'+
     '<div><div class="logo">Tender<span>able</span></div><div style="font-size:10px;color:#6b7280;margin-top:3px;">Range Studio</div></div>'+
-    '<div class="header-right"><div class="header-title">Range Plan</div><div class="header-meta">'+today+' &bull; '+G.user.name+' &bull; '+(G.user.company||'')+'</div></div>'+
+    '<div class="header-right"><div class="header-title">Range Plan'+(G.activeBrand?' &mdash; '+brandLabel(G.activeBrand):'')+'</div><div class="header-meta">'+today+' &bull; '+G.user.name+' &bull; '+(G.user.company||'')+'</div></div>'+
     '</div>'+
     (filterSummary.length?'<div class="filter-bar"><strong>Filters:</strong> '+filterSummary.join(' &bull; ')+'</div>':'')+
     (function(){
