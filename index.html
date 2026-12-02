@@ -193,6 +193,13 @@ input, select, textarea { font-family: inherit; }
 .filter-toggle:hover { border-color: #6366f1; color: #6366f1; }
 .filter-toggle.has-active { background: #eef2ff; border-color: #6366f1; color: #4f46e5; }
 .filter-groups { display: contents; }
+.facet { position: relative; }
+.facet-btn { display:flex; align-items:center; gap:0.35rem; background: var(--white); border:1px solid var(--line); border-radius:20px; padding:0.35rem 0.8rem; font-size:0.78rem; font-weight:600; color: var(--ink2); white-space:nowrap; cursor:pointer; }
+.facet-btn:hover, .facet.open .facet-btn { border-color:#6366f1; color:#4f46e5; }
+.facet-btn.has-sel { background:#eef2ff; border-color:#6366f1; color:#4f46e5; }
+.facet-btn .car { font-size:0.65rem; opacity:0.7; }
+.facet-panel { position:absolute; top:calc(100% + 6px); left:0; z-index:120; background: var(--white); border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 32px rgba(12,15,20,0.14); padding:0.6rem; min-width:220px; max-width:420px; display:flex; flex-wrap:wrap; gap:0.35rem; }
+.facet-panel .facet-empty { font-size:0.75rem; color: var(--ink4); padding:0.2rem 0.3rem; }
 .filter-bar.collapsed .filter-groups { display: none; }
 .view-btn { background: none; border: 1px solid var(--line); padding: 0.4rem 0.65rem; border-radius: 8px; font-size: 0.8rem; color: var(--ink3); }
 .view-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
@@ -1017,9 +1024,7 @@ input, select, textarea { font-family: inherit; }
     <div class="filter-groups">
     <div id="filter-brand" style="display:none;"></div>
     <div id="filter-season" style="display:contents;"></div>
-    <div class="filter-sep"></div>
     <div id="filter-stage" style="display:contents;"></div>
-    <div class="filter-sep"></div>
     <div id="filter-dept" style="display:contents;"></div>
     <button class="filter-clear" onclick="clearFilters()" id="filter-clear-btn" style="display:none;">&#10005; Clear</button>
     </div>
@@ -1510,34 +1515,43 @@ function buildFilters(){
   buildChips('filter-stage', ['All'].concat(STAGES.filter(function(s){return stages.indexOf(s)>=0;}).map(function(s){return {val:s,label:STAGE_LABELS[s]};})), 'stage', 'Stage');
   buildChips('filter-dept', ['All'].concat(facetValues('dept').sort(az)), 'dept', 'Dept');
 }
+// Each filter is a single button; tapping it opens its options as a dropdown
 function buildChips(containerId, items, filterKey, label){
-  var el=$(containerId); el.innerHTML='<span style="background:#0c0f14;color:white;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;padding:0.25rem 0.6rem;border-radius:20px;white-space:nowrap;">'+label+'</span>';
+  var el=$(containerId); el.innerHTML='';
   var activeArr=G.filters[filterKey]||[];
-  items.forEach(function(item){
-    var val = typeof item==='object' ? item.val : item;
-    var lbl = typeof item==='object' ? item.label : item;
-    var isAll = val==='All';
-    var isActive = isAll ? activeArr.length===0 : activeArr.indexOf(val)>=0;
-    var chip=document.createElement('button');
-    chip.className='filter-chip'+(isActive?' active':'');
-    chip.textContent=lbl;
-    chip.onclick=function(){
-      var arr=G.filters[filterKey]||[];
-      if(isAll){
-        G.filters[filterKey]=[];
-      } else {
-        var idx=arr.indexOf(val);
-        if(idx>=0) arr.splice(idx,1);
-        else arr.push(val);
-        G.filters[filterKey]=arr;
-      }
-      buildFilters();
-      renderMainContent();
-      updateClearBtn();
-    };
-    el.appendChild(chip);
-  });
+  var labelOf=function(v){ var it=items.find(function(i){ return (typeof i==='object'?i.val:i)===v; }); return it?(typeof it==='object'?it.label:it):v; };
+  var wrap=document.createElement('div'); wrap.className='facet'+(G.openFacet===filterKey?' open':'');
+  var btn=document.createElement('button'); btn.className='facet-btn'+(activeArr.length?' has-sel':'');
+  var sum=activeArr.length===0?'':(activeArr.length===1?': '+labelOf(activeArr[0]):' ('+activeArr.length+')');
+  btn.innerHTML=label+sum+' <span class="car">'+(G.openFacet===filterKey?'&#9652;':'&#9662;')+'</span>';
+  btn.onclick=function(e){ e.stopPropagation(); G.openFacet=(G.openFacet===filterKey)?null:filterKey; buildFilters(); };
+  wrap.appendChild(btn);
+  if(G.openFacet===filterKey){
+    var panel=document.createElement('div'); panel.className='facet-panel';
+    panel.onclick=function(e){ e.stopPropagation(); };
+    if(items.length<=1){ panel.innerHTML='<div class="facet-empty">Nothing to filter on yet</div>'; }
+    items.forEach(function(item){
+      var val = typeof item==='object' ? item.val : item;
+      var lbl = typeof item==='object' ? item.label : item;
+      var isAll = val==='All';
+      if(isAll&&items.length<=1) return;
+      var isActive = isAll ? activeArr.length===0 : activeArr.indexOf(val)>=0;
+      var chip=document.createElement('button');
+      chip.className='filter-chip'+(isActive?' active':'');
+      chip.textContent=lbl;
+      chip.onclick=function(){
+        var arr=G.filters[filterKey]||[];
+        if(isAll){ G.filters[filterKey]=[]; }
+        else { var idx=arr.indexOf(val); if(idx>=0) arr.splice(idx,1); else arr.push(val); G.filters[filterKey]=arr; }
+        buildFilters(); renderMainContent(); updateClearBtn();
+      };
+      panel.appendChild(chip);
+    });
+    wrap.appendChild(panel);
+  }
+  el.appendChild(wrap);
 }
+document.addEventListener('click',function(){ if(window.G&&G.openFacet){ G.openFacet=null; buildFilters(); } });
 function updateClearBtn(){
   var any=Object.values(G.filters).some(function(v){return Array.isArray(v)?v.length>0:v!==''&&v!==null;});
   $('filter-clear-btn').style.display=any?'':'none';
