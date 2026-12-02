@@ -1209,6 +1209,10 @@ body.read-only .style-send { display:inline-flex; }
   .prod-left { width:118px; }
   .detail-actions { flex-wrap:nowrap; overflow-x:auto; padding:0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom)); gap:0.4rem; }
   .detail-actions .btn { white-space:nowrap; flex-shrink:0; padding:0.5rem 0.7rem; }
+  .detail-actions { overflow:visible; }
+  .detail-actions .da-edit, .detail-actions .da-send, .detail-actions .da-brief { flex:1 1 auto; justify-content:center; min-width:0; padding:0.6rem 0.4rem; }
+  .detail-actions .da-del { flex:0 0 44px; padding:0.6rem 0; justify-content:center; }
+  .detail-actions .da-long { display:none; }
   .dstrip-tile { width:100px; height:100px; }
   /* Photo editor fills the phone screen with Back always visible */
   .cs-edit-overlay { padding:0; align-items:stretch; }
@@ -2697,11 +2701,11 @@ function openDetail(devId){
 
   var actions='<div class="detail-actions">';
   if(isBuyer){
-    actions+='<button class="btn btn-primary btn-sm" onclick="openEditDev(\''+devId+'\')" >&#9999; Edit</button>';
-    actions+='<button class="btn btn-sm" onclick="shareDev(\''+devId+'\')" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;">&#9992;&#65039; Send Message</button>';
-    actions+='<button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Supplier Brief</button>';
+    actions+='<button class="btn btn-primary btn-sm da-edit" onclick="openEditDev(\''+devId+'\')" >&#9999; Edit</button>';
+    actions+='<button class="btn btn-sm da-send" onclick="shareDev(\''+devId+'\')" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;">&#9992;&#65039; Send Message</button>';
+    actions+='<button class="btn btn-sm da-brief" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; <span class="da-long">Supplier </span>Brief</button>';
     // Send to Tender and Agreed Offline removed
-    actions+='<button class="btn btn-danger btn-sm" onclick="deleteDev(\''+devId+'\')">&#128465; Delete</button>';
+    actions+='<button class="btn btn-danger btn-sm da-del" onclick="deleteDev(\''+devId+'\')" title="Delete" aria-label="Delete">&#128465;<span class="da-long"> Delete</span></button>';
   } else if(isSupplier(u)){
     actions+='<span class="ro-note">View only</span><button class="btn btn-sm" onclick="shareDev(\''+devId+'\')" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;">&#9992;&#65039; Send Message</button><button class="btn btn-sm" onclick="window.supplierBrief(\''+devId+'\')" style="background:#eef2ff;color:#6366f1;border:1px solid #c7d2fe;font-weight:700;">&#128196; Download brief</button>';
   }
