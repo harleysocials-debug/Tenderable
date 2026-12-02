@@ -501,6 +501,11 @@ input, select, textarea { font-family: inherit; }
 .admin-seg button { border:none; background:none; font:inherit; font-size:0.78rem; font-weight:600; color:var(--ink3); padding:0.35rem 0.7rem; border-radius:7px; cursor:pointer; }
 .admin-seg button.on { background:white; color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,0.08); }
 .admin-row { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 200px; gap:1rem; align-items:center; padding:0.75rem 1.25rem; border-bottom:1px solid var(--line2); }
+.ba-btn { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0.25rem; background:none; border:1px dashed transparent; border-radius:8px; padding:0.15rem 0.25rem; cursor:pointer; font:inherit; text-align:left; }
+.ba-btn:hover { border-color:#c7d2fe; background:#f8faff; }
+.ba-chip { font-size:0.68rem; font-weight:700; background:var(--line2); color:var(--ink2); padding:0.15rem 0.5rem; border-radius:999px; white-space:nowrap; }
+.ba-chip.all { background:#eef2ff; color:#4f46e5; }
+.ba-edit { font-size:0.68rem; color:var(--ink4); margin-left:0.15rem; }
 .admin-row:last-child { border-bottom:none; }
 .admin-row:hover { background:#fafafa; }
 .admin-row.th { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink4); padding-top:0.6rem; padding-bottom:0.6rem; background:var(--surface); }
@@ -1747,7 +1752,7 @@ async function loadData(){
   if(dRes&&dRes.developments&&dRes.developments.length>=0) G.devs=dRes.developments.map(normDevStages);
   try { await loadDirectMessages(); } catch(e) { console.warn('Messages not loaded:', e.message); }
 
-  try { var pr=await api('GET','/admin/users'); G.people=(pr&&pr.users)||[]; } catch(e){ G.people=G.people||[]; }
+  try { var pr=await api('GET','/admin/users'); G.people=(pr&&pr.users)||[]; var me=G.people.find(function(x){return x.id===G.user.id;}); if(me){ G.user.brands=isAdminUser(G.user)?null:(Array.isArray(me.brands)?me.brands:null); try{ var k=localStorage.getItem('t_user')?localStorage:sessionStorage; k.setItem('t_user',JSON.stringify(G.user)); }catch(e){} } } catch(e){ G.people=G.people||[]; }
   try { var ptRes=await api('GET','/pantones'); G.pantones=(ptRes&&ptRes.pantones)||[]; } catch(e){ G.pantones=[]; }
   try { var csRes=await api('GET','/comp-shops'); if(csRes&&csRes.shops) G.compShops=csRes.shops; } catch(e){}
   if(dRes&&dRes.devComments) G.devComments=dRes.devComments;
@@ -1965,7 +1970,7 @@ function brandLabel(k){ return k===NO_BRAND?'No brand':k; }
 function inActiveBrand(d){ return !G.activeBrand || devBrandKey(d)===G.activeBrand; }
 function updateBrandSwitch(){
   var b=$('brand-switch'); if(!b) return;
-  var on=!!G.activeBrand && G.view!=='brands';
+  var mb=myBrands(); var on=!!G.activeBrand && G.view!=='brands' && !(mb&&mb.length===1);
   b.classList.toggle('on',on);
   if(on) b.innerHTML=brandLabel(G.activeBrand).replace(/</g,'&lt;')+' <span style="color:var(--ink4);font-weight:600;">&#8645; Switch</span>';
 }
@@ -2023,7 +2028,8 @@ function timeAgo(t){
 }
 function renderBrandHome(mc){
   var first=(G.user&&G.user.name||'').split(' ')[0];
-  var list=brandSummaries();
+  var list=brandSummaries().filter(function(m){ return m.key!==NO_BRAND?brandAllowed(m.key):!myBrands(); });
+  if(myBrands()&&list.length===1){ enterBrand(list[0].key); return; }
   var html='<div class="brand-home"><h1>'+(first?'<span class="hi">'+(function(){ var h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; })()+', '+first+'.</span> ':'')+'which brand are you working on?</h1>'
     +'<div class="sub">Pick a brand to open its range board. You can switch brand any time from the top bar.</div><div class="brand-grid">';
   list.forEach(function(m){
@@ -3025,12 +3031,16 @@ function canonBrand(v){
   v=(v||'').trim(); if(!v) return v;
   return BRANDS.find(function(b){ return brandSquash(b)===brandSquash(v); })||v;
 }
+// Brand access: G.user.brands = list of brands, or null for all brands (admins always all)
+function myBrands(){ if(!G.user||isAdminUser(G.user)) return null; return Array.isArray(G.user.brands)&&G.user.brands.length?G.user.brands:null; }
+function brandAllowed(b){ var m=myBrands(); if(!m) return true; var k=brandSquash(b); return m.some(function(x){ return brandSquash(x)===k; }); }
+function allBrandNames(){ var seen={},out=[]; BRANDS.concat((G.devs||[]).map(function(d){return canonBrand(d.brand);})).forEach(function(b){ b=(b||'').trim(); if(b&&!seen[brandSquash(b)]){ seen[brandSquash(b)]=1; out.push(b); } }); return out.sort(function(a,b){return a.localeCompare(b);}); }
 function savedBrands(){
   var seen={}, out=[];
   function add(v){ v=(v||'').trim(); var k=brandSquash(v); if(v&&!seen[k]){ seen[k]=1; out.push(v); } }
   BRANDS.forEach(add);
   (G.devs||[]).forEach(function(d){ add(canonBrand(d.brand)); });
-  return out.sort(function(a,b){ return a.localeCompare(b); });
+  return out.filter(brandAllowed).sort(function(a,b){ return a.localeCompare(b); });
 }
 function attachPantoneDropdown(inp, onPick){ attachSuggestDropdown(inp, savedPantones, onPick); }
 // Type-ahead dropdown: lists sourceFn() values; typing narrows to ones that start with the text.
@@ -5380,6 +5390,7 @@ function buildCompShopCard(shop){
       +(n?'<button data-act="pdf">&#128196; Export PDF</button>':'')
       +'<button data-act="del" class="danger">&#128465; Delete trip</button></div>':'')
     +'</div></div>'
+    +(shop.brand?'<span class="ba-chip" style="margin:0.1rem 0 0.3rem;display:inline-block;">'+msgEsc(shop.brand)+'</span>':'')
     +'<div class="cs-trip-meta">'+(online?'<span class="csl-online">&#127760; Online</span> ':(shop.location?'&#128205; '+msgEsc(shop.location)+' &bull; ':''))+dateStr+' &bull; <b>'+n+'</b> photo'+(n!==1?'s':'')+'</div>'
     +(shop.last_added?'<div class="csl-upd">Updated '+csAgo(shop.last_added)+'</div>':'')
     +'</div>';
@@ -5413,6 +5424,7 @@ function csTripSheet(shop){
     +'<div class="lbl">Where</div><div class="chips" id="ct-locs">'+locs.slice(0,10).map(function(l){ return '<button class="filter-chip'+(shop&&(shop.location||'').toLowerCase()===l.toLowerCase()?' active':'')+'" data-v="'+msgEsc(l)+'">'+(l.toLowerCase()==='online'?'&#127760; ':'')+msgEsc(l)+'</button>'; }).join('')+'</div>'
     +'<input class="form-input" id="ct-loc" placeholder="Or type a place" value="'+msgEsc(shop?shop.location||'':'')+'">'
     +'<div class="lbl">Date</div><input class="form-input" type="date" id="ct-date" value="'+dv+'">'
+    +'<div class="lbl">Brand'+(myBrands()?'':' <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional — only people with this brand will see the trip if set)</span>')+'</div><div class="chips" id="ct-brands">'+savedBrands().map(function(b){ return '<button class="filter-chip'+(shop&&shop.brand&&brandSquash(shop.brand)===brandSquash(b)?' active':'')+'" data-v="'+msgEsc(b)+'">'+msgEsc(b)+'</button>'; }).join('')+'</div>'
     +'<div class="row">'+(shop?'<button class="btn btn-ghost" id="ct-cancel">Cancel</button><button class="btn btn-primary" id="ct-save">Save</button>'
       :'<button class="btn btn-ghost" id="ct-cancel">Cancel</button><button class="btn btn-ghost" id="ct-create">Create</button><button class="btn btn-primary" id="ct-create-add">&#128247; Create &amp; add photos</button>')+'</div>'
     +'<input type="file" id="ct-file" multiple accept="image/*" style="display:none">');
@@ -5420,11 +5432,17 @@ function csTripSheet(shop){
   w.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=function(){ w.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); li.value=b.dataset.v; }; });
   li.addEventListener('input',function(){ w.querySelectorAll('.filter-chip').forEach(function(x){ x.classList.toggle('active',x.dataset.v.toLowerCase()===li.value.trim().toLowerCase()); }); });
   bg.querySelector('#ct-cancel').onclick=csCloseSheet;
-  var vals=function(){ var nm=bg.querySelector('#ct-name').value.trim(); if(!nm){ bg.querySelector('#ct-name').focus(); bg.querySelector('#ct-name').style.borderColor='#ef4444'; return null; } return {name:nm,location:li.value.trim()||null,tripDate:bg.querySelector('#ct-date').value||null}; };
+  var bw=bg.querySelector('#ct-brands');
+  bw.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=function(){ var on=b.classList.contains('active'); bw.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); if(!on) b.classList.add('active'); }; });
+  if(!shop&&myBrands()&&myBrands().length===1){ var only=bw.querySelector('.filter-chip'); if(only) only.classList.add('active'); }
+  else if(!shop&&G.activeBrand&&G.activeBrand!==NO_BRAND){ var ab=bw.querySelector('.filter-chip[data-v="'+msgEsc(G.activeBrand)+'"]'); if(ab) ab.classList.add('active'); }
+  var vals=function(){ var nm=bg.querySelector('#ct-name').value.trim(); if(!nm){ bg.querySelector('#ct-name').focus(); bg.querySelector('#ct-name').style.borderColor='#ef4444'; return null; }
+    var bsel=bw.querySelector('.filter-chip.active'); if(myBrands()&&!bsel){ bw.style.outline='2px solid #ef4444'; bw.style.borderRadius='10px'; toast('Pick a brand for this trip','error'); return null; }
+    return {name:nm,location:li.value.trim()||null,tripDate:bg.querySelector('#ct-date').value||null,brand:bsel?bsel.dataset.v:null}; };
   if(shop){
     bg.querySelector('#ct-save').onclick=async function(){ var v=vals(); if(!v) return; this.disabled=true;
       var r=await api('PUT','/comp-shops/'+shop.id,v);
-      if(r&&r.success){ shop.name=v.name; shop.location=v.location; shop.trip_date=v.tripDate; if(G.activeCompShop&&G.activeCompShop.id===shop.id){ G.activeCompShop.name=v.name; G.activeCompShop.location=v.location; G.activeCompShop.trip_date=v.tripDate; } csCloseSheet(); toast('Trip updated','success'); renderMainContent(); }
+      if(r&&r.success){ shop.name=v.name; shop.location=v.location; shop.trip_date=v.tripDate; shop.brand=v.brand; if(G.activeCompShop&&G.activeCompShop.id===shop.id){ G.activeCompShop.name=v.name; G.activeCompShop.location=v.location; G.activeCompShop.trip_date=v.tripDate; G.activeCompShop.brand=v.brand; } csCloseSheet(); toast('Trip updated','success'); renderMainContent(); }
       else { this.disabled=false; toast('Couldn’t save — the server may still be updating, try again shortly','error'); } };
   } else {
     bg.querySelector('#ct-create').onclick=function(){ var v=vals(); if(!v) return; csCloseSheet(); createCompShop(v); };
@@ -6662,7 +6680,7 @@ function drawAdmin(mc){
   html+='<div class="admin-card"><div class="admin-card-head"><h2>All users <span class="admin-count">'+users.length+'</span></h2>'
     +'<div class="admin-tools"><input class="admin-search" id="admin-search" placeholder="Search name or brand…" value="'+adminEsc(f.q)+'">'
     +'</div></div>';
-  html+='<div class="admin-row th"><div>Name</div><div class="c-role">Role</div><div class="c-co">Brand</div><div class="c-status">Status</div><div></div></div>';
+  html+='<div class="admin-row th"><div>Name</div><div class="c-role">Role</div><div class="c-co">Brand access</div><div class="c-status">Status</div><div></div></div>';
   if(!list.length) html+='<div class="admin-empty">No users match.</div>';
   list.forEach(function(u){
     var acts='';
@@ -6673,7 +6691,7 @@ function drawAdmin(mc){
     if(u.status==='pending') acts+='<button class="admin-btn no" onclick="adminReject(\''+u.id+'\')">Reject</button>';
     html+='<div class="admin-row">'+adminWho(u)
       +'<div class="c-role"><span class="admin-pill '+adminEsc(u.role)+'">'+adminEsc(u.role||'—')+'</span></div>'
-      +'<div class="c-co" style="font-size:0.82rem;color:var(--ink2);">'+adminEsc(u.company||'—')+'</div>'
+      +'<div class="c-co">'+adminBrandChips(u)+'</div>'
       +'<div class="c-status"><span class="admin-pill '+adminEsc(u.status)+'">'+(u.status==='approved'?'Active':adminEsc(u.status))+'</span></div>'
       +'<div class="admin-actions">'+acts+'</div></div>';
   });
@@ -6685,6 +6703,7 @@ function drawAdmin(mc){
 // ── New user (created and approved by the admin) ──
 var _nu={role:'buyer',cats:[]};
 function nuPin(){ return String(Math.floor(1000+Math.random()*9000)); }
+var _nuSel=null;
 function openNewUser(){
   _nu={role:'buyer',cats:[]};
   var ov=document.createElement('div'); ov.className='nu-overlay'; ov.id='nu-overlay';
@@ -6697,7 +6716,11 @@ function openNewUser(){
     +'<div class="nu-err" id="nu-err"></div>'
     +'</div><div class="nu-foot" id="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button><button class="btn btn-primary" id="nu-save" onclick="saveNewUser()">Create user</button></div></div>';
   document.body.appendChild(ov);
-  attachSuggestDropdown($('nu-company'), savedBrands, function(){});
+  attachSuggestDropdown($('nu-company'), allBrandNames, function(){});
+  _nuSel=null; var ba=document.createElement('div'); ba.className='form-group'; ba.innerHTML='<label class="form-label">Brand access</label><button type="button" class="ba-btn" id="nu-ba"></button>'; $('nu-err').parentNode.insertBefore(ba,$('nu-err'));
+  var drawBa=function(){ $('nu-ba').innerHTML=(_nuSel===null?'<span class="ba-chip all">All brands</span>':_nuSel.map(function(x){return '<span class="ba-chip">'+adminEsc(x)+'</span>';}).join(''))+'<span class="ba-edit">&#9998; Change</span>'; };
+  $('nu-ba').onclick=function(){ brandAccessSheet({name:($('nu-name').value.trim()||'this person'),brands:_nuSel,company:''},'Brand access','Done',async function(b){ _nuSel=b; drawBa(); return true; }); };
+  drawBa();
   ov.addEventListener('input',function(){ $('nu-err').textContent=''; });
   setTimeout(function(){ $('nu-name').focus(); },50);
 }
@@ -6705,6 +6728,7 @@ function closeNewUser(){ var o=$('nu-overlay'); if(o) o.remove(); }
 async function saveNewUser(){
   var name=$('nu-name').value.trim(), pin=$('nu-pin').value.trim(), company=$('nu-company').value.trim(), err=$('nu-err');
   var cats=[]; // new users are buyers
+  _nu.brands=_nuSel; 
   if(!name){ err.textContent='Please enter their full name.'; return; }
   if(!/^\d{4}$/.test(pin)){ err.textContent='PIN must be 4 digits.'; return; }
   if(_adminUsers.some(function(u){ return (u.name||'').toLowerCase()===name.toLowerCase(); })){ err.textContent='Someone called '+name+' already has an account.'; return; }
@@ -6713,7 +6737,7 @@ async function saveNewUser(){
   if(!r){ btn.disabled=false; btn.textContent='Create user'; err.textContent='Couldn\'t create the account — the name may already be taken.'; return; }
   // Approve straight away: find the new account and approve it
   var list=await api('GET','/admin/users'); var nu=list&&list.users.find(function(u){ return (u.name||'').toLowerCase()===name.toLowerCase(); });
-  if(nu && nu.status!=='approved') await api('POST','/admin/approve/'+nu.id);
+  if(nu && nu.status!=='approved') await api('POST','/admin/approve/'+nu.id,{brands:_nu.brands===undefined?null:_nu.brands});
   $('nu-body').innerHTML='<div class="nu-done"><div class="tick">&#10003;</div><div style="font-weight:700;font-size:1rem;">'+adminEsc(name)+' can sign in now</div>'
     +'<div style="font-size:0.82rem;color:var(--ink3);margin-top:0.2rem;">Share these login details with them.</div>'
     +'<div class="nu-creds" id="nu-creds"><div><b>Name</b>'+adminEsc(name)+'</div><div><b>PIN</b>'+adminEsc(pin)+'</div><div><b>Link</b>tenderable.netlify.app</div></div></div>';
@@ -6792,7 +6816,47 @@ async function adminRevoke(uid,name){
   var r=await api('DELETE','/admin/users/'+uid); if(r) toast(name+' removed','success'); else toast('Remove failed','error'); renderAdmin($('main-content'));
 }
 window.adminRevoke=adminRevoke; window.drawAdmin=drawAdmin;
-async function adminApprove(uid){ var r=await api('POST','/admin/approve/'+uid); if(r) toast('User approved','success'); else toast('Approve failed','error'); renderAdmin($('main-content')); }
+function brandAccessSheet(u, title, btnLabel, onSave){
+  var all=allBrandNames(), cur=Array.isArray(u.brands)?u.brands.slice():null;
+  if(cur===null&&title.indexOf('Approve')===0&&u.company){ var c=all.find(function(b){ return brandSquash(b)===brandSquash(u.company); }); if(c) cur=[c]; }
+  var sel=cur===null?null:cur.map(function(b){ return all.find(function(x){return brandSquash(x)===brandSquash(b);})||b; });
+  var bg=csSheet('<h3>'+title+'</h3><p class="sub">Which brands can '+msgEsc(u.name.split(' ')[0])+' see and work on? '+(u.company?'They asked for <b>'+msgEsc(u.company)+'</b>.':'')+'</p>'
+    +'<div class="chips" id="ba-all"><button class="filter-chip" data-all="1">&#127760; All brands</button></div>'
+    +'<div class="lbl">Or pick brands</div><div class="chips" id="ba-list">'+all.map(function(b){ return '<button class="filter-chip" data-v="'+msgEsc(b)+'">'+msgEsc(b)+'</button>'; }).join('')+'</div>'
+    +'<p class="sub" id="ba-note" style="margin-top:0.6rem;"></p>'
+    +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="ba-save">'+btnLabel+'</button></div>');
+  function draw(){
+    bg.querySelector('[data-all]').classList.toggle('active', sel===null);
+    bg.querySelectorAll('#ba-list .filter-chip').forEach(function(b){ b.classList.toggle('active', sel!==null&&sel.indexOf(b.dataset.v)>=0); });
+    bg.querySelector('#ba-note').textContent= sel===null?'All brands, including any added later.':(sel.length?sel.length+' brand'+(sel.length!==1?'s':'')+' — they won’t see anything else.':'Pick at least one brand.');
+    bg.querySelector('#ba-save').disabled= sel!==null&&!sel.length;
+  }
+  bg.querySelector('[data-all]').onclick=function(){ sel=(sel===null)?[]:null; draw(); };
+  bg.querySelectorAll('#ba-list .filter-chip').forEach(function(b){ b.onclick=function(){ if(sel===null) sel=[]; var i=sel.indexOf(b.dataset.v); if(i>=0) sel.splice(i,1); else sel.push(b.dataset.v); draw(); }; });
+  bg.querySelector('#ba-save').onclick=async function(){ this.disabled=true; this.textContent='Saving…'; var ok=await onSave(sel); if(ok) csCloseSheet(); else { this.disabled=false; this.textContent=btnLabel; } };
+  draw();
+}
+function adminApprove(uid){
+  var u=_adminUsers.find(function(x){return x.id===uid;}); if(!u) return;
+  brandAccessSheet(u,'Approve '+u.name,'Approve',async function(brands){
+    var r=await api('POST','/admin/approve/'+uid,{brands:brands});
+    if(r){ toast(u.name.split(' ')[0]+' approved','success'); renderAdmin($('main-content')); return true; }
+    toast('Approve failed','error'); return false; });
+}
+function adminBrands(uid){
+  var u=_adminUsers.find(function(x){return x.id===uid;}); if(!u) return;
+  brandAccessSheet(u,'Brand access','Save',async function(brands){
+    var r=await api('PUT','/admin/users/'+uid+'/brands',{brands:brands});
+    if(r){ u.brands=brands; toast('Brand access updated','success'); renderAdmin($('main-content')); return true; }
+    toast('Couldn’t save — try again shortly','error'); return false; });
+}
+function adminBrandChips(u){
+  if(isAdminUser(u)) return '<span class="ba-chip all">Admin &middot; all</span>';
+  var b=Array.isArray(u.brands)?u.brands:null;
+  var inner=b===null?'<span class="ba-chip all">All brands</span>':b.slice(0,2).map(function(x){ return '<span class="ba-chip">'+adminEsc(x)+'</span>'; }).join('')+(b.length>2?'<span class="ba-chip">+'+(b.length-2)+'</span>':'');
+  return u.status==='approved'?'<button class="ba-btn" onclick="adminBrands(\''+u.id+'\')" title="Change brand access">'+inner+'<span class="ba-edit">&#9998;</span></button>':inner;
+}
+window.adminBrands=adminBrands;
 async function adminReject(uid){ var r=await api('POST','/admin/reject/'+uid); if(r) toast('User rejected'); else toast('Reject failed','error'); renderAdmin($('main-content')); }
 
 window.adminApprove=adminApprove; window.adminReject=adminReject;
