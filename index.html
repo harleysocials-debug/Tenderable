@@ -1134,6 +1134,33 @@ input, select, textarea { font-family: inherit; }
   .cse-form { overflow:visible; padding-bottom:calc(1.6rem + env(safe-area-inset-bottom)); }
   .cs-edit-box { max-height:none; }
 }
+
+/* ── Comp Shop landing ── */
+.csl-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:0.9rem; }
+.csl-title { font-family:"DM Sans",sans-serif !important; font-size:1.35rem; font-weight:800; letter-spacing:-0.3px; }
+.csl-sub { font-size:0.8rem; color:var(--ink3); margin-top:0.1rem; }
+.csl-search { width:100%; max-width:420px; box-sizing:border-box; display:block; margin-bottom:0.6rem; min-width:0; }
+.csl-months { display:flex; gap:0.35rem; overflow-x:auto; padding-bottom:0.2rem; margin-bottom:0.4rem; scrollbar-width:none; }
+.csl-months::-webkit-scrollbar { display:none; }
+.csl-months .filter-chip { white-space:nowrap; flex-shrink:0; }
+.csl-group { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink4); margin:1.2rem 0 0.6rem; }
+.csl-row { display:flex; align-items:flex-start; justify-content:space-between; gap:0.4rem; }
+.csl-dots { width:30px; height:30px; border-radius:8px; font-size:1rem; flex-shrink:0; }
+.cs-trip-card .cs-more-menu { right:0; }
+.cs-trip-body { padding:0.75rem 0.9rem 0.85rem; }
+.cs-trip-name { font-size:0.98rem; font-weight:800; margin:0.15rem 0 0.15rem; line-height:1.25; }
+.cs-trip-meta { margin-bottom:0; }
+.cs-trip-meta b { color:var(--ink2); }
+.csl-online { background:#e0f2fe; color:#0369a1; font-weight:700; font-size:0.68rem; padding:0.1rem 0.45rem; border-radius:999px; }
+.csl-acts { display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.5rem; }
+.csl-acts .cs-flag { font-size:0.65rem; }
+.csl-upd { font-size:0.68rem; color:var(--ink4); margin-top:0.45rem; }
+@media (max-width: 768px) {
+  .csl-new-desk { display:none; }
+  .csl-search { max-width:none; }
+  .cs-trip-cover { height:128px !important; }
+  .cs-grid { gap:0.65rem; }
+}
 /* ── PHONE LAYOUT (only applies under 768px wide; desktop unchanged) ── */
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; }
@@ -4988,51 +5015,54 @@ function renderCompShopPage(mc){
   }
 }
 
+function csTripKey(shop){ var t=shop.trip_date||shop.created_at; if(!t) return ''; var d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function csAgo(t){ if(!t) return ''; var d=new Date(t), s=(Date.now()-d)/1000; if(isNaN(s)) return '';
+  if(s<3600) return 'just now'; if(s<86400) return Math.floor(s/3600)+'h ago'; var dd=Math.floor(s/86400); if(dd===1) return 'yesterday'; if(dd<30) return dd+' days ago';
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }
 function renderCompShopList(wrap){
   var q=(G.csListQ||'').trim().toLowerCase();
-  // Month options from trip dates
   var months=[];
-  G.compShops.forEach(function(shop){
-    if(!shop.trip_date) return;
-    var d=new Date(shop.trip_date), key=d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0');
-    if(!months.find(function(m){return m.key===key;})) months.push({key:key,label:d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})});
-  });
-  months.sort(function(a,b){return b.key.localeCompare(a.key);});
+  G.compShops.forEach(function(shop){ var k=csTripKey(shop); if(k&&months.indexOf(k)<0) months.push(k); });
+  months.sort(function(a,b){return b.localeCompare(a);});
   var fMonth=G.compFilters.month||'';
+  var mLabel=function(k){ var p=k.split('-'); var d=new Date(+p[0],+p[1]-1,1); return d.toLocaleDateString('en-GB',{month:'short'})+(d.getFullYear()!==new Date().getFullYear()?' '+String(d.getFullYear()).slice(2):''); };
 
-  wrap.innerHTML='<div class="cs-list-head">'
-    +'<div><h2 style="font-size:1.25rem;font-weight:800;">Comp Shop</h2>'
-    +'<p style="font-size:0.8rem;color:var(--ink3);margin-top:0.2rem;">Your competitive shopping trips &amp; inspiration library</p></div>'
-    +'<div class="cs-list-tools">'
-    +(G.compShops.length?'<input class="cs-search" id="cs-list-search" placeholder="Search trips or locations…" value="'+(G.csListQ||'').replace(/"/g,'&quot;')+'">':'')
-    +(months.length?'<select class="cs-filter-sel" onchange="G.compFilters.month=this.value;renderMainContent()"><option value="">All months</option>'
-      +months.map(function(m){return '<option value="'+m.key+'"'+(fMonth===m.key?' selected':'')+'>'+m.label+'</option>';}).join('')+'</select>':'')
-    +'<button class="btn btn-primary" onclick="openNewCompShop()">+ New Trip</button>'
-    +'</div></div>';
+  wrap.innerHTML='<div class="csl-head"><div><h2 class="csl-title">Comp Shop</h2><p class="csl-sub">Competitor trips &amp; inspiration</p></div>'
+    +'<button class="btn btn-primary csl-new-desk" onclick="openNewCompShop()">+ New trip</button></div>'
+    +(G.compShops.length?'<input class="cs-search csl-search" id="cs-list-search" placeholder="Search trips" value="'+msgEsc(G.csListQ||'')+'">'
+      +(months.length>1?'<div class="csl-months"><button class="filter-chip'+(!fMonth?' active':'')+'" data-m="">All</button>'+months.map(function(k){ return '<button class="filter-chip'+(fMonth===k?' active':'')+'" data-m="'+k+'">'+mLabel(k)+'</button>'; }).join('')+'</div>':''):'')
+    +'<input type="file" id="cs-list-file" multiple accept="image/*" style="display:none">';
+  wrap.querySelectorAll('.csl-months .filter-chip').forEach(function(b){ b.onclick=function(){ G.compFilters.month=b.dataset.m; renderMainContent(); }; });
   var si=document.getElementById('cs-list-search');
   if(si) si.addEventListener('input',function(){ G.csListQ=this.value; var pos=this.selectionStart; renderMainContent(); var n=document.getElementById('cs-list-search'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } });
+  var fab=document.createElement('button'); fab.className='cs-fab'; fab.innerHTML='+ New trip'; fab.onclick=openNewCompShop; wrap.appendChild(fab);
 
   if(!G.compShops.length){
-    wrap.innerHTML+='<div class="empty-state" style="margin-top:3rem;"><div class="empty-state-icon">&#128247;</div><h3>No comp shops yet</h3><p>Start a new trip to begin building your inspiration library.</p><button class="btn btn-primary" style="margin-top:1rem;" onclick="openNewCompShop()">+ New Trip</button></div>';
+    wrap.insertAdjacentHTML('beforeend','<div class="empty-state" style="margin-top:3rem;"><div class="empty-state-icon">&#128247;</div><h3>No comp shops yet</h3><p>Start a trip to begin building your inspiration library.</p><button class="btn btn-primary" style="margin-top:1rem;" onclick="openNewCompShop()">+ New trip</button></div>');
     return;
   }
   var show=G.compShops.filter(function(shop){
-    if(fMonth){
-      if(!shop.trip_date) return false;
-      var d=new Date(shop.trip_date);
-      if(d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0')!==fMonth) return false;
-    }
+    if(fMonth && csTripKey(shop)!==fMonth) return false;
     if(q && ((shop.name||'')+' '+(shop.location||'')).toLowerCase().indexOf(q)<0) return false;
     return true;
-  }).sort(function(a,b){ return (b.trip_date||'').localeCompare(a.trip_date||''); }); // newest trip first
-
+  }).sort(function(a,b){ return String(b.trip_date||b.created_at||'').localeCompare(String(a.trip_date||a.created_at||'')); });
   if(!show.length){
-    wrap.innerHTML+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon">&#128269;</div><h3>No trips match</h3><p>Try a different search or month.</p></div>';
+    wrap.insertAdjacentHTML('beforeend','<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon">&#128269;</div><h3>No trips match</h3><p>Try a different search or month.</p></div>');
     return;
   }
-  var grid=document.createElement('div'); grid.className='cs-grid';
-  show.forEach(function(shop){ grid.appendChild(buildCompShopCard(shop)); });
-  wrap.appendChild(grid);
+  // Group: This month / Last 3 months / Earlier
+  var now=new Date(), thisKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  var cut=new Date(now.getFullYear(),now.getMonth()-2,1), cutKey=cut.getFullYear()+'-'+String(cut.getMonth()+1).padStart(2,'0');
+  var groups=[['This month',[]],['Last 3 months',[]],['Earlier',[]]];
+  show.forEach(function(sh){ var k=csTripKey(sh); groups[k===thisKey?0:(k>=cutKey?1:2)][1].push(sh); });
+  var multi=groups.filter(function(g){return g[1].length;}).length>1;
+  groups.forEach(function(g){
+    if(!g[1].length) return;
+    if(multi) wrap.insertAdjacentHTML('beforeend','<div class="csl-group">'+g[0]+'</div>');
+    var grid=document.createElement('div'); grid.className='cs-grid';
+    g[1].forEach(function(shop){ grid.appendChild(buildCompShopCard(shop)); });
+    wrap.appendChild(grid);
+  });
 }
 
 function buildCompShopCard(shop){
@@ -5040,20 +5070,80 @@ function buildCompShopCard(shop){
   card.className='cs-trip-card';
   var thumbs=shop.thumbs||shop._thumbs||[];
   var cover='';
-  for(var i=0;i<3;i++){
-    cover+='<div class="c'+i+'">'+(thumbs[i]?'<img src="'+imgThumb(thumbs[i],i===0?480:320)+'" loading="lazy">':(i===0?'&#128247;':''))+'</div>';
-  }
+  for(var i=0;i<3;i++) cover+='<div class="c'+i+'">'+(thumbs[i]?'<img src="'+imgThumb(thumbs[i],i===0?480:320)+'" loading="lazy">':(i===0?'&#128247;':''))+'</div>';
   var dateStr=shop.trip_date?new Date(shop.trip_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
-  var n=shop.image_count||0;
+  var n=+shop.image_count||0;
+  var online=/online/i.test(shop.location||'')||/online/i.test(shop.name||'');
+  var acts=[[+shop.n_supplier,'for supplier','supplier'],[+shop.n_designer,'brief designer','designer'],[+shop.n_inrange,'in range','inrange']].filter(function(a){return a[0]>0;});
+  var open=G._csCardMenu===shop.id;
   card.innerHTML='<div class="cs-trip-cover">'+cover+'</div>'
     +'<div class="cs-trip-body">'
-    +'<div class="cs-trip-name">'+shop.name+'</div>'
-    +'<div class="cs-trip-foot"><div class="cs-trip-meta" style="margin:0;">'+(shop.location?'&#128205; '+shop.location+(dateStr?' &bull; ':''):'')+dateStr+'</div>'
-    +'<span class="pack-stat">'+n+' photo'+(n!==1?'s':'')+'</span></div>'
+    +'<div class="csl-row"><div class="cs-trip-name">'+msgEsc(shop.name)+'</div>'
+    +'<div class="cs-more"><button class="cs-more-btn csl-dots" data-menu="1" title="More">&#8943;</button>'
+    +(open?'<div class="cs-more-menu" data-menu="1">'
+      +'<button data-act="add">&#128247; Add photos</button>'
+      +'<button data-act="edit">&#9998; Edit details</button>'
+      +(n?'<button data-act="pdf">&#128196; Export PDF</button>':'')
+      +'<button data-act="del" class="danger">&#128465; Delete trip</button></div>':'')
+    +'</div></div>'
+    +'<div class="cs-trip-meta">'+(online?'<span class="csl-online">&#127760; Online</span> ':(shop.location?'&#128205; '+msgEsc(shop.location)+' &bull; ':''))+dateStr+' &bull; <b>'+n+'</b> photo'+(n!==1?'s':'')+'</div>'
+    +(acts.length?'<div class="csl-acts">'+acts.map(function(a){ return '<span class="cs-flag '+a[2]+'">'+a[0]+' '+a[1]+'</span>'; }).join('')+'</div>':'')
+    +(shop.last_added?'<div class="csl-upd">Updated '+csAgo(shop.last_added)+'</div>':'')
     +'</div>';
-  card.onclick=function(){ openCompShop(shop.id); };
+  card.onclick=function(e){
+    var t=e.target;
+    if(t.closest('[data-act]')){ e.stopPropagation(); var act=t.closest('[data-act]').dataset.act; G._csCardMenu=null;
+      if(act==='add') csListAddPhotos(shop.id); else if(act==='edit') csEditTrip(shop.id); else if(act==='pdf') csListExport(shop.id); else if(act==='del') deleteCompShop(shop.id);
+      if(act!=='add') renderMainContent(); return; }
+    if(t.closest('[data-menu]')){ e.stopPropagation(); G._csCardMenu=open?null:shop.id; renderMainContent(); return; }
+    openCompShop(shop.id);
+  };
   return card;
 }
+document.addEventListener('click',function(){ if(G&&G._csCardMenu){ G._csCardMenu=null; if(G.view==='compshop'&&!G.activeCompShop) renderMainContent(); } });
+// Add photos straight from the trip list: pick first (keeps the camera allowed), then open the trip and upload
+function csListAddPhotos(shopId){
+  var inp=document.getElementById('cs-list-file'); if(!inp) return;
+  inp.value=''; inp.onchange=async function(){ var files=Array.from(inp.files||[]); await openCompShop(shopId); if(files.length) csProcessFiles(files); };
+  inp.click(); renderMainContent();
+}
+async function csListExport(shopId){ await openCompShop(shopId); exportCompShopPDF(); }
+
+// New trip / edit trip panel
+function csTripSheet(shop){
+  var locs=[]; G.compShops.forEach(function(x){ var l=(x.location||'').trim(); if(l&&locs.map(function(y){return y.toLowerCase();}).indexOf(l.toLowerCase())<0) locs.push(l); });
+  if(locs.map(function(y){return y.toLowerCase();}).indexOf('online')<0) locs.push('Online');
+  var today=new Date(); var iso=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  var dv=shop&&shop.trip_date?String(shop.trip_date).slice(0,10):iso;
+  var bg=csSheet('<h3>'+(shop?'Edit trip':'New trip')+'</h3><p class="sub">'+(shop?'Change the name, place or date.':'Name it, pick where you are, and start snapping.')+'</p>'
+    +'<div class="lbl">Trip name</div><input class="form-input" id="ct-name" placeholder="e.g. Bullring December" value="'+msgEsc(shop?shop.name:'')+'">'
+    +'<div class="lbl">Where</div><div class="chips" id="ct-locs">'+locs.slice(0,10).map(function(l){ return '<button class="filter-chip'+(shop&&(shop.location||'').toLowerCase()===l.toLowerCase()?' active':'')+'" data-v="'+msgEsc(l)+'">'+(l.toLowerCase()==='online'?'&#127760; ':'')+msgEsc(l)+'</button>'; }).join('')+'</div>'
+    +'<input class="form-input" id="ct-loc" placeholder="Or type a place" value="'+msgEsc(shop?shop.location||'':'')+'">'
+    +'<div class="lbl">Date</div><input class="form-input" type="date" id="ct-date" value="'+dv+'">'
+    +'<div class="row">'+(shop?'<button class="btn btn-ghost" id="ct-cancel">Cancel</button><button class="btn btn-primary" id="ct-save">Save</button>'
+      :'<button class="btn btn-ghost" id="ct-cancel">Cancel</button><button class="btn btn-ghost" id="ct-create">Create</button><button class="btn btn-primary" id="ct-create-add">&#128247; Create &amp; add photos</button>')+'</div>'
+    +'<input type="file" id="ct-file" multiple accept="image/*" style="display:none">');
+  var w=bg.querySelector('#ct-locs'), li=bg.querySelector('#ct-loc');
+  w.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=function(){ w.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); li.value=b.dataset.v; }; });
+  li.addEventListener('input',function(){ w.querySelectorAll('.filter-chip').forEach(function(x){ x.classList.toggle('active',x.dataset.v.toLowerCase()===li.value.trim().toLowerCase()); }); });
+  bg.querySelector('#ct-cancel').onclick=csCloseSheet;
+  var vals=function(){ var nm=bg.querySelector('#ct-name').value.trim(); if(!nm){ bg.querySelector('#ct-name').focus(); bg.querySelector('#ct-name').style.borderColor='#ef4444'; return null; } return {name:nm,location:li.value.trim()||null,tripDate:bg.querySelector('#ct-date').value||null}; };
+  if(shop){
+    bg.querySelector('#ct-save').onclick=async function(){ var v=vals(); if(!v) return; this.disabled=true;
+      var r=await api('PUT','/comp-shops/'+shop.id,v);
+      if(r&&r.success){ shop.name=v.name; shop.location=v.location; shop.trip_date=v.tripDate; csCloseSheet(); toast('Trip updated','success'); renderMainContent(); }
+      else { this.disabled=false; toast('Couldn’t save — the server may still be updating, try again shortly','error'); } };
+  } else {
+    bg.querySelector('#ct-create').onclick=function(){ var v=vals(); if(!v) return; csCloseSheet(); createCompShop(v); };
+    bg.querySelector('#ct-create-add').onclick=function(){ var v=vals(); if(!v) return;
+      var fi=bg.querySelector('#ct-file'); fi.onchange=async function(){ var files=Array.from(fi.files||[]); csCloseSheet(); await createCompShop(v); if(files.length) csProcessFiles(files); };
+      fi.click(); };
+  }
+  if(window.innerWidth>768) setTimeout(function(){ bg.querySelector('#ct-name').focus(); },50);
+}
+function openNewCompShop(){ csTripSheet(null); }
+function csEditTrip(id){ var sh=G.compShops.find(function(x){return x.id===id;}); if(sh) csTripSheet(sh); }
+window.csEditTrip=csEditTrip; window.csListAddPhotos=csListAddPhotos;
 
 async function openCompShop(shopId){
   var shop = G.compShops.find(function(s){return s.id===shopId;});
@@ -5471,13 +5561,6 @@ function backToCompShops(){
 }
 
 // ── New trip form ─────────────────────────────────────────────────────────────
-function openNewCompShop(){
-  document.getElementById('cs-fname').value='';
-  document.getElementById('cs-floc').value='';
-  document.getElementById('cs-fdate').value='';
-  document.getElementById('cs-form-overlay').classList.add('open');
-  setTimeout(function(){document.getElementById('cs-fname').focus();},100);
-}
 function csFormClose(){ document.getElementById('cs-form-overlay').classList.remove('open'); }
 function csFormCloseBg(e){ if(e.target===document.getElementById('cs-form-overlay')) csFormClose(); }
 async function csFormSubmit(){
