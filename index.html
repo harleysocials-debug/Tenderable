@@ -928,6 +928,8 @@ input, select, textarea { font-family: inherit; }
 .cs-select-bar-text { font-size:0.8rem; font-weight:700; color:#6366f1; }
 .cs-edit-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:300; display:none; align-items:center; justify-content:center; padding:1rem; }
 .cs-edit-overlay.open { display:flex; }
+.cs-edit-overlay { overflow-y:auto; }
+.cs-edit-back { display:none; background:none; border:none; font:inherit; font-size:0.9rem; font-weight:700; color:#4f46e5; cursor:pointer; padding:0.2rem 0.4rem 0.2rem 0; }
 .cs-edit-box { background:white; border-radius:16px; width:100%; max-width:480px; overflow:hidden; }
 .cs-edit-head { padding:1.1rem 1.25rem; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
 .cs-edit-body { padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; }
@@ -1072,6 +1074,18 @@ input, select, textarea { font-family: inherit; }
   .cs-sheet-bg { align-items:flex-end; padding:0; }
   .cs-sheet { border-radius:18px 18px 0 0; max-width:none; padding-bottom:calc(1.2rem + env(safe-area-inset-bottom)); }
   .cs-edit-split { grid-template-columns:1fr; }
+  /* Photo editor fills the phone screen with Back always visible */
+  .cs-edit-overlay { padding:0; align-items:stretch; }
+  .cs-edit-box { max-width:none; width:100%; height:100dvh; border-radius:0; display:flex; flex-direction:column; }
+  .cs-edit-head { flex-shrink:0; padding:calc(0.7rem + env(safe-area-inset-top)) 0.9rem 0.7rem; }
+  .cs-edit-split { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; display:block !important; }
+  .cs-edit-preview { height:42vh; max-height:none !important; min-height:0 !important; }
+  .cs-edit-preview img { max-height:42vh !important; }
+  .cs-edit-head > div { flex:1; text-align:center; margin-right:3.2rem; }
+  .cs-edit-body { max-height:none !important; overflow:visible !important; }
+  .cs-edit-foot { flex-shrink:0; padding-bottom:calc(0.85rem + env(safe-area-inset-bottom)); }
+  .cs-edit-back { display:inline-block !important; }
+  .cs-edit-head .detail-close { display:none; }
   .cs-edit-preview { min-height:0; max-height:38vh; }
   .cs-edit-preview img { max-height:38vh; }
 }
@@ -1273,7 +1287,8 @@ input, select, textarea { font-family: inherit; }
 <div class="cs-edit-overlay" id="cs-edit-overlay" onclick="csEditCloseBg(event)">
   <div class="cs-edit-box">
     <div class="cs-edit-head">
-      <div style="font-weight:800;font-size:0.95rem;">Edit Image</div>
+      <button class="cs-edit-back" onclick="csEditClose()">&#8249; Back</button>
+      <div style="font-weight:800;font-size:0.95rem;">Edit photo</div>
       <button class="detail-close" onclick="csEditClose()">&#10005;</button>
     </div>
     <div class="cs-edit-split">
@@ -5311,9 +5326,17 @@ function csEditOpen(imgId){
   document.getElementById('cse-notes').value = img.notes || '';
   document.getElementById('cse-flag').value = img.action_flag || 'reference';
   document.getElementById('cs-edit-overlay').classList.add('open');
-  setTimeout(function(){ document.getElementById('cse-store').focus(); }, 100);
+  // So the phone's back swipe / browser Back closes the photo instead of leaving
+  try{ if(!(history.state&&history.state.csEdit)) history.pushState({csEdit:1},''); }catch(e){}
+  if(window.innerWidth>768) setTimeout(function(){ document.getElementById('cse-store').focus(); }, 100);
 }
-function csEditClose(){ document.getElementById('cs-edit-overlay').classList.remove('open'); _csEditId = null; }
+function csEditClose(fromPop){
+  var ov=document.getElementById('cs-edit-overlay'); var wasOpen=ov.classList.contains('open');
+  ov.classList.remove('open'); _csEditId = null;
+  if(wasOpen&&!fromPop){ try{ if(history.state&&history.state.csEdit) history.back(); }catch(e){} }
+}
+window.addEventListener('popstate',function(){ var ov=document.getElementById('cs-edit-overlay'); if(ov&&ov.classList.contains('open')) csEditClose(true); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var ov=document.getElementById('cs-edit-overlay'); if(ov&&ov.classList.contains('open')) csEditClose(); } });
 function csEditCloseBg(e){ if(e.target===document.getElementById('cs-edit-overlay')) csEditClose(); }
 
 async function csEditSave(){
