@@ -1136,6 +1136,7 @@ input, select, textarea { font-family: inherit; }
 }
 
 /* ── Comp Shop landing ── */
+.cs-title-edit { font-size:0.75rem; color:var(--ink4); font-weight:600; }
 .csl-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:0.9rem; }
 .csl-title { font-family:"DM Sans",sans-serif !important; font-size:1.35rem; font-weight:800; letter-spacing:-0.3px; }
 .csl-sub { font-size:0.8rem; color:var(--ink3); margin-top:0.1rem; }
@@ -5130,7 +5131,7 @@ function csTripSheet(shop){
   if(shop){
     bg.querySelector('#ct-save').onclick=async function(){ var v=vals(); if(!v) return; this.disabled=true;
       var r=await api('PUT','/comp-shops/'+shop.id,v);
-      if(r&&r.success){ shop.name=v.name; shop.location=v.location; shop.trip_date=v.tripDate; csCloseSheet(); toast('Trip updated','success'); renderMainContent(); }
+      if(r&&r.success){ shop.name=v.name; shop.location=v.location; shop.trip_date=v.tripDate; if(G.activeCompShop&&G.activeCompShop.id===shop.id){ G.activeCompShop.name=v.name; G.activeCompShop.location=v.location; G.activeCompShop.trip_date=v.tripDate; } csCloseSheet(); toast('Trip updated','success'); renderMainContent(); }
       else { this.disabled=false; toast('Couldn’t save — the server may still be updating, try again shortly','error'); } };
   } else {
     bg.querySelector('#ct-create').onclick=function(){ var v=vals(); if(!v) return; csCloseSheet(); createCompShop(v); };
@@ -5167,12 +5168,13 @@ function renderCompShopDetail(mc){
   head.className='cs-detail-head';
   head.innerHTML='<div class="cs-detail-title-wrap" style="flex:1;min-width:0;">'
     +'<button class="cs-back" onclick="backToCompShops()" title="All trips">&#8249;</button>'
-    +'<div style="min-width:0;"><div class="cs-detail-title">'+msgEsc(shop.name)+'</div>'
+    +'<div style="min-width:0;cursor:pointer;" onclick="csEditTrip(\''+shop.id+'\')" title="Edit trip details"><div class="cs-detail-title">'+msgEsc(shop.name)+' <span class="cs-title-edit">&#9998;</span></div>'
     +'<div class="cs-detail-sub">'+[shop.location?'&#128205; '+msgEsc(shop.location):'',dateStr,total+' photo'+(total!==1?'s':'')].filter(Boolean).join(' &bull; ')+'</div></div></div>'
     +'<div class="cs-detail-actions">'
     +'<button class="btn btn-primary btn-sm cs-add-desk" onclick="csPickPhotos()">&#128247; Add photos</button>'
     +'<div class="cs-more"><button class="cs-more-btn" onclick="csToggleMore(event)" title="More">&#8943;</button>'
     +(G._csMore?'<div class="cs-more-menu" onclick="event.stopPropagation()">'
+      +'<button onclick="G._csMore=false;csEditTrip(\''+shop.id+'\')">&#9998; Edit name, place or date</button>'
       +(total?'<button onclick="G._csMore=false;exportCompShopPDF()">&#128196; Export PDF</button>':'')
       +'<button class="danger" onclick="G._csMore=false;deleteCompShop(\''+shop.id+'\')">&#128465; Delete trip</button></div>':'')
     +'</div></div>'
