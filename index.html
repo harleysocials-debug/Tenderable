@@ -827,23 +827,7 @@ input, select, textarea { font-family: inherit; }
     <div class="filter-sep"></div>
     <div id="filter-stage" style="display:contents;"></div>
     <div class="filter-sep"></div>
-    <div id="filter-cat" style="display:contents;"></div>
-    <div class="filter-sep"></div>
     <div id="filter-dept" style="display:contents;"></div>
-    <div class="filter-sep"></div>
-    <div id="filter-colour" style="display:contents;"></div>
-    <div class="filter-sep"></div>
-    <div id="filter-intake" style="display:contents;"></div>
-    <div class="filter-sep"></div>
-    <div id="filter-retail" style="display:contents;"></div>
-    <div class="filter-sep"></div>
-    <div id="filter-stylegrade" style="display:contents;"></div>
-    <div class="filter-sep"></div>
-    <div id="filter-theme" style="display:contents;"></div>
-    <div class="filter-sep"></div>
-    <div id="filter-supplier" style="display:contents;"></div>
-    <div class="filter-sep"></div>
-    <div id="filter-licensor" style="display:contents;"></div>
     <button class="filter-clear" onclick="clearFilters()" id="filter-clear-btn" style="display:none;">&#10005; Clear</button>
     <div class="view-toggle">
       <button class="view-btn active" id="view-board" onclick="setView('board')">&#9641; Board</button>
@@ -1302,9 +1286,7 @@ function setView(v){ switchView(v); }
 
 // ── FILTERS ─────────────────────────────────────────────────────────────────
 function buildFilters(){
-  var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var RETAIL_BANDS=[{val:'0-10',label:'Under £10'},{val:'10-20',label:'£10-20'},{val:'20-30',label:'£20-30'},{val:'30-50',label:'£30-50'},{val:'50-999',label:'£50+'}];
-
+  // Board filters match the New Development form: Season, Stage, Dept
   // Season - from style-level products
   var seasons=['All']; G.devs.forEach(function(d){ (d.products||[]).forEach(function(p){ if(p.seasonCode&&!seasons.includes(p.seasonCode)) seasons.push(p.seasonCode); }); if(d.seasonCode&&!seasons.includes(d.seasonCode)) seasons.push(d.seasonCode); });
   buildChips('filter-season', seasons, 'season', 'Season');
@@ -1312,44 +1294,10 @@ function buildFilters(){
   // Stage - fixed
   buildChips('filter-stage', ['All'].concat(STAGES.map(function(s){return {val:s,label:STAGE_LABELS[s]};})), 'stage', 'Stage');
 
-  // Category - from style-level products
-  var liveCats=['All']; G.devs.forEach(function(d){ (d.products||[]).forEach(function(p){ var c=p.category||d.category; if(c&&!liveCats.includes(c)) liveCats.push(c); }); });
-  if(liveCats.length<=1) liveCats=['All'].concat(CATS);
-  buildChips('filter-cat', liveCats, 'cat', 'Category');
-
   // Department - from style-level products
   var depts=['All']; G.devs.forEach(function(d){ (d.products||[]).forEach(function(p){ var dep=p.department||d.department; if(dep&&!depts.includes(dep)) depts.push(dep); }); });
   buildChips('filter-dept', depts, 'dept', 'Dept');
 
-  // Colour - from style-level products
-  var colours=['All']; G.devs.forEach(function(d){ (d.products||[]).forEach(function(p){ if(p.colour&&!colours.includes(p.colour)) colours.push(p.colour); }); });
-  buildChips('filter-colour', colours, 'colour', 'Colour');
-
-  // Intake month - from style-level products
-  var intakes=['All'];
-  MONTHS.forEach(function(m){ G.devs.forEach(function(d){ (d.products||[]).forEach(function(p){ if(p.intakeMonth===m&&!intakes.includes(m)) intakes.push(m); }); }); });
-  buildChips('filter-intake', intakes, 'intake', 'Intake');
-
-  // Retail price band - from style-level products
-  buildChips('filter-retail', ['All'].concat(RETAIL_BANDS), 'retail', 'Retail');
-
-  // Store grade - from style-level products
-  var sgrades=['All']; G.devs.forEach(function(d){ (d.products||[]).forEach(function(p){ if(p.storeGrade&&!sgrades.includes(p.storeGrade)) sgrades.push(p.storeGrade); }); });
-  if(sgrades.length===1) sgrades=['All','A','B','C','D','E','F','Web Only'];
-  buildChips('filter-stylegrade', sgrades, 'stylegrade', 'Grade');
-
-  // Theme - from devs
-  var themes=['All']; G.devs.forEach(function(d){ if(d.theme&&!themes.includes(d.theme)) themes.push(d.theme); });
-  buildChips('filter-theme', themes, 'theme', 'Theme');
-
-  // Supplier - from devs
-  var sups=['All']; G.devs.forEach(function(d){ if(d.supplierAllocation&&!sups.includes(d.supplierAllocation)) sups.push(d.supplierAllocation); });
-  buildChips('filter-supplier', sups, 'supplier', 'Supplier');
-
-  // Licensor status filter — always visible
-  buildChips('filter-licensor',
-    ['All',{val:'awaiting',label:'Awaiting Licensor Approval'},{val:'approved',label:'Licensor Approved'}],
-    'licensor','Licensor');
 }
 function buildChips(containerId, items, filterKey, label){
   var el=$(containerId); el.innerHTML='<span style="background:#0c0f14;color:white;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;padding:0.25rem 0.6rem;border-radius:20px;white-space:nowrap;">'+label+'</span>';
