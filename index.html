@@ -5461,7 +5461,7 @@ function drawAdmin(mc){
   pending.forEach(function(u){
     html+='<div class="admin-pend">'+adminWho(u)
       +'<span class="admin-pill '+adminEsc(u.role)+'">'+adminEsc(u.role||'—')+'</span>'
-      +'<span class="admin-sub" style="min-width:110px;">'+adminEsc(u.company||'No company')+'<br>Requested '+adminWhen(u.created_at)+'</span>'
+      +'<span class="admin-sub" style="min-width:110px;">'+adminEsc(u.company||'No brand')+'<br>Requested '+adminWhen(u.created_at)+'</span>'
       +'<div class="admin-actions"><button class="admin-btn ok" onclick="adminApprove(\''+u.id+'\')">Approve</button><button class="admin-btn no" onclick="adminReject(\''+u.id+'\')">Reject</button></div></div>';
   });
   html+='</div>';
@@ -5476,11 +5476,11 @@ function drawAdmin(mc){
   }).sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); });
   var seg=function(key,opts){ return '<div class="admin-seg">'+opts.map(function(o){ return '<button class="'+(f[key]===o[0]?'on':'')+'" onclick="G.adminF.'+key+'=\''+o[0]+'\';drawAdmin()">'+o[1]+'</button>'; }).join('')+'</div>'; };
   html+='<div class="admin-card"><div class="admin-card-head"><h2>All users <span class="admin-count">'+users.length+'</span></h2>'
-    +'<div class="admin-tools"><input class="admin-search" id="admin-search" placeholder="Search name or company…" value="'+adminEsc(f.q)+'">'
+    +'<div class="admin-tools"><input class="admin-search" id="admin-search" placeholder="Search name or brand…" value="'+adminEsc(f.q)+'">'
     +seg('role',[['all','All'],['buyer','Buyers'],['supplier','Suppliers'],['stakeholder','Stakeholders']])
     +seg('status',[['all','Any status'],['approved','Active'],['pending','Pending'],['rejected','Rejected']])
     +'</div></div>';
-  html+='<div class="admin-row th"><div>Name</div><div class="c-role">Role</div><div class="c-co">Company</div><div class="c-status">Status</div><div></div></div>';
+  html+='<div class="admin-row th"><div>Name</div><div class="c-role">Role</div><div class="c-co">Brand</div><div class="c-status">Status</div><div></div></div>';
   if(!list.length) html+='<div class="admin-empty">No users match.</div>';
   list.forEach(function(u){
     var acts='';
@@ -5508,26 +5508,19 @@ function openNewUser(){
   ov.innerHTML='<div class="nu-box"><div class="nu-head"><h3>New user</h3><button class="detail-close" onclick="closeNewUser()">&#10005;</button></div>'
     +'<div class="nu-body" id="nu-body">'
     +'<div class="form-group"><label class="form-label">Full name</label><input class="form-input" id="nu-name" placeholder="e.g. Jane Smith" autocomplete="off"></div>'
-    +'<div class="form-group"><label class="form-label">Role</label><div class="nu-roles" id="nu-roles">'
-    +[['buyer','Buyer'],['supplier','Supplier'],['stakeholder','Stakeholder']].map(function(r){ return '<button type="button" data-role="'+r[0]+'" class="'+(r[0]==='buyer'?'on':'')+'">'+r[1]+'</button>'; }).join('')
-    +'</div></div>'
-    +'<div class="nu-row"><div class="form-group"><label class="form-label">Company</label><input class="form-input" id="nu-company" value="'+adminEsc((G.user&&G.user.company)||'')+'" placeholder="e.g. BadRhino"></div>'
+    +'<div class="nu-row"><div class="form-group" style="position:relative;"><label class="form-label">Brand</label><input class="form-input" id="nu-company" autocomplete="off" value="'+adminEsc((G.activeBrand&&G.activeBrand!==NO_BRAND?G.activeBrand:(G.user&&G.user.company))||'')+'" placeholder="Pick or type a brand"></div>'
     +'<div class="form-group"><label class="form-label">PIN</label><div class="nu-pin"><input class="form-input" id="nu-pin" inputmode="numeric" maxlength="6" value="'+nuPin()+'"><button type="button" class="admin-btn" title="New random PIN" onclick="document.getElementById(\'nu-pin\').value=nuPin()">&#8635;</button></div></div></div>'
-    +'<div class="form-group" id="nu-cats-wrap" style="display:none;"><label class="form-label">Categories they supply</label><div class="nu-cats" id="nu-cats">'
-    +CATS.map(function(c){ return '<button type="button" data-cat="'+c+'">'+c+'</button>'; }).join('')+'</div></div>'
     +'<div class="nu-err" id="nu-err"></div>'
     +'</div><div class="nu-foot" id="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button><button class="btn btn-primary" id="nu-save" onclick="saveNewUser()">Create user</button></div></div>';
   document.body.appendChild(ov);
-  $('nu-roles').addEventListener('click',function(e){ var b=e.target.closest('[data-role]'); if(!b) return; _nu.role=b.dataset.role;
-    [].forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); $('nu-cats-wrap').style.display=_nu.role==='supplier'?'':'none'; });
-  $('nu-cats').addEventListener('click',function(e){ var b=e.target.closest('[data-cat]'); if(!b) return; b.classList.toggle('on'); });
+  attachSuggestDropdown($('nu-company'), savedBrands, function(){});
   ov.addEventListener('input',function(){ $('nu-err').textContent=''; });
   setTimeout(function(){ $('nu-name').focus(); },50);
 }
 function closeNewUser(){ var o=$('nu-overlay'); if(o) o.remove(); }
 async function saveNewUser(){
   var name=$('nu-name').value.trim(), pin=$('nu-pin').value.trim(), company=$('nu-company').value.trim(), err=$('nu-err');
-  var cats=_nu.role==='supplier'?[].map.call(document.querySelectorAll('#nu-cats .on'),function(b){return b.dataset.cat;}):[];
+  var cats=[]; // new users are buyers
   if(!name){ err.textContent='Please enter their full name.'; return; }
   if(!/^\d{4,6}$/.test(pin)){ err.textContent='PIN must be 4–6 digits.'; return; }
   if(_adminUsers.some(function(u){ return (u.name||'').toLowerCase()===name.toLowerCase(); })){ err.textContent='Someone called '+name+' already has an account.'; return; }
