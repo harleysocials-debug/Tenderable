@@ -431,7 +431,7 @@ input, select, textarea { font-family: inherit; }
 .admin-seg { display:inline-flex; background:var(--line2); border-radius:9px; padding:2px; }
 .admin-seg button { border:none; background:none; font:inherit; font-size:0.78rem; font-weight:600; color:var(--ink3); padding:0.35rem 0.7rem; border-radius:7px; cursor:pointer; }
 .admin-seg button.on { background:white; color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,0.08); }
-.admin-row { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 170px; gap:1rem; align-items:center; padding:0.75rem 1.25rem; border-bottom:1px solid var(--line2); }
+.admin-row { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 200px; gap:1rem; align-items:center; padding:0.75rem 1.25rem; border-bottom:1px solid var(--line2); }
 .admin-row:last-child { border-bottom:none; }
 .admin-row:hover { background:#fafafa; }
 .admin-row.th { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink4); padding-top:0.6rem; padding-bottom:0.6rem; background:var(--surface); }
@@ -5483,6 +5483,7 @@ function drawAdmin(mc){
   list.forEach(function(u){
     var acts='';
     if(u.status!=='approved') acts+='<button class="admin-btn ok" onclick="adminApprove(\''+u.id+'\')">Approve</button>';
+    if(u.status==='approved') acts+='<button class="admin-btn" onclick="openResetPin(\''+u.id+'\')">&#128273; Reset PIN</button>';
     if(u.status==='approved' && u.name!==(G.user&&G.user.name)) acts+='<button class="admin-btn no" onclick="adminRevoke(\''+u.id+'\',\''+adminEsc(u.name).replace(/'/g,"\\'")+'\')">Revoke</button>';
     if(u.status==='pending') acts+='<button class="admin-btn no" onclick="adminReject(\''+u.id+'\')">Reject</button>';
     html+='<div class="admin-row">'+adminWho(u)
@@ -5539,6 +5540,50 @@ async function saveNewUser(){
   renderAdmin($('main-content'));
 }
 window.openNewUser=openNewUser; window.closeNewUser=closeNewUser; window.saveNewUser=saveNewUser; window.nuPin=nuPin;
+
+// ── Reset PIN ── PINs are stored hashed, so they can't be shown; the admin sets a new one instead.
+var _adminPinCache=null; // your admin PIN, remembered until the page is closed
+function openResetPin(uid){
+  var u=_adminUsers.find(function(x){return x.id===uid;}); if(!u) return;
+  var self=G.user&&u.name===G.user.name;
+  var ov=document.createElement('div'); ov.className='nu-overlay'; ov.id='nu-overlay';
+  ov.onclick=function(e){ if(e.target===ov) closeNewUser(); };
+  ov.innerHTML='<div class="nu-box"><div class="nu-head"><h3>Reset PIN</h3><button class="detail-close" onclick="closeNewUser()">&#10005;</button></div>'
+    +'<div class="nu-body" id="nu-body">'
+    +adminWho(u)
+    +'<div style="font-size:0.82rem;color:var(--ink3);line-height:1.5;">PINs are stored securely and can\'t be looked up, so set a new one and share it with '+adminEsc(u.name.split(' ')[0])+'. Their old PIN stops working straight away.</div>'
+    +'<div class="form-group"><label class="form-label">New PIN</label><div class="nu-pin"><input class="form-input" id="rp-pin" inputmode="numeric" maxlength="6" value="'+nuPin()+'"><button type="button" class="admin-btn" title="New random PIN" onclick="document.getElementById(\'rp-pin\').value=nuPin()">&#8635;</button></div></div>'
+    +(_adminPinCache&&!self?'':'<div class="form-group"><label class="form-label">'+(self?'Your current PIN':'Your admin PIN (to confirm it\'s you)')+'</label><input class="form-input" id="rp-admin" type="password" inputmode="numeric" maxlength="6" placeholder="Your PIN"></div>')
+    +'<div class="nu-err" id="nu-err"></div></div>'
+    +'<div class="nu-foot" id="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button><button class="btn btn-primary" id="rp-save">Set new PIN</button></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('input',function(){ $('nu-err').textContent=''; });
+  $('rp-save').onclick=function(){ saveResetPin(u); };
+  setTimeout(function(){ var a=$('rp-admin'); (a||$('rp-pin')).focus(); },50);
+}
+async function saveResetPin(u){
+  var pin=$('rp-pin').value.trim(), adminEl=$('rp-admin'), adminPin=adminEl?adminEl.value.trim():_adminPinCache, err=$('nu-err');
+  if(!/^\d{4,6}$/.test(pin)){ err.textContent='PIN must be 4–6 digits.'; return; }
+  if(!adminPin){ err.textContent='Enter your PIN to confirm.'; return; }
+  var btn=$('rp-save'); btn.disabled=true; btn.textContent='Saving…';
+  var res, data={};
+  try{ res=await fetch(API+'/admin/users/'+encodeURIComponent(u.id)+'/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPin:adminPin,pin:pin})}); data=await res.json().catch(function(){return {};}); }catch(e){}
+  if(!res||!res.ok){
+    btn.disabled=false; btn.textContent='Set new PIN';
+    if(res&&res.status===403){ _adminPinCache=null; if(!adminEl){ closeNewUser(); openResetPin(u.id); $('nu-err').textContent='Your admin PIN is incorrect.'; return; } }
+    err.textContent=(data&&data.error)||'Couldn\'t reset the PIN — please try again.'; return;
+  }
+  if(G.user&&u.name===G.user.name){ _adminPinCache=pin; } else { _adminPinCache=adminPin; }
+  $('nu-body').innerHTML='<div class="nu-done"><div class="tick">&#10003;</div><div style="font-weight:700;font-size:1rem;">New PIN set for '+adminEsc(u.name)+'</div>'
+    +'<div style="font-size:0.82rem;color:var(--ink3);margin-top:0.2rem;">Share these login details with them.</div>'
+    +'<div class="nu-creds"><div><b>Name</b>'+adminEsc(u.name)+'</div><div><b>PIN</b>'+adminEsc(pin)+'</div><div><b>Link</b>tenderable.netlify.app</div></div></div>';
+  $('nu-foot').innerHTML='<button class="btn btn-ghost" id="nu-copy">Copy details</button><button class="btn btn-primary" onclick="closeNewUser()">Done</button>';
+  $('nu-copy').onclick=function(){
+    var t='Tenderable login\nName: '+u.name+'\nPIN: '+pin+'\nhttps://tenderable.netlify.app';
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ toast('Copied','success'); },function(){ toast('Copy failed — select the details instead','error'); });
+  };
+}
+window.openResetPin=openResetPin;
 
 // Revoke = permanently delete the profile (their developments and comments stay)
 async function adminRevoke(uid,name){
