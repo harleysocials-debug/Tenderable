@@ -1377,10 +1377,13 @@ function renderMainContent(){
 }
 
 // ── RANGE BOARD ───────────────────────────────────────────────────────────────
+// No grouping unless 2+ depts are selected in the Dept filter; then group by those depts.
 function groupByDept(styles){
-  var g={}; styles.forEach(function(s){ var k=(!s._isPlaceholder&&s.department)||'__other'; (g[k]=g[k]||[]).push(s); }); return g;
+  var split=(G.filters&&G.filters.dept||[]).length>1;
+  var g={}; styles.forEach(function(s){ var k=split?((!s._isPlaceholder&&s.department)||'__other'):'__all'; (g[k]=g[k]||[]).push(s); }); return g;
 }
 function deptGroupKeys(g){
+  if(g.__all) return ['__all'];
   return Object.keys(g).filter(function(k){return k!=='__other';}).sort().concat(g.__other?['__other']:[]);
 }
 function renderBoard(mc){
@@ -1439,7 +1442,7 @@ function renderBoard(mc){
     var avgLineBuy=styleItems.length>0?(totalUnits/styleItems.length).toFixed(0):0;
     var unitsStr=totalUnits>0?totalUnits.toLocaleString()+' units &bull; Avg line '+parseInt(avgLineBuy).toLocaleString():'';
     html+='<div class="board-section">';
-    html+='<div class="section-header"><span class="section-title">'+label+'</span><span class="section-count">'+styleItems.length+' style'+(styleItems.length!==1?'s':'')+'</span></div>';
+    if(cat!=='__all') html+='<div class="section-header"><span class="section-title">'+label+'</span><span class="section-count">'+styleItems.length+' style'+(styleItems.length!==1?'s':'')+'</span></div>';
     html+='<div class="card-grid">';
     items.forEach(function(s,si){ html+=styleCard(s,si,allStyles); });
     html+='</div></div>';
@@ -2361,8 +2364,8 @@ function exportRangePDF(){
     });
 
     sections+='<div class="category-section">';
-    sections+='<div class="cat-header"><span class="cat-title">'+label+'</span><span class="cat-count">'+items.length+' style'+(items.length!==1?'s':'')+'</span>';
-    sections+='</div>';
+    if(cat!=='__all'){ sections+='<div class="cat-header"><span class="cat-title">'+label+'</span><span class="cat-count">'+items.length+' style'+(items.length!==1?'s':'')+'</span>';
+    sections+='</div>'; }
     sections+='<div class="card-grid">'+cards+'</div>';
     sections+='</div>';
   });
