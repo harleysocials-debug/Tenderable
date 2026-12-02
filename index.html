@@ -329,7 +329,7 @@ input, select, textarea { font-family: inherit; }
 .detail-overlay { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; background: rgba(0,0,0,0.4); z-index: 200; display: none; }
 .detail-overlay.open { display: flex; align-items: stretch; justify-content: flex-end; }
 .detail-panel {
-  width: min(680px, 100vw); background: white; overflow-y: auto;
+  width: min(680px, 100vw); background: white; overflow: hidden; height: 100%;
   display: flex; flex-direction: column;
   animation: slideIn 0.25s ease;
 }
@@ -340,7 +340,7 @@ input, select, textarea { font-family: inherit; }
 .detail-close { background: var(--line2); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; color: var(--ink3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .detail-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .detail-pill { padding: 0.25rem 0.7rem; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
-.detail-body { padding: 1.5rem 1.75rem; flex: 1; }
+.detail-body { padding: 1.5rem 1.75rem; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .dsec { margin-bottom:1rem; }
 .dsec-head { display:flex; align-items:center; gap:0.45rem; width:100%; background:none; border:none; padding:0.2rem 0 0.55rem; font:inherit; font-size:0.72rem; font-weight:700; color:var(--ink4); text-transform:uppercase; letter-spacing:0.07em; cursor:pointer; text-align:left; }
 .dsec-head span { background:var(--line2); color:var(--ink3); border-radius:999px; padding:0.05rem 0.45rem; font-size:0.66rem; letter-spacing:0; }
@@ -740,8 +740,10 @@ body.read-only .prod-stage-btn { border-style:solid; }
 .sh-th img, .sh-th > span { width:72px; height:72px; border-radius:10px; object-fit:cover; display:flex; align-items:center; justify-content:center; background:var(--line2); }
 .sh-th-n { font-size:0.62rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:0.2rem; }
 .sh-th button { position:absolute; top:-5px; right:-5px; width:20px; height:20px; border-radius:50%; border:none; background:#0c0f14; color:white; font-size:0.6rem; cursor:pointer; }
-.style-send { margin-left:auto; align-self:center; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:white; cursor:pointer; font-size:0.9rem; flex-shrink:0; }
-.style-send:hover { border-color:#10b981; background:#ecfdf5; }
+.prod-left { display:flex; flex-direction:column; align-items:flex-start; gap:4px; width:112px; flex-shrink:0; }
+.pt-tag { display:inline-block; margin-top:0.25rem; font-size:0.66rem; background:#fdf4ff; color:#7e22ce; padding:0.12rem 0.4rem; border-radius:5px; font-weight:600; line-height:1.35; }
+.style-send { background:none; border:none; padding:0.15rem 0.1rem; font:inherit; font-size:0.72rem; font-weight:700; color:#047857; cursor:pointer; white-space:nowrap; }
+.style-send:hover { text-decoration:underline; }
 body.read-only .style-send { display:inline-block; }
 .prod-wrap.flash { animation:prodFlash 2.2s ease; }
 @keyframes prodFlash { 0%,60% { box-shadow:0 0 0 3px #6366f1; background:#eef2ff; } 100% { box-shadow:none; } }
@@ -2571,10 +2573,10 @@ function openDetail(devId){
     var pStageCol={inspiration:'#6366f1',development:'#b45309',sampling:'#0891b2',samplereceived:'#7c3aed',rangeplan:'#059669',signedoff:'#7c3aed',ordersent:'#0369a1',stocked:'#166534',dropped:'#b91c1c'}[p.stage||'development']||'#6366f1';
     var pOpen=(window._stagePick===devId+'|'+pIdx);
     prodHtml+='<div class="prod-wrap" id="prodrow-'+pIdx+'"><div class="detail-product-row">'
-      +'<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;">'
+      +'<div class="prod-left">'
       +'<button class="prod-stage-btn" style="color:'+pStageCol+';" onclick="toggleProdStagePick(\''+d.id+'\','+pIdx+')">'+pStageLbl+' '+(pOpen?'&#9652;':'&#9662;')+'</button>'
+      +(p.description?'<button class="style-send" onclick="shareOneStyle(\''+d.id+'\','+pIdx+')" title="Send this style" aria-label="Send this style">&#9992;&#65039; Send</button>':'')
       +'<span class="save-state" id="pss-'+pIdx+'"></span></div>';
-    var _sendBtn=(p.description?'<button class="style-send" onclick="shareOneStyle(\''+d.id+'\','+pIdx+')" title="Send this style" aria-label="Send this style">&#9992;&#65039;</button>':'');
     // Image
     if(p.image) prodHtml+='<img class="detail-product-img" src="'+imgThumb(p.image,160)+'" loading="lazy" onclick="openImgModal('+Math.max(0,allImgs.indexOf(p.image))+',\''+devId+'\')" style="cursor:zoom-in;">';
     else prodHtml+='<div class="detail-product-img-ph">&#128247;</div>';
@@ -2583,9 +2585,8 @@ function openDetail(devId){
     prodHtml+='<div class="detail-product-name">'+(p.description||'')+'</div>';
     var _who=designerOf(p,d);
     prodHtml+='<button class="dsg-by" onclick="pickDesigner(\''+d.id+'\','+pIdx+')" title="Change designer">'+(_who?'<span class="dsg-mini">'+initials(_who.name)+'</span>Designed by '+msgEsc(_who.name):'+ Add designer')+'</button>';
-    prodHtml+='<div class="detail-product-sub">'+[p.seasonCode, p.department].filter(Boolean).join(' &bull; ')+(p.pantone?' <span style="font-size:0.65rem;background:#fdf4ff;color:#7e22ce;padding:0.1rem 0.35rem;border-radius:5px;font-weight:600;">'+p.pantone+'</span>':'')+'</div>';
+    prodHtml+='<div class="detail-product-sub">'+[p.seasonCode, p.department].filter(Boolean).join(' &bull; ')+'</div>'+(p.pantone?'<div class="pt-tag">'+msgEsc(p.pantone)+'</div>':'');
     prodHtml+='</div>';
-    prodHtml+=_sendBtn;
     prodHtml+='</div>';
     if(pOpen){
       prodHtml+='<div class="prod-stage-picker">';
@@ -2671,7 +2672,7 @@ function showSaveState(id, state){
   el.textContent=state==='saving'?'Saving…':state==='saved'?'Saved ✓':state==='failed'?'Not saved — try again':'';
   if(state==='saved') setTimeout(function(){ var e2=$(id); if(e2&&e2.textContent==='Saved ✓') e2.textContent=''; },2500);
 }
-function keepScroll(fn){ var b=$('detail-panel'); var y=b?b.scrollTop:0; fn(); if(b) b.scrollTop=y; }
+function keepScroll(fn){ var b=document.querySelector('#detail-panel .detail-body'); var y=b?b.scrollTop:0; fn(); var b2=document.querySelector('#detail-panel .detail-body'); if(b2) b2.scrollTop=y; }
 async function quickSetStage(devId, stage){
   var d=G.devs.find(function(x){return x.id===devId;}); if(!d) return;
   var prev=d.stage; if((prev||'development')===stage) return;
