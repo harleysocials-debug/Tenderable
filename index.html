@@ -1006,6 +1006,75 @@ input, select, textarea { font-family: inherit; }
 .toast.success { background: #059669; }
 .toast.error { background: #dc2626; }
 
+
+/* ── COMP SHOP TRIP PAGE (tidy) ─────────────────────────── */
+.cs-detail-head { gap:0.75rem; }
+.cs-back { width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:white; font-size:1.1rem; color:var(--ink2); cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.cs-back:hover { border-color:#6366f1; color:#4f46e5; }
+.cs-detail-title { font-size:1.05rem; font-weight:800; letter-spacing:-0.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cs-detail-sub { font-size:0.75rem; }
+.cs-more { position:relative; }
+.cs-more-btn { width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:white; font-size:1.1rem; line-height:1; color:var(--ink2); cursor:pointer; }
+.cs-more-menu { position:absolute; right:0; top:calc(100% + 6px); background:white; border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 32px rgba(12,15,20,0.14); padding:0.35rem; min-width:180px; z-index:130; }
+.cs-more-menu button { display:block; width:100%; text-align:left; background:none; border:none; padding:0.6rem 0.75rem; border-radius:8px; font:inherit; font-size:0.85rem; color:var(--ink); cursor:pointer; }
+.cs-more-menu button:hover { background:var(--line2); }
+.cs-more-menu button.danger { color:#b91c1c; }
+.cs-fbar { display:flex; align-items:center; gap:0.5rem; padding:0.7rem 1.5rem; border-bottom:1px solid var(--line); background:var(--surface); flex-wrap:wrap; }
+.cs-fbtn { display:flex; align-items:center; gap:0.35rem; background:white; border:1px solid var(--line); border-radius:20px; padding:0.4rem 0.85rem; font:inherit; font-size:0.8rem; font-weight:700; color:var(--ink2); cursor:pointer; }
+.cs-fbtn.on { background:#eef2ff; border-color:#6366f1; color:#4f46e5; }
+.cs-fpanel { padding:0.5rem 1.5rem 0.9rem; border-bottom:1px solid var(--line); background:var(--surface); display:flex; flex-direction:column; gap:0.6rem; }
+.cs-fgroup { display:flex; align-items:flex-start; gap:0.6rem; }
+.cs-fgroup-l { font-size:0.66rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--ink4); width:72px; flex-shrink:0; padding-top:0.45rem; }
+.cs-fchips { display:flex; flex-wrap:wrap; gap:0.35rem; }
+.cs-img-body { padding:0.6rem 0.7rem 0.7rem; }
+.cs-img-head { display:flex; justify-content:space-between; gap:0.4rem; align-items:baseline; }
+.cs-img-store { font-size:0.85rem; font-weight:800; color:var(--ink); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cs-img-cat { font-size:0.75rem; color:var(--ink3); margin-top:0.1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cs-img-price { font-size:0.75rem; font-weight:700; color:#059669; white-space:nowrap; }
+.cs-img-card .cs-flag-on-img { font-size:0.6rem; padding:0.15rem 0.45rem; }
+.cs-img-card-img-wrap { cursor:pointer; }
+.cs-masonry { gap:0.75rem; }
+.cs-tray { display:flex; gap:0.5rem; overflow-x:auto; padding:0.25rem 0 0.9rem; }
+.cs-tray-item { position:relative; width:72px; height:72px; border-radius:10px; overflow:hidden; flex-shrink:0; background:var(--line2); }
+.cs-tray-item img { width:100%; height:100%; object-fit:cover; display:block; }
+.cs-tray-item .st { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:800; color:white; background:rgba(12,15,20,0.45); text-align:center; }
+.cs-tray-item.done .st { background:rgba(5,150,105,0.35); font-size:1.2rem; }
+.cs-tray-item.failed .st { background:rgba(185,28,28,0.65); }
+.cs-tray-head { display:flex; align-items:center; gap:0.6rem; font-size:0.82rem; font-weight:700; color:var(--ink2); }
+.cs-fab { display:none; }
+.cs-sheet-bg { position:fixed; inset:0; background:rgba(12,15,20,0.45); z-index:320; display:flex; align-items:center; justify-content:center; padding:1rem; }
+.cs-sheet { background:white; border-radius:18px; width:100%; max-width:460px; max-height:88vh; overflow-y:auto; padding:1.1rem 1.2rem 1.2rem; }
+.cs-sheet h3 { font-size:1rem; font-weight:800; margin-bottom:0.2rem; }
+.cs-sheet p.sub { font-size:0.8rem; color:var(--ink3); margin-bottom:0.9rem; }
+.cs-sheet .lbl { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--ink4); margin:0.8rem 0 0.4rem; }
+.cs-sheet .chips { display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.45rem; }
+.cs-sheet .row { display:flex; gap:0.5rem; justify-content:flex-end; margin-top:1.1rem; }
+.cs-sheet-thumbs { display:flex; gap:0.3rem; overflow-x:auto; margin-bottom:0.4rem; }
+.cs-sheet-thumbs img { width:44px; height:44px; object-fit:cover; border-radius:7px; flex-shrink:0; }
+.cs-select-bar .btn { white-space:nowrap; }
+.cs-select-bar { flex-wrap:nowrap !important; width:max-content; gap:0.35rem !important; }
+.cs-sheet .form-input { width:100%; box-sizing:border-box; }
+.cs-selecting-page .cs-fab { display:none !important; }
+@media (max-width: 768px) {
+  .cs-detail-head { padding:0.7rem 0.9rem; flex-wrap:nowrap; }
+  .cs-detail-actions .cs-add-desk { display:none; }
+  .cs-fbar { padding:0.55rem 0.9rem; }
+  .cs-fpanel { padding:0.4rem 0.9rem 0.8rem; }
+  .cs-fgroup { flex-direction:column; gap:0.3rem; }
+  .cs-fgroup-l { width:auto; padding-top:0; }
+  .cs-images-wrap { padding:0.75rem 0.75rem 9rem; }
+  .cs-masonry { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.55rem; }
+  .cs-img-card .cs-tick-wrap { opacity:1; }
+  .cs-fab { display:flex; position:fixed; left:50%; transform:translateX(-50%); bottom:calc(76px + env(safe-area-inset-bottom)); z-index:140; align-items:center; gap:0.5rem; background:#6366f1; color:white; border:none; border-radius:999px; padding:0.85rem 1.5rem; font:inherit; font-size:0.95rem; font-weight:800; box-shadow:0 10px 28px rgba(99,102,241,0.45); cursor:pointer; }
+  .cs-select-bar { bottom:calc(76px + env(safe-area-inset-bottom)) !important; max-width:calc(100vw - 1rem); justify-content:center; padding:0.5rem 0.6rem !important; }
+  .cs-select-bar .cs-select-bar-text { font-size:0.72rem; white-space:nowrap; }
+  .cs-select-bar .btn { padding:0.35rem 0.5rem; font-size:0.74rem; }
+  .cs-sheet-bg { align-items:flex-end; padding:0; }
+  .cs-sheet { border-radius:18px 18px 0 0; max-width:none; padding-bottom:calc(1.2rem + env(safe-area-inset-bottom)); }
+  .cs-edit-split { grid-template-columns:1fr; }
+  .cs-edit-preview { min-height:0; max-height:38vh; }
+  .cs-edit-preview img { max-height:38vh; }
+}
 /* ── PHONE LAYOUT (only applies under 768px wide; desktop unchanged) ── */
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; }
@@ -1233,6 +1302,7 @@ input, select, textarea { font-family: inherit; }
     </div>
     </div>
     <div class="cs-edit-foot">
+      <button class="btn btn-ghost" style="color:#b91c1c;margin-right:auto;" onclick="csEditDelete()">&#128465; Delete</button>
       <button class="btn btn-ghost" onclick="csEditClose()">Cancel</button>
       <button class="btn btn-primary" onclick="csEditSave()">Save</button>
     </div>
@@ -4979,27 +5049,31 @@ function renderCompShopDetail(mc){
   var dateStr=shop.trip_date?new Date(shop.trip_date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
   var total=G.compImages.length;
 
-  // Sticky header: back + title on the left, actions on the right
+  // Header: back, title, Add photos + "⋯" menu
   var head=document.createElement('div');
   head.className='cs-detail-head';
-  head.innerHTML='<div class="cs-detail-title-wrap">'
-    +'<button class="pack-back-btn" onclick="backToCompShops()">&#8592; All trips</button>'
-    +'<div style="min-width:0;"><div class="cs-detail-title">'+shop.name+'</div>'
-    +'<div class="cs-detail-sub">'+[shop.location?'&#128205; '+shop.location:'',dateStr,total+' photo'+(total!==1?'s':'')].filter(Boolean).join(' &bull; ')+'</div></div></div>'
+  head.innerHTML='<div class="cs-detail-title-wrap" style="flex:1;min-width:0;">'
+    +'<button class="cs-back" onclick="backToCompShops()" title="All trips">&#8249;</button>'
+    +'<div style="min-width:0;"><div class="cs-detail-title">'+msgEsc(shop.name)+'</div>'
+    +'<div class="cs-detail-sub">'+[shop.location?'&#128205; '+msgEsc(shop.location):'',dateStr,total+' photo'+(total!==1?'s':'')].filter(Boolean).join(' &bull; ')+'</div></div></div>'
     +'<div class="cs-detail-actions">'
-    +'<button class="btn btn-primary btn-sm" onclick="document.getElementById(\'cs-file-inp\').click()">+ Add photos</button>'
-    +(total?'<button class="btn btn-ghost btn-sm" onclick="exportCompShopPDF()">&#128196; Export PDF</button>':'')
-    +'<button class="btn btn-ghost btn-sm" style="color:#b91c1c;" onclick="deleteCompShop(\''+shop.id+'\')">Delete trip</button>'
-    +'</div>'
+    +'<button class="btn btn-primary btn-sm cs-add-desk" onclick="csPickPhotos()">&#128247; Add photos</button>'
+    +'<div class="cs-more"><button class="cs-more-btn" onclick="csToggleMore(event)" title="More">&#8943;</button>'
+    +(G._csMore?'<div class="cs-more-menu" onclick="event.stopPropagation()">'
+      +(total?'<button onclick="G._csMore=false;exportCompShopPDF()">&#128196; Export PDF</button>':'')
+      +'<button class="danger" onclick="G._csMore=false;deleteCompShop(\''+shop.id+'\')">&#128465; Delete trip</button></div>':'')
+    +'</div></div>'
     +'<input type="file" id="cs-file-inp" multiple accept="image/*" style="display:none" onchange="csHandleFiles(event)">';
   mc.appendChild(head);
 
-  // Filters — only fields that have values on this trip
+  // Filters: one button that opens chips, only for fields used on this trip
   var uniq=function(k){ return [...new Set(G.compImages.map(function(i){return i[k]||'';}).filter(Boolean))].sort(); };
   var f=G.compFilters;
-  var defs=[['store','All stores',uniq('store')],['category','All categories',uniq('category'),'cat'],['colour','All colours',uniq('colour')],['type','All types',uniq('type')],['theme','All themes',uniq('theme')]];
-  var flagOpts=[['reference','Keep for Reference'],['supplier','Send to Supplier'],['designer','Brief Designer'],['inrange','In Range'],['noaction','No Further Action']];
   var monthsUsed=uniq('visit_month');
+  var monthLabel=function(k){ var p=k.split('-'); return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'short',year:'numeric'}); };
+  var groups=[['store','Store',uniq('store')],['cat','Category',uniq('category')],['colour','Colour',uniq('colour')],['type','Type',uniq('type')],['theme','Theme',uniq('theme')],
+    ['flag','Action',Object.keys(FLAG_LABELS).filter(function(k){ return G.compImages.some(function(i){ return (i.action_flag||'reference')===k; }); }),function(k){return FLAG_LABELS[k];}],
+    ['imgMonth','Month',monthsUsed,monthLabel]];
   var show=G.compImages.filter(function(img){
     if(f.store && img.store!==f.store) return false;
     if(f.flag && (img.action_flag||'reference')!==f.flag) return false;
@@ -5010,43 +5084,54 @@ function renderCompShopDetail(mc){
     if(f.imgMonth && (img.visit_month||'')!==f.imgMonth) return false;
     return true;
   });
-  var anyF=f.store||f.flag||f.cat||f.colour||f.type||f.theme||f.imgMonth;
+  var nF=['store','flag','cat','colour','type','theme','imgMonth'].filter(function(k){return f[k];}).length;
   if(total){
-    var bar=document.createElement('div'); bar.className='cs-filters-bar';
-    var html='';
-    defs.forEach(function(d){
-      var key=d[3]||d[0]; if(!d[2].length) return;
-      html+='<select class="cs-filter-sel" onchange="G.compFilters.'+key+'=this.value;renderMainContent()"><option value="">'+d[1]+'</option>'
-        +d[2].map(function(v){return '<option value="'+v.replace(/"/g,'&quot;')+'"'+(f[key]===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select>';
-    });
-    html+='<select class="cs-filter-sel" onchange="G.compFilters.flag=this.value;renderMainContent()"><option value="">All actions</option>'
-      +flagOpts.map(function(o){return '<option value="'+o[0]+'"'+(f.flag===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';
-    if(monthsUsed.length) html+='<select class="cs-filter-sel" onchange="G.compFilters.imgMonth=this.value;renderMainContent()"><option value="">All months</option>'
-      +monthsUsed.map(function(k){ var p=k.split('-'); var l=new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'}); return '<option value="'+k+'"'+(f.imgMonth===k?' selected':'')+'>'+l+'</option>';}).join('')+'</select>';
-    if(anyF) html+='<button class="btn btn-ghost btn-sm" onclick="csDetailClearFilters()">&#10005; Clear</button>';
-    html+='<span class="cs-count">'+(anyF?'Showing '+show.length+' of '+total:total+' photo'+(total!==1?'s':''))+'</span>';
-    bar.innerHTML=html;
+    var bar=document.createElement('div'); bar.className='cs-fbar';
+    bar.innerHTML='<button class="cs-fbtn'+(nF?' on':'')+'" onclick="G._csFilterOpen=!G._csFilterOpen;renderMainContent()">Filter'+(nF?' ('+nF+')':'')+' '+(G._csFilterOpen?'&#9652;':'&#9662;')+'</button>'
+      +(nF?'<button class="filter-clear" onclick="csDetailClearFilters()">&#10005; Clear</button>':'')
+      +'<span class="cs-count">'+(nF?'Showing '+show.length+' of '+total:total+' photo'+(total!==1?'s':''))+'</span>';
     mc.appendChild(bar);
+    if(G._csFilterOpen){
+      var fp=document.createElement('div'); fp.className='cs-fpanel';
+      var h='';
+      groups.forEach(function(g){
+        if(!g[2].length) return;
+        var lab=g[3]||function(v){return v;};
+        h+='<div class="cs-fgroup"><div class="cs-fgroup-l">'+g[1]+'</div><div class="cs-fchips">'
+          +'<button class="filter-chip'+(!f[g[0]]?' active':'')+'" data-k="'+g[0]+'" data-v="">All</button>'
+          +g[2].map(function(v){ return '<button class="filter-chip'+(f[g[0]]===v?' active':'')+'" data-k="'+g[0]+'" data-v="'+msgEsc(v)+'">'+msgEsc(lab(v))+'</button>'; }).join('')
+          +'</div></div>';
+      });
+      fp.innerHTML=h;
+      fp.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=function(){ G.compFilters[b.dataset.k]=b.dataset.v; renderMainContent(); }; });
+      mc.appendChild(fp);
+    }
   }
 
   // Floating selection bar
   var selectBar=document.createElement('div');
   selectBar.className='cs-select-bar'; selectBar.id='cs-select-bar'; selectBar.style.display='none';
   selectBar.innerHTML='<span class="cs-select-bar-text" id="cs-select-count">0 selected</span>'
-    +'<button class="btn btn-primary btn-sm" onclick="exportSelectedPDF()">&#128196; Export selected</button>'
-    +'<button class="btn btn-ghost btn-sm" onclick="clearSelection()">Clear</button>';
+    +'<button class="btn btn-ghost btn-sm" onclick="csOpenTagSheet(G._csSelected.slice(),false)">&#127991; Tag</button>'
+    +'<button class="btn btn-ghost btn-sm" onclick="csOpenActionSheet()">&#9873; Action</button>'
+    +'<button class="btn btn-ghost btn-sm" onclick="exportSelectedPDF()">&#128196; PDF</button>'
+    +'<button class="btn btn-ghost btn-sm" style="color:#b91c1c;" onclick="csDeleteSelected()">&#128465;</button>'
+    +'<button class="btn btn-ghost btn-sm" onclick="clearSelection()">&#10005;</button>';
   mc.appendChild(selectBar);
 
   var imagesWrap=document.createElement('div');
   imagesWrap.className='cs-images-wrap'+((G._csSelected||[]).length?' cs-selecting':'');
   imagesWrap.id='cs-images-wrap';
   mc.appendChild(imagesWrap);
+  if(G._csUploads&&G._csUploads.length){ var tray=document.createElement('div'); tray.id='cs-tray-wrap'; imagesWrap.appendChild(tray); csDrawTray(); }
+  var fab=document.createElement('button'); fab.className='cs-fab'; fab.innerHTML='&#128247; Add photos'; fab.onclick=csPickPhotos; mc.appendChild(fab);
 
-  if(!total){
+  if(!total&&!(G._csUploads&&G._csUploads.length)){
     // Empty trip: the drop zone is the main call to action
     imagesWrap.innerHTML='<div class="cs-drop-zone" id="cs-drop-zone" onclick="document.getElementById(\'cs-file-inp\').click()">'
       +'<div style="font-size:2rem;">&#128247;</div>'
       +'<p><strong>Drop photos here</strong> or click to browse &bull; add several at once &bull; Ctrl+V to paste</p></div>';
+  } else if(!total){
   } else if(show.length){
     var grid=document.createElement('div'); grid.className='cs-masonry';
     show.forEach(function(img){ grid.appendChild(buildCompImageCard(img)); });
@@ -5076,64 +5161,125 @@ function buildCompImageCard(img){
   card.className='cs-img-card';
   card.dataset.imgid=img.id;
   var flag=img.action_flag||'reference';
-  var tags=[img.category,img.colour,img.type,img.fabric,img.theme].filter(Boolean).join(' &bull; ');
   if((G._csSelected||[]).indexOf(img.id)>=0) card.classList.add('selected');
-  card.innerHTML='<div class="cs-tick-wrap"><div class="cs-tick" data-imgid="'+img.id+'" onclick="toggleCsSelect(event,this.dataset.imgid)" title="Select for PDF"><span class="cs-tick-check">&#10003;</span></div></div>'
+  card.innerHTML='<div class="cs-tick-wrap"><div class="cs-tick" data-imgid="'+img.id+'" onclick="toggleCsSelect(event,this.dataset.imgid)" title="Select"><span class="cs-tick-check">&#10003;</span></div></div>'
     +'<span class="cs-flag '+flag+' cs-flag-on-img">'+(FLAG_LABELS[flag]||'Reference')+'</span>'
-    +'<div class="cs-img-card-img-wrap" onclick="csEditOpen(\''+img.id+'\')" title="Open">'+(img.image_data?'<img src="'+imgThumb(img.image_data,480)+'" loading="lazy">':'')+'</div>'
-    +'<div class="cs-img-body">'
-    +'<div class="cs-img-head"><div class="cs-img-store">'+(img.store||'<span style="color:var(--ink4);font-weight:600;">No store</span>')+'</div>'+(img.price?'<div class="cs-img-price">'+img.price+'</div>':'')+'</div>'
-    +(tags?'<div class="cs-img-tags">'+tags+'</div>':'')
-    +(img.notes?'<div class="cs-img-notes">'+img.notes+'</div>':'')
-    +'<div class="cs-img-actions">'
-    +'<button class="cs-edit-btn" onclick="csEditOpen(\''+img.id+'\')">&#9999; Edit</button>'
-    +'<button class="cs-del-btn" onclick="csDeleteImage(\''+img.id+'\')" title="Delete photo">&#128465;</button>'
-    +'</div></div>';
+    +'<div class="cs-img-card-img-wrap" onclick="csCardTap(event,\''+img.id+'\')" title="Open">'+(img.image_data?'<img src="'+imgThumb(img.image_data,480)+'" loading="lazy">':'')+'</div>'
+    +'<div class="cs-img-body" onclick="csCardTap(event,\''+img.id+'\')" style="cursor:pointer;">'
+    +'<div class="cs-img-head"><div class="cs-img-store">'+(img.store?msgEsc(img.store):'<span style="color:var(--ink4);font-weight:600;">No store</span>')+'</div>'+(img.price?'<div class="cs-img-price">'+msgEsc(img.price)+'</div>':'')+'</div>'
+    +(img.category?'<div class="cs-img-cat">'+msgEsc(img.category)+'</div>':'')
+    +'</div>';
   return card;
 }
+// While picking photos, tapping a card toggles it; otherwise it opens the photo
+function csCardTap(e,id){ if((G._csSelected||[]).length) toggleCsSelect(e,id); else csEditOpen(id); }
 
 // ── Upload flow ───────────────────────────────────────────────────────────────
 function csDropFiles(e){ e.preventDefault(); document.getElementById('cs-drop-zone').classList.remove('drag'); csProcessFiles(e.dataTransfer.files); }
 function csHandleFiles(e){ csProcessFiles(e.target.files); e.target.value=''; }
 
-async function csProcessFiles(files){
-  var shop = G.activeCompShop; if(!shop) return;
-  var arr = Array.from(files).filter(function(f){ return f.type.startsWith('image/'); });
-  if(!arr.length) return;
+function csPickPhotos(){ var i=document.getElementById('cs-file-inp'); if(i) i.click(); }
+function csToggleMore(e){ e.stopPropagation(); G._csMore=!G._csMore; renderMainContent(); }
+document.addEventListener('click',function(){ if(G&&G._csMore){ G._csMore=false; if(G.view==='compshop') renderMainContent(); } });
 
-  // Show uploading indicator
-  var msg = '&#8987; Uploading '+arr.length+' photo'+(arr.length!==1?'s':'')+'…';
-  var zone = document.getElementById('cs-drop-zone');
-  if(zone) zone.innerHTML = '<div class="cs-uploading">'+msg+'</div>';
-  else { var iw=document.getElementById('cs-images-wrap'); if(iw){ var st=document.createElement('div'); st.className='cs-upload-status'; st.innerHTML=msg; iw.insertBefore(st, iw.firstChild); } }
-
-  var compressed = [];
-  var done = 0;
-  await new Promise(function(resolve){
-    arr.forEach(function(file, i){
-      compressImage(file, 1200, 0.75, function(dataUrl){
-        compressed[i] = { imageData: dataUrl, store:'', notes:'', actionFlag:'reference', sortOrder: G.compImages.length + i };
-        done++;
-        if(done === arr.length) resolve();
-      });
-    });
-  });
-
-  var r = await api('POST', '/comp-shops/'+shop.id+'/images', { images: compressed });
-  if(r){
-    toast(arr.length+' image'+(arr.length!==1?'s':'')+' uploaded','success');
-    // Reload images
-    var res = await api('GET', '/comp-shops/'+shop.id+'/images');
-    G.compImages = (res && res.images) ? res.images : [];
-    // Update count in shop list
-    var s = G.compShops.find(function(x){return x.id===shop.id;});
-    if(s) s.image_count = G.compImages.length;
-    renderMainContent();
-  } else {
-    toast('Upload failed — please try again','error');
-    renderMainContent();
-  }
+// Upload: thumbnails with progress, sent a few at a time, failures can be retried
+G._csUploads=[];
+function csDrawTray(){
+  var w=document.getElementById('cs-tray-wrap'); if(!w) return;
+  var ups=G._csUploads||[]; if(!ups.length){ w.innerHTML=''; return; }
+  var done=ups.filter(function(u){return u.status==='done';}).length, failed=ups.filter(function(u){return u.status==='failed';}).length;
+  var busy=ups.length-done-failed;
+  w.innerHTML='<div class="cs-tray-head">'+(busy?'Uploading '+(done+1>ups.length?ups.length:done+1)+' of '+ups.length+'…':(failed?failed+' didn’t upload':'All '+ups.length+' uploaded'))
+    +(failed&&!busy?'<button class="btn btn-primary btn-sm" onclick="csRetryFailed()">Retry</button><button class="btn btn-ghost btn-sm" onclick="csDismissFailed()">Dismiss</button>':'')+'</div>'
+    +'<div class="cs-tray">'+ups.map(function(u){ return '<div class="cs-tray-item '+u.status+'">'+(u.thumb?'<img src="'+u.thumb+'">':'')+'<div class="st">'+(u.status==='done'?'&#10003;':u.status==='failed'?'Failed':u.status==='uploading'?'…':'')+'</div></div>'; }).join('')+'</div>';
 }
+function csCompress(file){ return new Promise(function(ok){ compressImage(file,1200,0.75,function(d){ ok(d); }); }); }
+async function csProcessFiles(files){
+  var shop=G.activeCompShop; if(!shop) return;
+  var arr=Array.from(files||[]).filter(function(f){ return f.type.startsWith('image/'); });
+  if(!arr.length) return;
+  var batch=[];
+  for(var i=0;i<arr.length;i++){ var u={key:'u'+Date.now()+'-'+i,status:'waiting',data:null,thumb:null}; batch.push(u); G._csUploads.push(u); }
+  if(!document.getElementById('cs-tray-wrap')) renderMainContent(); else csDrawTray();
+  for(var j=0;j<arr.length;j++){ batch[j].data=await csCompress(arr[j]); batch[j].thumb=batch[j].data; csDrawTray(); }
+  await csUploadItems(batch);
+}
+async function csUploadItems(items){
+  var shop=G.activeCompShop; if(!shop) return;
+  var before=G.compImages.map(function(x){return x.id;});
+  for(var i=0;i<items.length;i+=3){
+    var chunk=items.slice(i,i+3);
+    chunk.forEach(function(u){ u.status='uploading'; }); csDrawTray();
+    var r=await api('POST','/comp-shops/'+shop.id+'/images',{images:chunk.map(function(u,k){ return {imageData:u.data,store:'',notes:'',actionFlag:'reference',sortOrder:G.compImages.length+i+k}; })});
+    chunk.forEach(function(u){ u.status=r?'done':'failed'; }); csDrawTray();
+  }
+  var res=await api('GET','/comp-shops/'+shop.id+'/images');
+  if(res&&res.images){ G.compImages=res.images; var s=G.compShops.find(function(x){return x.id===shop.id;}); if(s) s.image_count=G.compImages.length; }
+  var newIds=G.compImages.map(function(x){return x.id;}).filter(function(id){ return before.indexOf(id)<0; });
+  var failed=G._csUploads.filter(function(u){return u.status==='failed';});
+  if(!failed.length) G._csUploads=[];
+  else G._csUploads=failed;
+  renderMainContent();
+  if(newIds.length){ csOpenTagSheet(newIds,true); }
+  else if(failed.length) toast('Some photos didn’t upload — tap Retry','error');
+}
+function csRetryFailed(){ var f=G._csUploads.filter(function(u){return u.status==='failed';}); f.forEach(function(u){u.status='waiting';}); csUploadItems(f); }
+function csDismissFailed(){ G._csUploads=[]; renderMainContent(); }
+
+// Quick tag: store (+ optional category) for a batch of photos
+function csSheet(html){ csCloseSheet(); var bg=document.createElement('div'); bg.className='cs-sheet-bg'; bg.id='cs-sheet-bg'; bg.onclick=function(e){ if(e.target===bg) csCloseSheet(); }; bg.innerHTML='<div class="cs-sheet">'+html+'</div>'; document.body.appendChild(bg); return bg; }
+function csCloseSheet(){ var b=document.getElementById('cs-sheet-bg'); if(b) b.remove(); }
+function csOpenTagSheet(ids, fresh){
+  ids=(ids||[]).filter(Boolean); if(!ids.length) return;
+  var imgs=G.compImages.filter(function(x){ return ids.indexOf(x.id)>=0; });
+  var uniqAll=function(k){ return [...new Set(G.compImages.map(function(i){return i[k]||'';}).filter(Boolean))].sort(); };
+  var stores=uniqAll('store'), cats=uniqAll('category');
+  var bg=csSheet('<h3>'+(fresh?'Which store were these from?':'Tag '+ids.length+' photo'+(ids.length!==1?'s':''))+'</h3>'
+    +'<p class="sub">'+(fresh?ids.length+' new photo'+(ids.length!==1?'s':'')+' — tag them all in one go, or skip and do it later.':'Applies to every selected photo. Leave a box empty to keep what’s there.')+'</p>'
+    +'<div class="cs-sheet-thumbs">'+imgs.slice(0,12).map(function(x){ return x.image_data?'<img src="'+imgThumb(x.image_data,160)+'">':''; }).join('')+'</div>'
+    +'<div class="lbl">Store</div>'+(stores.length?'<div class="chips" id="cst-stores">'+stores.map(function(v){ return '<button class="filter-chip" data-v="'+msgEsc(v)+'">'+msgEsc(v)+'</button>'; }).join('')+'</div>':'')
+    +'<input class="form-input" id="cst-store" placeholder="'+(stores.length?'Or type a new store':'e.g. Primark, Zara, H&M')+'">'
+    +'<div class="lbl">Category <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div>'+(cats.length?'<div class="chips" id="cst-cats">'+cats.map(function(v){ return '<button class="filter-chip" data-v="'+msgEsc(v)+'">'+msgEsc(v)+'</button>'; }).join('')+'</div>':'')
+    +'<input class="form-input" id="cst-cat" placeholder="'+(cats.length?'Or type a new category':'e.g. Shorts, Swim, Tees')+'">'
+    +'<div class="row"><button class="btn btn-ghost" id="cst-skip">'+(fresh?'Skip':'Cancel')+'</button><button class="btn btn-primary" id="cst-save">Save</button></div>');
+  var pick=function(wrapId,inpId){ var w=bg.querySelector('#'+wrapId); if(!w) return; w.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=function(){ w.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); bg.querySelector('#'+inpId).value=b.dataset.v; }; }); bg.querySelector('#'+inpId).addEventListener('input',function(){ w.querySelectorAll('.filter-chip').forEach(function(x){ x.classList.toggle('active', x.dataset.v===this.value); },this); }); };
+  pick('cst-stores','cst-store'); pick('cst-cats','cst-cat');
+  bg.querySelector('#cst-skip').onclick=csCloseSheet;
+  bg.querySelector('#cst-save').onclick=async function(){
+    var st=bg.querySelector('#cst-store').value.trim(), ca=bg.querySelector('#cst-cat').value.trim();
+    if(!st&&!ca){ csCloseSheet(); return; }
+    var body={}; if(st) body.store=st; if(ca) body.category=ca;
+    this.disabled=true; this.textContent='Saving…';
+    var ok=0; await Promise.all(ids.map(function(id){ return api('PUT','/comp-shop-images/'+id,body).then(function(r){ if(r){ ok++; var im=G.compImages.find(function(x){return x.id===id;}); if(im){ if(st) im.store=st; if(ca) im.category=ca; } } }); }));
+    csCloseSheet(); toast(ok===ids.length?'Tagged '+ok+' photo'+(ok!==1?'s':''):'Tagged '+ok+' of '+ids.length+' — try the rest again',ok===ids.length?'success':'error');
+    renderMainContent();
+  };
+  setTimeout(function(){ var i=bg.querySelector('#cst-store'); if(i&&window.innerWidth>768) i.focus(); },50);
+}
+function csOpenActionSheet(){
+  var ids=(G._csSelected||[]).slice(); if(!ids.length) return;
+  var bg=csSheet('<h3>Set action</h3><p class="sub">For '+ids.length+' selected photo'+(ids.length!==1?'s':'')+'.</p><div class="chips">'
+    +Object.keys(FLAG_LABELS).map(function(k){ return '<button class="filter-chip" data-v="'+k+'">'+FLAG_LABELS[k]+'</button>'; }).join('')+'</div><div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button></div>');
+  bg.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=async function(){
+    var k=b.dataset.v; var ok=0;
+    await Promise.all(ids.map(function(id){ return api('PUT','/comp-shop-images/'+id,{actionFlag:k}).then(function(r){ if(r){ ok++; var im=G.compImages.find(function(x){return x.id===id;}); if(im) im.action_flag=k; } }); }));
+    csCloseSheet(); toast('Updated '+ok+' photo'+(ok!==1?'s':''),ok===ids.length?'success':'error'); renderMainContent();
+  }; });
+}
+async function csDeleteSelected(){
+  var ids=(G._csSelected||[]).slice(); if(!ids.length) return;
+  if(!confirm('Delete '+ids.length+' photo'+(ids.length!==1?'s':'')+'? This can’t be undone.')) return;
+  var gone=[]; await Promise.all(ids.map(function(id){ return api('DELETE','/comp-shop-images/'+id).then(function(r){ if(r) gone.push(id); }); }));
+  G.compImages=G.compImages.filter(function(x){ return gone.indexOf(x.id)<0; });
+  G._csSelected=[]; var s=G.compShops.find(function(x){return x.id===G.activeCompShop.id;}); if(s) s.image_count=G.compImages.length;
+  toast('Deleted '+gone.length+' photo'+(gone.length!==1?'s':''),gone.length===ids.length?'success':'error'); renderMainContent();
+}
+async function csEditDelete(){ var id=_csEditId; if(!id) return; if(!confirm('Delete this photo?')) return;
+  var r=await api('DELETE','/comp-shop-images/'+id);
+  if(r){ G.compImages=G.compImages.filter(function(i){return i.id!==id;}); var s=G.compShops.find(function(x){return x.id===G.activeCompShop.id;}); if(s) s.image_count=G.compImages.length; csEditClose(); toast('Photo deleted'); renderMainContent(); }
+  else toast('Delete failed','error'); }
+window.csPickPhotos=csPickPhotos; window.csToggleMore=csToggleMore; window.csRetryFailed=csRetryFailed; window.csDismissFailed=csDismissFailed;
+window.csOpenTagSheet=csOpenTagSheet; window.csOpenActionSheet=csOpenActionSheet; window.csDeleteSelected=csDeleteSelected; window.csCloseSheet=csCloseSheet; window.csEditDelete=csEditDelete; window.csCardTap=csCardTap;
 
 // ── Edit image ────────────────────────────────────────────────────────────────
 function csEditOpen(imgId){
@@ -5221,6 +5367,7 @@ window.csDetailClearFilters=csDetailClearFilters;
 function csListClearMonth(){ G.compFilters.month=''; renderMainContent(); }
 window.csListClearMonth=csListClearMonth;
 function backToCompShops(){
+  document.body.classList.remove('cs-selecting-page'); G._csFilterOpen=false; G._csMore=false;
   G._csSelected = []; G.activeCompShop = null; G.compImages = []; G.compFilters = {store:'',flag:'',cat:'',colour:''};
   renderMainContent();
 }
@@ -5279,6 +5426,7 @@ function updateSelectionBar(){
   if(!bar) return;
   var n = (G._csSelected||[]).length;
   bar.style.display = n > 0 ? 'flex' : 'none';
+  document.body.classList.toggle('cs-selecting-page', n>0);
   if(count) count.textContent = n + ' selected';
 }
 
