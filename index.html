@@ -991,7 +991,9 @@ input, select, textarea { font-family: inherit; }
   /* Filter bar */
   .view-toggle { margin-left: 0; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
   .view-btn { white-space: nowrap; }
-  .facet-panel { max-width: calc(100vw - 2rem); }
+  /* Filter dropdowns open full width under the bar, never off the right edge */
+  .facet { position: static; }
+  .facet-panel { left: 0.75rem; right: 0.75rem; top: auto; margin-top: 6px; max-width: none; min-width: 0; }
   /* Pipeline: swipe sideways through stages */
   .kb { overflow-x: auto; scroll-snap-type: x mandatory; height: calc(100vh - 230px); -webkit-overflow-scrolling: touch; }
   .kb-col { flex: 0 0 72vw; scroll-snap-align: start; }
