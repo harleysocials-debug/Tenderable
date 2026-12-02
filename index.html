@@ -411,15 +411,27 @@ input, select, textarea { font-family: inherit; }
 .add-row-btn:hover { border-color: #6366f1; color: #6366f1; background: #eef2ff; }
 
 /* Stage progress bar */
-.stage-progress { display: flex; gap: 0; margin-bottom: 1.5rem; }
+.stage-head { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem; }
+.stage-head .lbl { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color: var(--ink4); }
+.save-state { font-size:0.72rem; font-weight:700; white-space:nowrap; }
+.save-state.saving { color: var(--ink4); }
+.save-state.saved { color:#059669; }
+.save-state.failed { color:#b91c1c; }
+.stage-progress { display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.6rem; }
 .stage-step {
-  flex: 1; padding: 0.5rem 0.25rem; text-align: center; font-size: 0.65rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer;
-  background: var(--line2); color: var(--ink4); transition: all 0.15s;
-  border-right: 1px solid var(--line);
+  padding: 0.5rem 0.8rem; text-align:center; font-size:0.75rem; font-weight:700; cursor:pointer;
+  background: var(--line2); color: var(--ink3); border:1.5px solid transparent; border-radius:999px;
+  transition: all 0.15s; user-select:none; -webkit-tap-highlight-color: transparent;
 }
-.stage-step:first-child { border-radius: 9px 0 0 9px; }
-.stage-step:last-child { border-radius: 0 9px 9px 0; border-right: none; }
+.stage-step:hover { border-color: var(--line); color: var(--ink); }
+.stage-step.on { border-color: currentColor; box-shadow: 0 1px 4px rgba(12,15,20,0.08); }
+.stage-step.on::before { content:'\2713  '; }
+.stage-all { font-size:0.75rem; font-weight:700; color:#4f46e5; background:#eef2ff; border:none; border-radius:8px; padding:0.45rem 0.7rem; margin-bottom:1.4rem; cursor:pointer; }
+.prod-wrap { background: var(--line2); border-radius:10px; }
+.prod-wrap .detail-product-row { background: transparent; }
+.prod-stage-btn { font-size:0.72rem; font-weight:700; padding:0.35rem 0.65rem; border-radius:999px; background:white; border:1.5px solid currentColor; cursor:pointer; white-space:nowrap; font-family:inherit; }
+.prod-stage-picker { display:flex; flex-wrap:wrap; gap:0.35rem; padding:0 0.75rem 0.75rem; }
+.prod-stage-picker .stage-step { background:white; font-size:0.72rem; padding:0.45rem 0.7rem; }
 .stage-step.on.inspiration { background: #eef2ff; color: #6366f1; }
 .stage-step.on.development { background: var(--dev-bg); color: #b45309; }
 .stage-step.on.sampling    { background: var(--sampling-bg); color: #0891b2; }
@@ -549,6 +561,17 @@ input, select, textarea { font-family: inherit; }
   .form-grid { grid-template-columns: 1fr; }
   .product-row-fields { grid-template-columns: 1fr 1fr; }
   .tenders-grid { padding: 1rem; grid-template-columns: 1fr; }
+  /* Phone: keep the top bar within the screen */
+  .topbar-user { display: none; }
+  .topbar-right { gap: 0.4rem; }
+  .topbar-new { font-size: 0 !important; padding: 0.45rem 0.7rem !important; }
+  .topbar-new::before { content: '+ New'; font-size: 0.8rem; }
+  .msg-btn { font-size: 0 !important; padding: 0.45rem 0.6rem !important; gap: 0.2rem !important; }
+  .msg-btn::before { content: '\1F4AC'; font-size: 0.9rem; }
+  .msg-btn .msg-badge { font-size: 0.65rem; }
+  .logout-btn { padding: 0.45rem 0.6rem; font-size: 0.75rem; }
+  .detail-panel { width: 100vw; }
+  .detail-head, .detail-body { padding-left: 1.1rem; padding-right: 1.1rem; }
 }
 @media (max-width: 420px) {
   .card-grid { grid-template-columns: repeat(2,1fr); gap: 0.5rem; }
@@ -945,6 +968,42 @@ input, select, textarea { font-family: inherit; }
 .toast.show { transform: translateY(0); opacity: 1; }
 .toast.success { background: #059669; }
 .toast.error { background: #dc2626; }
+
+/* ── PHONE LAYOUT (only applies under 768px wide; desktop unchanged) ── */
+@media (max-width: 768px) {
+  html, body { overflow-x: hidden; }
+  input, select, textarea { font-size: 16px !important; } /* stops iPhone zooming in on tap */
+  .topbar { gap: 0.5rem; }
+  .topbar-logo { font-size: 1.05rem; flex-shrink: 0; }
+  .brand-switch { margin-left: 0; padding: 0.3rem 0.6rem; max-width: 34vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .brand-switch span { display: none; }
+  .brand-switch::after { content: ' \21C5'; color: var(--ink4); }
+  .topbar-right button { white-space: nowrap; }
+  .logout-btn { font-size: 0 !important; padding: 0.45rem 0.55rem !important; }
+  .logout-btn::before { content: '\21AA'; font-size: 0.95rem; }
+  /* Bottom tab bar so Range Board / Comp Shop / Admin are reachable */
+  .topbar-nav:not(:empty) { display: flex !important; position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+    background: rgba(255,255,255,0.97); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+    padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom)); gap: 0.25rem; justify-content: space-around; }
+  .topbar-nav .nav-btn { flex: 1; padding: 0.6rem 0.3rem; font-size: 0.8rem; border-radius: 10px; }
+  .main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .brief-bar { bottom: calc(72px + env(safe-area-inset-bottom)); max-width: calc(100vw - 1rem); flex-wrap: wrap; justify-content: center; }
+  /* Filter bar */
+  .view-toggle { margin-left: 0; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .view-btn { white-space: nowrap; }
+  .facet-panel { max-width: calc(100vw - 2rem); }
+  /* Pipeline: swipe sideways through stages */
+  .kb { overflow-x: auto; scroll-snap-type: x mandatory; height: calc(100vh - 230px); -webkit-overflow-scrolling: touch; }
+  .kb-col { flex: 0 0 72vw; scroll-snap-align: start; }
+  /* Comp Shop */
+  .cs-list-tools { width: 100%; }
+  .cs-search { flex: 1 1 100%; min-width: 0; }
+  /* Forms and pop-ups fill the screen */
+  .form-overlay { padding: 0.75rem 0.5rem; }
+  .form-sheet { border-radius: 16px; }
+  /* Bigger tap targets */
+  .filter-chip, .facet-btn { padding: 0.45rem 0.85rem; }
+}
 </style>
 </head>
 <body>
@@ -1947,11 +2006,11 @@ function openDetail(devId){
     var dId=devId; // capture for closure
     var pStageLbl=STAGE_LABELS[p.stage||'inspiration']||'Inspiration';
     var pStageCol={inspiration:'#6366f1',development:'#b45309',sampling:'#0891b2',rangeplan:'#059669',signedoff:'#7c3aed',ordersent:'#0369a1',stocked:'#166534',dropped:'#b91c1c'}[p.stage||'inspiration']||'#6366f1';
-    prodHtml+='<div class="detail-product-row">'
-      +'<div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:4px;">'
-      +'<select style="font-size:0.68rem;font-weight:700;padding:0.1rem 0.4rem;border-radius:10px;border:1px solid '+pStageCol+';color:'+pStageCol+';background:white;cursor:pointer;font-family:inherit;" onchange="window.setProdStage(this,\''+d.id+'\','+pIdx+')">';
-    STAGES.forEach(function(st){ prodHtml+='<option value="'+st+'"'+(( p.stage||'inspiration')===st?' selected':'')+'>'+STAGE_LABELS[st]+'</option>'; });
-    prodHtml+='</select></div>';
+    var pOpen=(window._stagePick===devId+'|'+pIdx);
+    prodHtml+='<div class="prod-wrap"><div class="detail-product-row">'
+      +'<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;">'
+      +'<button class="prod-stage-btn" style="color:'+pStageCol+';" onclick="toggleProdStagePick(\''+d.id+'\','+pIdx+')">'+pStageLbl+' '+(pOpen?'&#9652;':'&#9662;')+'</button>'
+      +'<span class="save-state" id="pss-'+pIdx+'"></span></div>';
     // Image
     if(p.image) prodHtml+='<img class="detail-product-img" src="'+p.image+'">';
     else prodHtml+='<div class="detail-product-img-ph">&#128247;</div>';
@@ -1961,17 +2020,28 @@ function openDetail(devId){
     prodHtml+='<div class="detail-product-sub">'+[p.seasonCode, p.department].filter(Boolean).join(' &bull; ')+(p.pantone?' <span style="font-size:0.65rem;background:#fdf4ff;color:#7e22ce;padding:0.1rem 0.35rem;border-radius:5px;font-weight:600;">'+p.pantone+'</span>':'')+'</div>';
     prodHtml+='</div>';
     prodHtml+='</div>';
+    if(pOpen){
+      prodHtml+='<div class="prod-stage-picker">';
+      STAGES.forEach(function(st){ var on=(p.stage||'inspiration')===st;
+        prodHtml+='<div class="stage-step'+(on?' on '+st:'')+'" onclick="setProdStage(\''+d.id+'\','+pIdx+',\''+st+'\')">'+STAGE_LABELS[st]+'</div>'; });
+      prodHtml+='</div>';
+    }
+    prodHtml+='</div>';
   });
   prodHtml+='</div>';
 
 
   // Stage progress
-  var stageBar='<div class="stage-progress">';
+  var stageBar='<div class="stage-head"><span class="lbl">Development stage &mdash; tap to change</span><span class="save-state" id="dev-stage-state"></span></div><div class="stage-progress">';
   STAGES.forEach(function(s){
     var on=(d.stage||'inspiration')===s;
     stageBar+='<div class="stage-step'+(on?' on '+s:'')+'" data-devid="'+devId+'" data-stage="'+s+'" onclick="quickSetStage(this.dataset.devid,this.dataset.stage)">'+STAGE_LABELS[s]+'</div>';
   });
   stageBar+='</div>';
+  var nProd=(d.products||[]).length, curStage=d.stage||'inspiration';
+  var allMatch=(d.products||[]).every(function(p){ return (p.stage||'inspiration')===curStage; });
+  if(nProd&&!allMatch) stageBar+='<button class="stage-all" onclick="setAllProdStages(\''+devId+'\')">Set all '+nProd+' style'+(nProd!==1?'s':'')+' to '+STAGE_LABELS[curStage]+'</button>';
+  else stageBar+='<div style="margin-bottom:1.4rem;"></div>';
 
   // Comments
   var commHtml='<div class="comment-thread">';
@@ -2026,15 +2096,51 @@ async function postComment(devId){
   }
 }
 
+function showSaveState(id, state){
+  var el=$(id); if(!el) return;
+  el.className='save-state '+state;
+  el.textContent=state==='saving'?'Saving…':state==='saved'?'Saved ✓':state==='failed'?'Not saved — try again':'';
+  if(state==='saved') setTimeout(function(){ var e2=$(id); if(e2&&e2.textContent==='Saved ✓') e2.textContent=''; },2500);
+}
+function keepScroll(fn){ var b=$('detail-panel'); var y=b?b.scrollTop:0; fn(); if(b) b.scrollTop=y; }
 async function quickSetStage(devId, stage){
   var d=G.devs.find(function(x){return x.id===devId;}); if(!d) return;
-  d.stage=stage; // update local state immediately
-  openDetail(devId);
-  renderMainContent();
+  var prev=d.stage; if((prev||'inspiration')===stage) return;
+  d.stage=stage;
+  keepScroll(function(){ openDetail(devId); }); renderMainContent();
+  showSaveState('dev-stage-state','saving');
   var r=await api('PUT','/developments/'+devId,{stage:stage});
-  if(!r) { toast('Stage update failed','error'); return; }
-  toast('Stage updated to '+STAGE_LABELS[stage],'success');
+  if(!r){ d.stage=prev; keepScroll(function(){ openDetail(devId); }); renderMainContent(); showSaveState('dev-stage-state','failed'); toast('Stage not saved — check your connection','error'); return; }
+  showSaveState('dev-stage-state','saved');
 }
+async function saveProducts(devId, prods, prevProds, stateId){
+  var d=G.devs.find(function(x){return x.id===devId;}); if(!d) return;
+  d.products=prods;
+  keepScroll(function(){ openDetail(devId); }); renderMainContent();
+  showSaveState(stateId,'saving');
+  var r=await api('PUT','/developments/'+devId,{products:prods});
+  if(!r){ d.products=prevProds; keepScroll(function(){ openDetail(devId); }); renderMainContent(); showSaveState(stateId,'failed'); toast('Stage not saved — check your connection','error'); return false; }
+  showSaveState(stateId,'saved'); return true;
+}
+function toggleProdStagePick(devId,pidx){
+  var k=devId+'|'+pidx; window._stagePick=(window._stagePick===k)?null:k;
+  keepScroll(function(){ openDetail(devId); });
+}
+async function setProdStage(devId, pidx, stage){
+  var d=G.devs.find(function(x){return x.id===devId;}); if(!d||!d.products||!d.products[pidx]) return;
+  window._stagePick=null;
+  if((d.products[pidx].stage||'inspiration')===stage){ keepScroll(function(){ openDetail(devId); }); return; }
+  var prev=d.products, prods=prev.map(function(p,i){ return i===pidx?Object.assign({},p,{stage:stage}):p; });
+  await saveProducts(devId, prods, prev, 'pss-'+pidx);
+}
+async function setAllProdStages(devId){
+  var d=G.devs.find(function(x){return x.id===devId;}); if(!d) return;
+  var st=d.stage||'inspiration', prev=d.products||[];
+  var prods=prev.map(function(p){ return Object.assign({},p,{stage:st}); });
+  window._stagePick=null;
+  await saveProducts(devId, prods, prev, 'dev-stage-state');
+}
+window.toggleProdStagePick=toggleProdStagePick; window.setAllProdStages=setAllProdStages; window.quickSetStage=quickSetStage;
 
 // ── IMAGE MODAL ───────────────────────────────────────────────────────────────
 var _mImgs=[],_mIdx=0;
@@ -5632,15 +5738,6 @@ window.saveEcomStyle=saveEcomStyle;
 window.closeEcomDetail=closeEcomDetail;
 
 
-async function setProdStage(sel, devId, pidx){
-  var dev=G.devs.find(function(d){return d.id===devId;}); if(!dev) return;
-  var prods=JSON.parse(JSON.stringify(dev.products||[]));
-  if(!prods[pidx]) return;
-  prods[pidx].stage=sel.value;
-  dev.products=prods;
-  await api('PUT','/developments/'+devId,{products:prods});
-  toast('Stage updated','success');
-}
 window.setProdStage=setProdStage;
 
 async function deleteDev(devId){
