@@ -281,6 +281,7 @@ input, select, textarea { font-family: inherit; }
 .stage-inspiration  { background: #eef2ff; color: #6366f1; }
 .stage-development  { background: var(--dev-bg); color: #b45309; }
 .stage-sampling     { background: var(--sampling-bg); color: #0891b2; }
+.stage-samplereceived { background: #f3e8ff; color: #7c3aed; }
 .stage-rangeplan    { background: #d1fae5; color: #059669; }
 .stage-signedoff    { background: #ede9fe; color: #7c3aed; }
 .stage-ordersent    { background: #ecfeff; color: #0369a1; }
@@ -457,6 +458,7 @@ input, select, textarea { font-family: inherit; }
 .stage-step.on.inspiration { background: #eef2ff; color: #6366f1; }
 .stage-step.on.development { background: var(--dev-bg); color: #b45309; }
 .stage-step.on.sampling    { background: var(--sampling-bg); color: #0891b2; }
+.stage-step.on.samplereceived { background: #f3e8ff; color: #7c3aed; }
 .stage-step.on.rangeplan   { background: #d1fae5; color: #059669; }
 .stage-step.on.signedoff   { background: #ede9fe; color: #7c3aed; }
 .stage-step.on.ordersent   { background: #ecfeff; color: #0369a1; }
@@ -1181,6 +1183,59 @@ input, select, textarea { font-family: inherit; }
   .cs-trip-cover { height:128px !important; }
   .cs-grid { gap:0.65rem; }
 }
+
+/* ── Designers ── */
+.dsg-wrap { max-width:1300px; width:100%; box-sizing:border-box; margin:0 auto; padding:1.25rem 1.5rem 3rem; }
+.dsg-people { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:0.9rem; margin-top:0.4rem; }
+.dsg-person { background:white; border:1px solid var(--line); border-radius:14px; overflow:hidden; cursor:pointer; transition:all 0.15s; }
+.dsg-person:hover { border-color:#6366f1; box-shadow:var(--shadow-lg); transform:translateY(-2px); }
+.dsg-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; height:96px; background:var(--line2); }
+.dsg-strip div { overflow:hidden; background:var(--line2); }
+.dsg-strip img { width:100%; height:100%; object-fit:cover; display:block; }
+.dsg-person-body { display:flex; align-items:center; gap:0.7rem; padding:0.75rem 0.9rem; }
+.dsg-av { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#6366f1,#a855f7); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.85rem; flex-shrink:0; }
+.dsg-av.lg { width:48px; height:48px; font-size:1rem; }
+.dsg-all-av { background:#eef2ff; font-size:1.3rem; }
+.dsg-name { font-weight:800; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dsg-you { font-size:0.62rem; font-weight:800; background:#eef2ff; color:#4f46e5; padding:0.1rem 0.4rem; border-radius:999px; vertical-align:middle; }
+.dsg-meta { font-size:0.75rem; color:var(--ink3); }
+.dsg-go { margin-left:auto; color:var(--ink4); font-size:1.3rem; }
+.dsg-all .dsg-all-ic { height:96px; display:flex; align-items:center; justify-content:center; font-size:2.4rem; background:linear-gradient(135deg,#eef2ff,#faf5ff); }
+.dsg-head { display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem; }
+.dsg-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0.6rem; margin-bottom:0.6rem; }
+.dsg-stats div { background:white; border:1px solid var(--line); border-radius:12px; padding:0.7rem 0.85rem; }
+.dsg-stats b { display:block; font-size:1.35rem; font-weight:800; }
+.dsg-stats span { font-size:0.72rem; color:var(--ink3); }
+.dsg-new { display:inline-block; font-size:0.75rem; font-weight:700; color:#059669; background:#ecfdf5; padding:0.25rem 0.6rem; border-radius:999px; margin-bottom:0.8rem; }
+.dsg-tools { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; margin:0.4rem 0 0.5rem; }
+.dsg-tools .cs-search { flex:1 1 220px; min-width:0; max-width:360px; }
+.dsg-seg { display:flex; background:var(--line2); border-radius:10px; padding:3px; }
+.dsg-seg button { border:none; background:none; font:inherit; font-size:0.78rem; font-weight:700; color:var(--ink3); padding:0.35rem 0.7rem; border-radius:8px; cursor:pointer; white-space:nowrap; }
+.dsg-seg button.on { background:white; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,0.08); }
+.dsg-fpanel { border:1px solid var(--line); border-radius:12px; margin-bottom:0.5rem; padding:0.6rem 0.8rem; }
+.dsg-count { font-size:0.75rem; color:var(--ink3); margin:0.3rem 0 0.7rem; }
+.csl-group span { font-weight:600; color:var(--ink4); margin-left:0.3rem; }
+.dsg-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:0.75rem; }
+.dsg-tile { background:white; border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; transition:all 0.15s; }
+.dsg-tile:hover { border-color:#6366f1; box-shadow:var(--shadow-lg); }
+.dsg-img { position:relative; padding-top:110%; background:var(--line2); }
+.dsg-img img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.dsg-img > span:first-child:not(.dsg-badge) { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:1.6rem; color:var(--ink4); }
+.dsg-badge { position:absolute; top:7px; left:7px; width:28px; height:28px; border-radius:50%; background:#4f46e5; color:white; font-size:0.65rem; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,0.25); }
+.dsg-tile-body { padding:0.55rem 0.65rem 0.7rem; }
+.dsg-tile-name { font-weight:800; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dsg-tile-meta { font-size:0.7rem; color:var(--ink3); margin:0.1rem 0 0.35rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dsg-stage { display:inline-block; font-size:0.62rem; font-weight:700; padding:0.15rem 0.5rem; border-radius:999px; }
+.dsg-by { display:inline-flex; align-items:center; gap:0.35rem; background:none; border:none; padding:0; margin:0.1rem 0 0.15rem; font:inherit; font-size:0.72rem; font-weight:600; color:#4f46e5; cursor:pointer; }
+.dsg-mini { width:18px; height:18px; border-radius:50%; background:#eef2ff; color:#4f46e5; font-size:0.55rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+@media (max-width: 768px) {
+  .dsg-wrap { padding:0.9rem 0.8rem 6rem; }
+  .dsg-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dsg-people { grid-template-columns:1fr; }
+  .dsg-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.55rem; }
+  .dsg-tools .cs-search { max-width:none; flex-basis:100%; }
+  .topbar-nav .nav-btn { font-size:0.74rem; padding:0.6rem 0.15rem; }
+}
 /* ── PHONE LAYOUT (only applies under 768px wide; desktop unchanged) ── */
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; }
@@ -1268,6 +1323,7 @@ input, select, textarea { font-family: inherit; }
     <div id="filter-season" style="display:contents;"></div>
     <div id="filter-stage" style="display:contents;"></div>
     <div id="filter-dept" style="display:contents;"></div>
+    <div id="filter-designer" style="display:contents;"></div>
     <button class="filter-clear" onclick="clearFilters()" id="filter-clear-btn" style="display:none;">&#10005; Clear</button>
     </div>
     <div class="view-toggle">
@@ -1483,12 +1539,12 @@ setTimeout(async function restoreSession(){
     localStorage.removeItem('t_user');
   }
 }, 0);
-const STAGES = ['development','sampling','ordersent','stocked'];
+const STAGES = ['development','sampling','samplereceived','ordersent','stocked'];
 // Retired stages map onto the current four (agreed 2 Dec 2026)
 var STAGE_MAP={inspiration:'development',dropped:'development',rangeplan:'ordersent',signedoff:'ordersent'};
 function normStage(st){ st=st||'development'; return STAGE_MAP[st]||(STAGES.indexOf(st)>=0?st:'development'); }
 function normDevStages(d){ if(!d) return d; d.stage=normStage(d.stage); (d.products||[]).forEach(function(p){ if(p) p.stage=normStage(p.stage); }); return d; }
-const STAGE_LABELS = {inspiration:'Inspiration',development:'Development',sampling:'Sampling',rangeplan:'Range Plan',signedoff:'Signed Off',ordersent:'Order Sent',stocked:'Stocked',dropped:'Not Placed'};
+const STAGE_LABELS = {inspiration:'Inspiration',development:'Development',sampling:'Sampling',samplereceived:'Sample Received',rangeplan:'Range Plan',signedoff:'Signed Off',ordersent:'Order Sent',stocked:'Stocked',dropped:'Not Placed'};
 const CATS = ['Outerwear','Tops','Bottoms','Underwear','Nightwear','Swimwear','Accessories','Footwear'];
 const BRANDS = ['BadRhino','Evans','Long Tall Sally','Pixie Girl','M&Co','Star x JM'];
 const GRADES = ['A','B','C','D','E','F','Web Only'];
@@ -1496,7 +1552,7 @@ const GRADES = ['A','B','C','D','E','F','Web Only'];
 var G = {
   user: null, devs: [], tenders: [], bids: [], messages: [],
   devComments: {}, allSuppliers: [],
-  filters: { season:[], stage:[], brand:[], cat:[], dept:[], colour:[], intake:[], retail:[], stylegrade:[], theme:[], supplier:[], licensor:[] },
+  filters: { season:[], stage:[], brand:[], cat:[], dept:[], designer:[], colour:[], intake:[], retail:[], stylegrade:[], theme:[], supplier:[], licensor:[] },
   view: 'board', editId: null, editType: null,
   uploadedFiles: [], editUploadedFiles: [],
   invitedSuppliers: [], formProducts: [],
@@ -1553,16 +1609,16 @@ async function lgPost(path, body){
   try{ var r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); var d=await r.json().catch(function(){return {};}); return {ok:r.ok,status:r.status,data:d}; }
   catch(e){ return {ok:false,status:0,data:{error:'Can’t reach Tenderable — check your connection'}}; }
 }
-function lgPinHtml(id, label){ return '<label class="lg-lbl" for="'+id+'">'+label+'</label><div class="lg-pin"><div class="lg-pin-boxes"></div><input id="'+id+'" class="lg-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="'+(id==='login-pin'?'current-password':'new-password')+'" aria-label="'+label+'"><button type="button" class="lg-eye" title="Show PIN" aria-label="Show PIN">'+EYE_OPEN+'</button></div>'; }
+function lgPinHtml(id, label){ return '<label class="lg-lbl" for="'+id+'">'+label+'</label><div class="lg-pin"><div class="lg-pin-boxes"></div><input id="'+id+'" class="lg-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="'+(id==='login-pin'?'current-password':'new-password')+'" aria-label="'+label+'"><button type="button" class="lg-eye" title="Show PIN" aria-label="Show PIN">'+EYE_OPEN+'</button></div>'; }
 function lgWirePin(id, knownLen, onFull){
   var inp=$(id); if(!inp) return; var wrap=inp.closest('.lg-pin'), boxes=wrap.querySelector('.lg-pin-boxes'), eye=wrap.querySelector('.lg-eye'), show=false;
   function draw(){
-    var v=inp.value, n=knownLen||Math.min(6,Math.max(4,v.length+(v.length>=4&&v.length<6?1:0))), h='';
+    var v=inp.value, n=4, h='';
     var focused=document.activeElement===inp;
     for(var i=0;i<n;i++){ var c=v[i]; h+='<div class="lg-pin-box'+(c?' filled':'')+(focused&&i===Math.min(v.length,n-1)?' cur':'')+'">'+(c?(show?c:'&bull;'):'')+'</div>'; }
     boxes.innerHTML=h;
   }
-  inp.addEventListener('input',function(){ var v=inp.value.replace(/\D/g,'').slice(0,6); if(v!==inp.value) inp.value=v; lgErr(''); draw(); if(knownLen&&v.length===knownLen&&onFull) onFull(); });
+  inp.addEventListener('input',function(){ var v=inp.value.replace(/\D/g,'').slice(0,4); if(v!==inp.value) inp.value=v; lgErr(''); draw(); if(v.length===4&&onFull) onFull(); });
   inp.addEventListener('focus',draw); inp.addEventListener('blur',draw);
   inp.addEventListener('keydown',function(e){ if(e.key==='Enter'&&onFull){ e.preventDefault(); onFull(); } });
   eye.onclick=function(){ show=!show; eye.innerHTML=show?EYE_SHUT:EYE_OPEN; eye.title=show?'Hide PIN':'Show PIN'; draw(); inp.focus(); };
@@ -1578,7 +1634,6 @@ function lgRender(mode){
   if(mode==='welcome'){
     h='<div class="lg-me"><div class="lg-avatar">'+initials(last.name)+'</div><div><h2>Welcome back, '+msgEsc(lgFirst(last.name))+'</h2><div class="lg-sub" style="margin:0.15rem 0 0;">Enter your PIN to carry on</div></div></div>'
       +lgPinHtml('login-pin','PIN')+stay
-      +(last.pinLen?'':'<button class="lg-btn" id="lg-go">Sign in</button>')
       +'<div class="lg-err" id="lg-err"></div><div id="lg-forgot-note"></div>'
       +'<div class="lg-foot"><button class="lg-link" onclick="lgForgot()">Forgot your PIN?</button><button class="lg-link" onclick="lgNotMe()">Not '+msgEsc(lgFirst(last.name))+'?</button></div>';
   } else if(mode==='register'){
@@ -1586,7 +1641,7 @@ function lgRender(mode){
       +'<label class="lg-lbl" for="reg-name">Your full name</label><input class="lg-input" id="reg-name" autocomplete="name" placeholder="e.g. Sam Taylor">'
       +'<label class="lg-lbl">Brand</label><div class="lg-chips" id="reg-brands">'+BRANDS.map(function(b){ return '<button type="button" class="filter-chip" data-v="'+msgEsc(b)+'">'+msgEsc(b)+'</button>'; }).join('')+'</div>'
       +'<input class="lg-input" id="reg-company" placeholder="Or type another brand" style="margin-top:0.45rem;">'
-      +lgPinHtml('reg-pin','Choose a PIN (4–6 digits)')+lgPinHtml('reg-pin2','Type it again')
+      +lgPinHtml('reg-pin','Choose a 4-digit PIN')+lgPinHtml('reg-pin2','Type it again')
       +'<button class="lg-btn" id="lg-reg">Create account</button><div class="lg-err" id="lg-err"></div>'
       +'<div class="lg-foot" style="justify-content:center;">Already have an account? <button class="lg-link" onclick="showLogin()">Sign in</button></div>';
   } else if(mode==='pending'){
@@ -1601,13 +1656,13 @@ function lgRender(mode){
   }
   c.innerHTML=h; c.classList.remove('lg-card-in'); void c.offsetWidth; c.classList.add('lg-card-in');
   if(mode==='welcome'||mode==='signin'){
-    lgWirePin('login-pin', mode==='welcome'?(last.pinLen||0):0, doLogin);
+    lgWirePin('login-pin', 4, doLogin);
     var go=$('lg-go'); if(go) go.onclick=doLogin;
     var nm=$('login-name'); if(nm) nm.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('login-pin').focus(); } });
     setTimeout(function(){ var f=(mode==='signin'&&nm&&!nm.value)?nm:$('login-pin'); if(f&&window.innerWidth>520) f.focus(); },60);
   }
   if(mode==='register'){
-    lgWirePin('reg-pin'); lgWirePin('reg-pin2',0,doRegister);
+    lgWirePin('reg-pin',4,function(){ $('reg-pin2').focus(); }); lgWirePin('reg-pin2',4,doRegister);
     var w=$('reg-brands'), ci=$('reg-company');
     w.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=function(){ w.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); ci.value=b.dataset.v; }; });
     ci.addEventListener('input',function(){ w.querySelectorAll('.filter-chip').forEach(function(x){ x.classList.toggle('active',x.dataset.v.toLowerCase()===ci.value.trim().toLowerCase()); }); });
@@ -1626,7 +1681,7 @@ window.doLogin = async function doLogin(){
   var name=LG.mode==='welcome'&&last?last.name:(($('login-name')||{}).value||'').trim();
   var pin=(($('login-pin')||{}).value||'').trim();
   if(!name){ lgErr('Please enter your full name'); lgShake(); var n=$('login-name'); if(n) n.focus(); return; }
-  if(pin.length<4){ lgErr('Enter your PIN (at least 4 digits)'); lgShake(); $('login-pin').focus(); return; }
+  if(pin.length!==4){ lgErr('Enter your 4-digit PIN'); lgShake(); $('login-pin').focus(); return; }
   LG.busy=true; var go=$('lg-go'); if(go){ go.disabled=true; go.textContent='Signing in…'; }
   loading(true);
   var r=await lgPost('/auth/login',{name:name,pin:pin});
@@ -1655,7 +1710,7 @@ window.doRegister = async function doRegister(){
   if(!name){ lgErr('Please enter your full name'); lgShake(); return; }
   if(name.split(/\s+/).length<2){ lgErr('Please use your full name (first and last)'); lgShake(); return; }
   if(!company){ lgErr('Pick your brand'); lgShake(); return; }
-  if(pin.length<4){ lgErr('Choose a PIN of 4–6 digits'); lgShake(); return; }
+  if(pin.length!==4){ lgErr('Choose a 4-digit PIN'); lgShake(); return; }
   if(pin!==pin2){ $('reg-pin2').value=''; $('reg-pin2').dispatchEvent(new Event('input')); lgErr('Those PINs don’t match — type them again'); lgShake(); $('reg-pin2').focus(); return; }
   var btn=$('lg-reg'); btn.disabled=true; btn.textContent='Creating…'; loading(true);
   var r=await lgPost('/auth/register',{name:name,pin:pin,role:'buyer',company:canonBrand(company),categories:[]});
@@ -1692,6 +1747,7 @@ async function loadData(){
   if(dRes&&dRes.developments&&dRes.developments.length>=0) G.devs=dRes.developments.map(normDevStages);
   try { await loadDirectMessages(); } catch(e) { console.warn('Messages not loaded:', e.message); }
 
+  try { var pr=await api('GET','/admin/users'); G.people=(pr&&pr.users)||[]; } catch(e){ G.people=G.people||[]; }
   try { var ptRes=await api('GET','/pantones'); G.pantones=(ptRes&&ptRes.pantones)||[]; } catch(e){ G.pantones=[]; }
   try { var csRes=await api('GET','/comp-shops'); if(csRes&&csRes.shops) G.compShops=csRes.shops; } catch(e){}
   if(dRes&&dRes.devComments) G.devComments=dRes.devComments;
@@ -1719,6 +1775,7 @@ function stopPolling(){ if(G._pollTimer){ clearInterval(G._pollTimer); G._pollTi
 
 // ── APP START ───────────────────────────────────────────────────────────────
 function startApp(){
+  setTimeout(function(){ try{ dsgCelebrate(); }catch(e){} },0);
   $('login-page').style.display='none';
   $('app').classList.add('active');
   var u=G.user;
@@ -1745,7 +1802,7 @@ function isAdminUser(u){ return !!u && ADMIN_NAMES.indexOf(String(u.name||'').tr
 function buildTopbarNav(){
   var u=G.user; var nav=$('topbar-nav'); nav.innerHTML='';
   var tabs = u.type==='buyer'||u.type==='stakeholder'
-    ? [{id:'board',label:'Range Board'},{id:'compshop',label:'Comp Shop'},{id:'admin',label:'Admin',admin:true}]
+    ? [{id:'board',label:'Range Board'},{id:'compshop',label:'Comp Shop'},{id:'designers',label:'Designers'},{id:'admin',label:'Admin',admin:true}]
     : [{id:'available',label:'Available'},{id:'active',label:'Active'},{id:'accepted',label:'Accepted'}];
   tabs.forEach(function(t){
     if(t.admin && !isAdminUser(u)) return;
@@ -1794,8 +1851,8 @@ function facetPairs(skip){
     var prods=(d.products||[]).filter(function(p){return p.description;});
     if(!prods.length) prods=[null];
     prods.forEach(function(p){
-      var v={brand:canonBrand(d.brand), stage:(p&&p.stage)||'development', season:(p&&p.seasonCode)||d.seasonCode||'', dept:(p&&p.department)||d.department||''};
-      var ok=['brand','stage','season','dept'].every(function(k){ return k===skip || !(f[k]&&f[k].length) || f[k].indexOf(v[k])>=0; });
+      var _dw=designerOf(p,d); var v={designer:_dw?_dw.name:'', brand:canonBrand(d.brand), stage:(p&&p.stage)||'development', season:(p&&p.seasonCode)||d.seasonCode||'', dept:(p&&p.department)||d.department||''};
+      var ok=['brand','stage','season','dept','designer'].every(function(k){ return k===skip || !(f[k]&&f[k].length) || f[k].indexOf(v[k])>=0; });
       if(ok) pairs.push(v);
     });
   });
@@ -1814,6 +1871,7 @@ function buildFilters(){
   var stages=facetValues('stage');
   buildChips('filter-stage', ['All'].concat(STAGES.filter(function(s){return stages.indexOf(s)>=0;}).map(function(s){return {val:s,label:STAGE_LABELS[s]};})), 'stage', 'Stage');
   buildChips('filter-dept', ['All'].concat(facetValues('dept').sort(az)), 'dept', 'Dept');
+  var dz=facetValues('designer').sort(az); if(dz.length) buildChips('filter-designer', ['All'].concat(dz), 'designer', 'Designer'); else $('filter-designer').innerHTML='';
 }
 // Each filter is a single button; tapping it opens its options as a dropdown
 function buildChips(containerId, items, filterKey, label){
@@ -1866,7 +1924,7 @@ function updateFilterToggle(){
   btn.innerHTML='Filters'+(n?' ('+n+')':'')+' '+(open?'&#9662;':'&#9656;');
   btn.classList.toggle('has-active',n>0);
 }
-function clearFilters(){ G.filters={season:[],stage:[],brand:[],cat:[],dept:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]}; buildFilters(); renderMainContent(); $('filter-clear-btn').style.display='none'; updateFilterToggle(); }
+function clearFilters(){ G.filters={season:[],stage:[],brand:[],cat:[],dept:[],designer:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]}; buildFilters(); renderMainContent(); $('filter-clear-btn').style.display='none'; updateFilterToggle(); }
 
 function filteredDevs(){
   var f=G.filters;
@@ -1876,6 +1934,7 @@ function filteredDevs(){
     if(!inActiveBrand(d)) return false;
     // Dev-level filters — only apply when array has values
     if(active(f.season)&&!(d.products||[]).some(function(p){return f.season.indexOf(p.seasonCode||d.seasonCode)>=0;})) return false;
+    if(active(f.designer)&&!(d.products||[]).some(function(p){ var w=designerOf(p,d); return w&&f.designer.indexOf(w.name)>=0; })) return false;
     if(active(f.stage)&&!((d.products||[]).length?d.products.some(function(p){return f.stage.indexOf(p.stage||'development')>=0;}):f.stage.indexOf('development')>=0)) return false;
     if(active(f.brand)&&f.brand.indexOf(canonBrand(d.brand))<0) return false;
     if(active(f.supplier)&&!f.supplier.some(function(s){return s.toLowerCase()===(d.supplierAllocation||'').toLowerCase();})) return false;
@@ -1914,7 +1973,7 @@ function enterBrand(key){
   G.briefSel=[]; if(G.selectMode) exitSelectMode(true);
   G.activeBrand=key;
   try{ sessionStorage.setItem('t_brand',key); }catch(e){}
-  G.filters={season:[],stage:[],brand:[],cat:[],dept:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]};
+  G.filters={season:[],stage:[],brand:[],cat:[],dept:[],designer:[],colour:[],intake:[],retail:[],stylegrade:[],theme:[],supplier:[],licensor:[]};
   if($('filter-clear-btn')) $('filter-clear-btn').style.display='none';
   buildFilters(); updateFilterToggle && updateFilterToggle();
   switchView('board');
@@ -1954,7 +2013,7 @@ function brandSummaries(){
     return a.key.localeCompare(b.key);
   }).filter(function(m){ return m.key!==NO_BRAND || m.devs.length; });
 }
-var STAGE_COLOURS={inspiration:'#6366f1',development:'#f59e0b',sampling:'#06b6d4',rangeplan:'#10b981',signedoff:'#8b5cf6',ordersent:'#0369a1',stocked:'#166534',dropped:'#ef4444'};
+var STAGE_COLOURS={inspiration:'#6366f1',development:'#f59e0b',sampling:'#06b6d4',samplereceived:'#7c3aed',rangeplan:'#10b981',signedoff:'#8b5cf6',ordersent:'#0369a1',stocked:'#166534',dropped:'#ef4444'};
 function timeAgo(t){
   if(!t) return '';
   var days=Math.floor((Date.now()-t)/86400000);
@@ -1998,7 +2057,165 @@ function renderMainContent(){
   else if(G.view==='tenders') renderTenders(mc);
   else if(G.view==='compshop') renderCompShopPage(mc);
   else if(G.view==='admin') renderAdmin(mc);
+  else if(G.view==='designers') renderDesigners(mc);
 }
+
+// ── DESIGNERS: who designed each style, and everyone's collection ───────────
+// Every style is tagged with its designer (the person who uploaded it, editable).
+// Older styles fall back to whoever created the development. Harley isn't a designer.
+var NON_DESIGNERS=['harley killingsworth'];
+function canDesign(u){ return !!u && NON_DESIGNERS.indexOf(String(u.name||'').trim().toLowerCase())<0 && (u.role||u.type)!=='supplier'; }
+function personById(id){ return (G.people||[]).find(function(x){ return x.id===id; }); }
+function designerOf(p, d){
+  if(p&&p.designerName) return {id:p.designerId||'', name:p.designerName};
+  var cu=d&&personById(d.createdBy);
+  if(cu&&canDesign(cu)) return {id:cu.id, name:cu.name};
+  return null;
+}
+function seasonRank(v){ var m=/(SS|AW)\s*(\d{2,4})/i.exec(v||''); if(!m) return -1; var y=+m[2]; if(y<100) y+=2000; return y*2+(m[1].toUpperCase()==='AW'?1:0); }
+function seasonSortDesc(a,b){ return seasonRank(b)-seasonRank(a) || String(b).localeCompare(String(a)); }
+function dsgKey(x){ return x? (x.id||('n:'+x.name.toLowerCase())) : ''; }
+function allDesignerStyles(){
+  var out=[];
+  (G.devs||[]).forEach(function(d){
+    if(d.description==='null') return;
+    (d.products||[]).forEach(function(p,i){
+      if(!p||!p.description) return;
+      var who=designerOf(p,d); if(!who) return;
+      out.push({p:p, d:d, i:i, who:who, key:dsgKey(who), brand:canonBrand(d.brand)||'No brand', season:p.seasonCode||d.seasonCode||'', stage:normStage(p.stage), dept:p.department||d.department||'', at:d.createdAt||''});
+    });
+  });
+  return out.sort(function(a,b){ return String(b.at).localeCompare(String(a.at)) || (b.i-a.i); });
+}
+function myDesignerKey(){ return G.user? G.user.id : ''; }
+function isMine(s){ return G.user && (s.who.id===G.user.id || (!s.who.id && s.who.name.toLowerCase()===G.user.name.toLowerCase())); }
+
+G.dsg={who:null, f:{season:'',brand:'',stage:'',dept:''}, q:'', group:'all'};
+function renderDesigners(mc){
+  if(G.dsg.who) return renderDesignerCollection(mc);
+  var styles=allDesignerStyles(), by={};
+  styles.forEach(function(s){ (by[s.key]=by[s.key]||{who:s.who, list:[]}).list.push(s); });
+  var people=Object.keys(by).map(function(k){ return by[k]; });
+  people.sort(function(a,b){ var am=isMine(a.list[0])?0:1, bm=isMine(b.list[0])?0:1; return am-bm || a.who.name.localeCompare(b.who.name); });
+  var h='<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Every style the team has designed</p></div></div>';
+  if(!people.length){ h+='<div class="empty-state" style="margin-top:3rem;"><div class="empty-state-icon">&#127912;</div><h3>No designs yet</h3><p>Styles appear here once a designer adds a development.</p></div></div>'; mc.innerHTML=h; return; }
+  h+='<div class="dsg-people">';
+  people.forEach(function(g){
+    var mine=isMine(g.list[0]), imgs=g.list.filter(function(s){return isImgSrc(s.p.image);}).slice(0,4);
+    h+='<div class="dsg-person" data-k="'+msgEsc(dsgKey(g.who))+'">'
+      +'<div class="dsg-strip">'+[0,1,2,3].map(function(i){ return '<div>'+(imgs[i]?'<img src="'+imgThumb(imgs[i].p.image,320)+'" loading="lazy">':'')+'</div>'; }).join('')+'</div>'
+      +'<div class="dsg-person-body"><div class="dsg-av">'+initials(g.who.name)+'</div><div style="min-width:0;"><div class="dsg-name">'+msgEsc(g.who.name)+(mine?' <span class="dsg-you">You</span>':'')+'</div>'
+      +'<div class="dsg-meta">'+g.list.length+' style'+(g.list.length!==1?'s':'')+'</div></div><span class="dsg-go">&#8250;</span></div></div>';
+  });
+  h+='<div class="dsg-person dsg-all" data-k="__all"><div class="dsg-all-ic">&#128087;</div><div class="dsg-person-body"><div style="min-width:0;"><div class="dsg-name">All designers</div><div class="dsg-meta">'+styles.length+' styles in one place</div></div><span class="dsg-go">&#8250;</span></div></div>';
+  h+='</div></div>';
+  mc.innerHTML=h;
+  mc.querySelectorAll('.dsg-person').forEach(function(el){ el.onclick=function(){ G.dsg.who=el.dataset.k; G.dsg.f={season:'',brand:'',stage:'',dept:''}; G.dsg.q=''; renderMainContent(); window.scrollTo(0,0); }; });
+}
+function dsgCollectionStyles(){
+  var all=allDesignerStyles();
+  return G.dsg.who==='__all'? all : all.filter(function(s){ return s.key===G.dsg.who; });
+}
+function renderDesignerCollection(mc){
+  var base=dsgCollectionStyles(), f=G.dsg.f, q=(G.dsg.q||'').trim().toLowerCase();
+  var isAll=G.dsg.who==='__all', who=!isAll&&base[0]?base[0].who:null;
+  if(!isAll&&!who){ var p=personById(G.dsg.who); who=p?{id:p.id,name:p.name}:{name:'Designer'}; }
+  var mine=!isAll&&base[0]&&isMine(base[0]);
+  var show=base.filter(function(s){
+    if(f.season&&s.season!==f.season) return false; if(f.brand&&s.brand!==f.brand) return false;
+    if(f.stage&&s.stage!==f.stage) return false; if(f.dept&&s.dept!==f.dept) return false;
+    if(q&&[s.p.description,s.d.description,s.brand,s.season,s.dept,s.p.pantone,s.who.name].join(' ').toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  var uniq=function(k){ var o=[]; base.forEach(function(s){ if(s[k]&&o.indexOf(s[k])<0) o.push(s[k]); }); return o; };
+  var seasons=uniq('season').sort(seasonSortDesc), brands=uniq('brand').sort(), depts=uniq('dept').sort(), stages=STAGES.filter(function(st){ return base.some(function(s){return s.stage===st;}); });
+  var title=isAll?'All designers':(mine?'Your designs':msgEsc(who.name.split(' ')[0])+'’s designs');
+  var h='<div class="dsg-wrap"><div class="dsg-head"><button class="cs-back" onclick="G.dsg.who=null;renderMainContent()" title="All designers">&#8249;</button>'
+    +(isAll?'<div class="dsg-av dsg-all-av">&#128087;</div>':'<div class="dsg-av lg">'+initials(who.name)+'</div>')
+    +'<div style="min-width:0;flex:1;"><h2 class="csl-title" style="font-size:1.2rem;">'+title+'</h2><div class="csl-sub">'+(isAll?'Everyone’s styles, newest first':msgEsc(who.name))+'</div></div>'
+    +(show.length?'<button class="btn btn-ghost btn-sm" onclick="dsgPdf()">&#128196; PDF</button>':'')+'</div>';
+  if(mine){
+    var latest=seasons[0]||'', week=Date.now()-7*864e5;
+    var nNew=base.filter(function(s){ return s.at&&new Date(s.at).getTime()>week; }).length;
+    var ordered=base.filter(function(s){ return s.stage==='ordersent'||s.stage==='stocked'; }).length;
+    h+='<div class="dsg-stats">'
+      +'<div><b>'+base.length+'</b><span>styles designed</span></div>'
+      +(latest?'<div><b>'+base.filter(function(s){return s.season===latest;}).length+'</b><span>in '+msgEsc(latest)+'</span></div>':'')
+      +'<div><b>'+ordered+'</b><span>ordered</span></div>'
+      +'<div><b>'+brands.length+'</b><span>brand'+(brands.length!==1?'s':'')+'</span></div></div>'
+      +(nNew?'<div class="dsg-new">+ '+nNew+' new this week</div>':'');
+  }
+  // filters
+  var chipRow=function(k,label,vals,lab){ if(vals.length<2&&!f[k]) return ''; return '<div class="cs-fgroup"><div class="cs-fgroup-l">'+label+'</div><div class="cs-fchips"><button class="filter-chip'+(!f[k]?' active':'')+'" data-k="'+k+'" data-v="">All</button>'+vals.map(function(v){ return '<button class="filter-chip'+(f[k]===v?' active':'')+'" data-k="'+k+'" data-v="'+msgEsc(v)+'">'+msgEsc(lab?lab(v):v)+'</button>'; }).join('')+'</div></div>'; };
+  var nF=['season','brand','stage','dept'].filter(function(k){return f[k];}).length;
+  h+='<div class="dsg-tools"><input class="cs-search" id="dsg-q" placeholder="Search styles" value="'+msgEsc(G.dsg.q||'')+'">'
+    +'<button class="cs-fbtn'+(nF?' on':'')+'" onclick="G._dsgF=!G._dsgF;renderMainContent()">Filter'+(nF?' ('+nF+')':'')+' '+(G._dsgF?'&#9652;':'&#9662;')+'</button>'
+    +'<div class="dsg-seg">'+[['all','All'],['season','By season'],['brand','By brand']].map(function(o){ return '<button class="'+(G.dsg.group===o[0]?'on':'')+'" data-g="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
+  if(G._dsgF) h+='<div class="cs-fpanel dsg-fpanel">'+chipRow('season','Season',seasons)+chipRow('brand','Brand',brands)+chipRow('stage','Stage',stages,function(v){return STAGE_LABELS[v];})+chipRow('dept','Dept',depts)+'</div>';
+  h+='<div class="dsg-count">'+(nF||q?'Showing '+show.length+' of '+base.length:show.length+' style'+(show.length!==1?'s':''))+(nF?' &bull; <button class="lg-link" onclick="G.dsg.f={season:\'\',brand:\'\',stage:\'\',dept:\'\'};renderMainContent()">Clear</button>':'')+'</div>';
+  // grid
+  var groups=[];
+  if(G.dsg.group==='season'){ var ss=[]; show.forEach(function(s){ var k=s.season||'No season'; if(ss.indexOf(k)<0) ss.push(k); }); ss.sort(seasonSortDesc); groups=ss.map(function(k){ return [k, show.filter(function(s){ return (s.season||'No season')===k; })]; }); }
+  else if(G.dsg.group==='brand'){ var bb=[]; show.forEach(function(s){ if(bb.indexOf(s.brand)<0) bb.push(s.brand); }); bb.sort(); groups=bb.map(function(k){ return [k, show.filter(function(s){ return s.brand===k; })]; }); }
+  else groups=[[null,show]];
+  if(!show.length) h+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon">&#128269;</div><h3>No styles match</h3><p>Try a different filter or search.</p></div>';
+  groups.forEach(function(g){
+    if(g[0]) h+='<div class="csl-group">'+msgEsc(g[0])+' <span>'+g[1].length+'</span></div>';
+    h+='<div class="dsg-grid">'+g[1].map(function(s){
+      return '<div class="dsg-tile" data-dev="'+s.d.id+'">'
+        +'<div class="dsg-img">'+(isImgSrc(s.p.image)?'<img src="'+imgThumb(s.p.image,480)+'" loading="lazy">':'<span>&#128247;</span>')
+        +(isAll?'<span class="dsg-badge" title="'+msgEsc(s.who.name)+'">'+initials(s.who.name)+'</span>':'')+'</div>'
+        +'<div class="dsg-tile-body"><div class="dsg-tile-name">'+msgEsc(s.p.description)+'</div>'
+        +'<div class="dsg-tile-meta">'+[s.season,s.brand].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div>'
+        +'<span class="dsg-stage '+stageClass(s.stage)+'">'+STAGE_LABELS[s.stage]+'</span></div></div>';
+    }).join('')+'</div>';
+  });
+  h+='</div>';
+  mc.innerHTML=h;
+  mc.querySelectorAll('.dsg-tile').forEach(function(el){ el.onclick=function(){ openDetail(el.dataset.dev); }; });
+  mc.querySelectorAll('.dsg-fpanel .filter-chip').forEach(function(b){ b.onclick=function(){ G.dsg.f[b.dataset.k]=b.dataset.v; renderMainContent(); }; });
+  mc.querySelectorAll('.dsg-seg button').forEach(function(b){ b.onclick=function(){ G.dsg.group=b.dataset.g; renderMainContent(); }; });
+  var qi=$('dsg-q'); if(qi) qi.addEventListener('input',function(){ G.dsg.q=this.value; var pos=this.selectionStart; renderMainContent(); var n=$('dsg-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } });
+}
+function dsgPdf(){
+  var base=dsgCollectionStyles(), f=G.dsg.f, q=(G.dsg.q||'').trim().toLowerCase();
+  var show=base.filter(function(s){ if(f.season&&s.season!==f.season) return false; if(f.brand&&s.brand!==f.brand) return false; if(f.stage&&s.stage!==f.stage) return false; if(f.dept&&s.dept!==f.dept) return false;
+    if(q&&[s.p.description,s.d.description,s.brand,s.season,s.dept].join(' ').toLowerCase().indexOf(q)<0) return false; return true; });
+  var isAll=G.dsg.who==='__all', name=isAll?'All designers':(show[0]?show[0].who.name:'Designer');
+  var today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  var groups=[];
+  if(G.dsg.group==='brand'){ var bb=[]; show.forEach(function(s){ if(bb.indexOf(s.brand)<0) bb.push(s.brand); }); groups=bb.sort().map(function(k){ return {name:k, items:show.filter(function(s){return s.brand===k;})}; }); }
+  else { var ss=[]; show.forEach(function(s){ var k=s.season||'No season'; if(ss.indexOf(k)<0) ss.push(k); }); groups=ss.sort(seasonSortDesc).map(function(k){ return {name:k, items:show.filter(function(s){return (s.season||'No season')===k;})}; }); }
+  var id=registerPdf({filename:(name+' designs '+today).replace(/[^a-z0-9]+/gi,'-')+'.pdf', subtitle:'Design collection', title:name, dateLine:today+' • '+show.length+' styles', footer:name+' — Tenderable', cols:3,
+    groups:groups.map(function(g){ return {name:g.name, countLabel:g.items.length+' style'+(g.items.length!==1?'s':''), items:g.items.map(function(s){ return {img:isImgSrc(s.p.image)?s.p.image:null, name:s.p.description, sub:s.brand, meta:[STAGE_LABELS[s.stage],s.dept,s.p.pantone,isAll?s.who.name:''].filter(Boolean).join(' • ')}; })}; })});
+  toast('Making your PDF…');
+  savePdfSpec(id).catch(function(e){ toast(e.message||'PDF failed','error'); });
+}
+// Change who designed a style (from the development panel)
+function pickDesigner(devId, pidx){
+  var d=G.devs.find(function(x){return x.id===devId;}); if(!d||!d.products[pidx]) return;
+  var cur=designerOf(d.products[pidx], d);
+  var people=(G.people||[]).filter(function(u){ return u.status==='approved'&&canDesign(u); }).sort(function(a,b){ return a.name.localeCompare(b.name); });
+  var bg=csSheet('<h3>Who designed this?</h3><p class="sub">'+msgEsc(d.products[pidx].description)+'</p><div class="chips">'
+    +people.map(function(u){ return '<button class="filter-chip'+(cur&&cur.id===u.id?' active':'')+'" data-id="'+u.id+'">'+msgEsc(u.name)+'</button>'; }).join('')
+    +'</div><div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button></div>');
+  bg.querySelectorAll('[data-id]').forEach(function(b){ b.onclick=async function(){
+    var u=personById(b.dataset.id); if(!u) return; csCloseSheet();
+    var prev=d.products, prods=prev.map(function(p,i){ return i===pidx?Object.assign({},p,{designerId:u.id,designerName:u.name}):p; });
+    await saveProducts(devId, prods, prev, 'pss-'+pidx);
+  }; });
+}
+// A little celebration when one of your designs reaches Order Sent
+function dsgCelebrate(){
+  if(!G.user||!canDesign(G.user)) return;
+  var mineOrdered=allDesignerStyles().filter(function(s){ return isMine(s)&&(s.stage==='ordersent'||s.stage==='stocked'); }).map(function(s){ return s.d.id+'|'+s.i; });
+  var seen=null; try{ seen=JSON.parse(localStorage.getItem('t_cel_'+G.user.id)||'null'); }catch(e){}
+  if(seen){ var fresh=mineOrdered.filter(function(k){ return seen.indexOf(k)<0; });
+    if(fresh.length){ var k=fresh[0].split('|'), d=G.devs.find(function(x){return x.id===k[0];}), p=d&&d.products[+k[1]];
+      setTimeout(function(){ toast('🎉 '+(fresh.length>1?fresh.length+' of your designs have':'“'+(p?p.description:'Your design')+'” has')+' made it to Order Sent!','success'); },1200); } }
+  try{ localStorage.setItem('t_cel_'+G.user.id, JSON.stringify(mineOrdered)); }catch(e){}
+}
+window.pickDesigner=pickDesigner; window.dsgPdf=dsgPdf; window.renderDesigners=renderDesigners;
 
 // ── RANGE BOARD ───────────────────────────────────────────────────────────────
 // No grouping unless 2+ depts are selected in the Dept filter; then group by those depts.
@@ -2025,6 +2242,7 @@ function renderBoard(mc){
     if(G.filters.cat&&G.filters.cat.length) prods=prods.filter(function(p){return G.filters.cat.indexOf(p.category||dev.category||'')>=0;});
     if(G.filters.dept&&G.filters.dept.length) prods=prods.filter(function(p){return G.filters.dept.indexOf(p.department||dev.department||'')>=0;});
     if(G.filters.season&&G.filters.season.length) prods=prods.filter(function(p){return G.filters.season.indexOf(p.seasonCode||dev.seasonCode||'')>=0;});
+    if(G.filters.designer&&G.filters.designer.length) prods=prods.filter(function(p){ var w=designerOf(p,dev); return w&&G.filters.designer.indexOf(w.name)>=0; });
     if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'development')>=0;});
     if(G.filters.retail&&G.filters.retail.length){
       prods=prods.filter(function(p){return G.filters.retail.some(function(band){var b=band.split('-');var lo=parseFloat(b[0]),hi=parseFloat(b[1]);var r=parseFloat(p.retailPrice||0);return r>=lo&&r<hi;});});
@@ -2103,7 +2321,7 @@ function styleCard(s,_si,_allStyles){
   var licConfCard=isLicTheme?(s.licensorApproved?'<span style="font-size:0.7rem;font-weight:700;background:#fef3c7;color:#b45309;padding:0.15rem 0.5rem;border-radius:20px;">&#10003; Licensor Approved</span>':'<span style="font-size:0.7rem;font-weight:700;background:#fee2e2;color:#991b1b;padding:0.15rem 0.5rem;border-radius:20px;">&#9888; Awaiting Licensor Approval</span>'):'';
   var qtyConfCard=s.qtyConfirmed?'<span style="font-size:0.7rem;font-weight:700;background:#dbeafe;color:#1e40af;padding:0.15rem 0.5rem;border-radius:20px;">&#10003; Qty</span>':'';
   var prodStageLabel=STAGE_LABELS[s.stage||'development']||'Development';
-  var prodStageCol={inspiration:'#6366f1',development:'#b45309',sampling:'#0891b2',rangeplan:'#059669',signedoff:'#7c3aed',ordersent:'#0369a1',stocked:'#166534',dropped:'#b91c1c'}[s.stage||'development']||'#6366f1';
+  var prodStageCol={inspiration:'#6366f1',development:'#b45309',sampling:'#0891b2',samplereceived:'#7c3aed',rangeplan:'#059669',signedoff:'#7c3aed',ordersent:'#0369a1',stocked:'#166534',dropped:'#b91c1c'}[s.stage||'development']||'#6366f1';
   var stageChip='<span style="font-size:0.62rem;font-weight:700;padding:0.1rem 0.45rem;border-radius:10px;border:1px solid '+prodStageCol+';color:'+prodStageCol+';background:white;">'+prodStageLabel+'</span>';
   var confirmedHtml=stageChip+costConfCard+qtyConfCard+licConfCard;
   var _selKey=dev.id+'|'+s._pidx, _isSel=G.selectMode&&briefSelHas(_selKey);
@@ -2169,9 +2387,10 @@ function renderPipeline(mc){
     if(G.filters.cat&&G.filters.cat.length) prods=prods.filter(function(p){return G.filters.cat.indexOf(p.category||dev.category||'')>=0;});
     if(G.filters.dept&&G.filters.dept.length) prods=prods.filter(function(p){return G.filters.dept.indexOf(p.department||dev.department||'')>=0;});
     if(G.filters.season&&G.filters.season.length) prods=prods.filter(function(p){return G.filters.season.indexOf(p.seasonCode||dev.seasonCode||'')>=0;});
+    if(G.filters.designer&&G.filters.designer.length) prods=prods.filter(function(p){ var w=designerOf(p,dev); return w&&G.filters.designer.indexOf(w.name)>=0; });
     if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'development')>=0;});
     if(G.filters.retail&&G.filters.retail.length){prods=prods.filter(function(p){return G.filters.retail.some(function(band){var b=band.split('-');var r=parseFloat(p.retailPrice||0);return r>=parseFloat(b[0])&&r<parseFloat(b[1]);});});}
-    if(prods.length===0&&!(G.filters.stage||[]).length&&!G.filters.colour.length&&!G.filters.intake.length&&!G.filters.stylegrade.length&&!G.filters.retail.length&&!G.filters.cat.length&&!G.filters.dept.length){
+    if(prods.length===0&&!(G.filters.stage||[]).length&&!(G.filters.designer||[]).length&&!G.filters.colour.length&&!G.filters.intake.length&&!G.filters.stylegrade.length&&!G.filters.retail.length&&!G.filters.cat.length&&!G.filters.dept.length){
       allStyles.push({_dev:dev,_isPlaceholder:true,stage:dev.stage||'development'});
     } else {
       prods.forEach(function(p){allStyles.push(Object.assign({},p,{_dev:dev,stage:p.stage||'development'}));});
@@ -2184,6 +2403,7 @@ function renderPipeline(mc){
     inspiration:{bg:'#eef2ff',color:'#6366f1'},
     development:{bg:'#fffbeb',color:'#b45309'},
     sampling:{bg:'#ecfeff',color:'#0891b2'},
+    samplereceived:{bg:'#f3e8ff',color:'#7c3aed'},
     rangeplan:{bg:'#d1fae5',color:'#059669'},
     signedoff:{bg:'#ede9fe',color:'#7c3aed'},
     ordersent:{bg:'#ecfeff',color:'#0369a1'},
@@ -2248,7 +2468,7 @@ function openDetail(devId){
     var bothConf=isLicDet?(costConf&&qtyConf&&licConf):(costConf&&qtyConf);
     var dId=devId; // capture for closure
     var pStageLbl=STAGE_LABELS[p.stage||'development']||'Development';
-    var pStageCol={inspiration:'#6366f1',development:'#b45309',sampling:'#0891b2',rangeplan:'#059669',signedoff:'#7c3aed',ordersent:'#0369a1',stocked:'#166534',dropped:'#b91c1c'}[p.stage||'development']||'#6366f1';
+    var pStageCol={inspiration:'#6366f1',development:'#b45309',sampling:'#0891b2',samplereceived:'#7c3aed',rangeplan:'#059669',signedoff:'#7c3aed',ordersent:'#0369a1',stocked:'#166534',dropped:'#b91c1c'}[p.stage||'development']||'#6366f1';
     var pOpen=(window._stagePick===devId+'|'+pIdx);
     prodHtml+='<div class="prod-wrap"><div class="detail-product-row">'
       +'<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;">'
@@ -2260,6 +2480,8 @@ function openDetail(devId){
     // Name + sub
     prodHtml+='<div style="flex:1;">';
     prodHtml+='<div class="detail-product-name">'+(p.description||'')+'</div>';
+    var _who=designerOf(p,d);
+    prodHtml+='<button class="dsg-by" onclick="pickDesigner(\''+d.id+'\','+pIdx+')" title="Change designer">'+(_who?'<span class="dsg-mini">'+initials(_who.name)+'</span>Designed by '+msgEsc(_who.name):'+ Add designer')+'</button>';
     prodHtml+='<div class="detail-product-sub">'+[p.seasonCode, p.department].filter(Boolean).join(' &bull; ')+(p.pantone?' <span style="font-size:0.65rem;background:#fdf4ff;color:#7e22ce;padding:0.1rem 0.35rem;border-radius:5px;font-weight:600;">'+p.pantone+'</span>':'')+'</div>';
     prodHtml+='</div>';
     prodHtml+='</div>';
@@ -2562,6 +2784,7 @@ function addProductRow(data){
   var d=data||{};
   var row=document.createElement('div');
   row.className='product-row';
+  if(d.designerName){ row.dataset.designerId=d.designerId||''; row.dataset.designerName=d.designerName; }
   var pidx=G.formProducts.length;
   G.formProducts.push({description:d.description||'',colour:d.colour||'',qty:d.qty||'',targetCost:d.targetCost||d.price||'',retailPrice:d.retailPrice||'',storeGrade:d.storeGrade||'',intakeMonth:d.intakeMonth||'',category:d.category||'',department:d.department||'',seasonCode:d.seasonCode||'',image:d.image||null});
 
@@ -2876,7 +3099,9 @@ async function submitDev(){
     var pd=row.querySelector('.product-dept');
     var ps=row.querySelector('.product-season');
     var pant=row.querySelector('.product-pantone');
-    var pStage=row.querySelector('.product-stage'); products.push({description:name,pantone:pant?pant.value.trim():'',stage:pStage?pStage.value:'development',department:pd?pd.value:'',seasonCode:ps?ps.value:'',image:imgWrap?imgWrap.getAttribute('data-imgurl')||null:null});
+    var pStage=row.querySelector('.product-stage'); var _dsg=row.dataset.designerName?{id:row.dataset.designerId||'',name:row.dataset.designerName}:(function(){ var ed=G.editId&&G.devs.find(function(x){return x.id===G.editId;}); var fb=ed&&designerOf(null,ed); if(fb) return fb; return canDesign(G.user)?{id:G.user.id,name:G.user.name}:null; })();
+    products.push({description:name,pantone:pant?pant.value.trim():'',stage:pStage?pStage.value:'development',department:pd?pd.value:'',seasonCode:ps?ps.value:'',image:imgWrap?imgWrap.getAttribute('data-imgurl')||null:null});
+    if(_dsg){ products[products.length-1].designerId=_dsg.id; products[products.length-1].designerName=_dsg.name; }
   });
   function fv(id){ var el=$(id); return el?el.value.trim():undefined; } // undefined = not on this form, not sent
   var body={
@@ -2980,6 +3205,7 @@ function exportRangePDF(){
     if(G.filters.cat&&G.filters.cat.length) prods=prods.filter(function(p){return G.filters.cat.indexOf(p.category||dev.category||'')>=0;});
     if(G.filters.dept&&G.filters.dept.length) prods=prods.filter(function(p){return G.filters.dept.indexOf(p.department||dev.department||'')>=0;});
     if(G.filters.season&&G.filters.season.length) prods=prods.filter(function(p){return G.filters.season.indexOf(p.seasonCode||dev.seasonCode||'')>=0;});
+    if(G.filters.designer&&G.filters.designer.length) prods=prods.filter(function(p){ var w=designerOf(p,dev); return w&&G.filters.designer.indexOf(w.name)>=0; });
     if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'development')>=0;});
     if(G.filters.colour&&G.filters.colour.length) prods=prods.filter(function(p){return G.filters.colour.indexOf(p.colour)>=0;});
     if(prods.length===0) return; // skip devs with no matching styles after all filters
@@ -3022,7 +3248,7 @@ function exportRangePDF(){
     items.forEach(function(s){
       var dev=s._dev;
       var imgSrc=s.image||((dev.files||[]).find(function(f){return f.isImage&&f.dataUrl;})||{}).dataUrl;
-      var stageCols={inspiration:'#eef2ff|#6366f1',development:'#fffbeb|#b45309',sampling:'#ecfeff|#0891b2',rangeplan:'#d1fae5|#059669',signedoff:'#ede9fe|#7c3aed',ordersent:'#ecfeff|#0369a1',dropped:'#fee2e2|#b91c1c'};
+      var stageCols={inspiration:'#eef2ff|#6366f1',development:'#fffbeb|#b45309',sampling:'#ecfeff|#0891b2',samplereceived:'#f3e8ff|#7c3aed',rangeplan:'#d1fae5|#059669',signedoff:'#ede9fe|#7c3aed',ordersent:'#ecfeff|#0369a1',dropped:'#fee2e2|#b91c1c'};
       var sc=(stageCols[dev.stage||'development']||'#eef2ff|#6366f1').split('|');
       var stageLbl=STAGE_LABELS[dev.stage||'development']||dev.stage||'Development';
       if(s._isPlaceholder){
@@ -6441,6 +6667,7 @@ function drawAdmin(mc){
   list.forEach(function(u){
     var acts='';
     if(u.status!=='approved') acts+='<button class="admin-btn ok" onclick="adminApprove(\''+u.id+'\')">Approve</button>';
+    if(u.status==='approved' && allDesignerStyles().some(function(x){ return x.who.id===u.id; })) acts+='<button class="admin-btn" onclick="G.dsg.who=\''+u.id+'\';switchView(\'designers\')">&#127912; Designs</button>';
     if(u.status==='approved') acts+='<button class="admin-btn" onclick="openResetPin(\''+u.id+'\')">&#128273; Reset PIN</button>';
     if(u.status==='approved' && u.name!==(G.user&&G.user.name)) acts+='<button class="admin-btn no" onclick="adminRevoke(\''+u.id+'\',\''+adminEsc(u.name).replace(/'/g,"\\'")+'\')">Revoke</button>';
     if(u.status==='pending') acts+='<button class="admin-btn no" onclick="adminReject(\''+u.id+'\')">Reject</button>';
@@ -6466,7 +6693,7 @@ function openNewUser(){
     +'<div class="nu-body" id="nu-body">'
     +'<div class="form-group"><label class="form-label">Full name</label><input class="form-input" id="nu-name" placeholder="e.g. Jane Smith" autocomplete="off"></div>'
     +'<div class="nu-row"><div class="form-group" style="position:relative;"><label class="form-label">Brand</label><input class="form-input" id="nu-company" autocomplete="off" value="'+adminEsc((G.activeBrand&&G.activeBrand!==NO_BRAND?G.activeBrand:(G.user&&G.user.company))||'')+'" placeholder="Pick or type a brand"></div>'
-    +'<div class="form-group"><label class="form-label">PIN</label><div class="nu-pin"><input class="form-input" id="nu-pin" inputmode="numeric" maxlength="6" value="'+nuPin()+'"><button type="button" class="admin-btn" title="New random PIN" onclick="document.getElementById(\'nu-pin\').value=nuPin()">&#8635;</button></div></div></div>'
+    +'<div class="form-group"><label class="form-label">PIN</label><div class="nu-pin"><input class="form-input" id="nu-pin" inputmode="numeric" maxlength="4" value="'+nuPin()+'"><button type="button" class="admin-btn" title="New random PIN" onclick="document.getElementById(\'nu-pin\').value=nuPin()">&#8635;</button></div></div></div>'
     +'<div class="nu-err" id="nu-err"></div>'
     +'</div><div class="nu-foot" id="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button><button class="btn btn-primary" id="nu-save" onclick="saveNewUser()">Create user</button></div></div>';
   document.body.appendChild(ov);
@@ -6479,7 +6706,7 @@ async function saveNewUser(){
   var name=$('nu-name').value.trim(), pin=$('nu-pin').value.trim(), company=$('nu-company').value.trim(), err=$('nu-err');
   var cats=[]; // new users are buyers
   if(!name){ err.textContent='Please enter their full name.'; return; }
-  if(!/^\d{4,6}$/.test(pin)){ err.textContent='PIN must be 4–6 digits.'; return; }
+  if(!/^\d{4}$/.test(pin)){ err.textContent='PIN must be 4 digits.'; return; }
   if(_adminUsers.some(function(u){ return (u.name||'').toLowerCase()===name.toLowerCase(); })){ err.textContent='Someone called '+name+' already has an account.'; return; }
   var btn=$('nu-save'); btn.disabled=true; btn.textContent='Creating…'; err.textContent='';
   var r=await api('POST','/auth/register',{name:name,pin:pin,role:_nu.role,company:company,categories:cats});
@@ -6525,7 +6752,7 @@ function openResetPin(uid){
     +'<div class="nu-body" id="nu-body">'
     +adminWho(u)
     +'<div style="font-size:0.82rem;color:var(--ink3);line-height:1.5;">'+(self?'Choose your new PIN. Your old PIN stops working straight away.':'PINs are stored securely and can\'t be looked up, so set a new one and share it with '+adminEsc(u.name.split(' ')[0])+'. Their old PIN stops working straight away.')+'</div>'
-    +'<div class="form-group"><label class="form-label">New PIN</label><div class="nu-pin"><input class="form-input" id="rp-pin" inputmode="numeric" maxlength="6" value="'+nuPin()+'"><button type="button" class="admin-btn" title="New random PIN" onclick="document.getElementById(\'rp-pin\').value=nuPin()">&#8635;</button></div></div>'
+    +'<div class="form-group"><label class="form-label">New PIN</label><div class="nu-pin"><input class="form-input" id="rp-pin" inputmode="numeric" maxlength="4" value="'+nuPin()+'"><button type="button" class="admin-btn" title="New random PIN" onclick="document.getElementById(\'rp-pin\').value=nuPin()">&#8635;</button></div></div>'
     +(_adminPinCache&&!self?'':'<div class="form-group"><label class="form-label">'+(self?'Your current PIN':'Your admin PIN (to confirm it\'s you)')+'</label><input class="form-input" id="rp-admin" type="password" inputmode="numeric" maxlength="6" placeholder="Your PIN"></div>')
     +'<div class="nu-err" id="nu-err"></div></div>'
     +'<div class="nu-foot" id="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button><button class="btn btn-primary" id="rp-save">Set new PIN</button></div></div>';
@@ -6537,7 +6764,7 @@ function openResetPin(uid){
 }
 async function saveResetPin(u){
   var pin=$('rp-pin').value.trim(), adminEl=$('rp-admin'), adminPin=adminEl?adminEl.value.trim():_adminPinCache, err=$('nu-err');
-  if(!/^\d{4,6}$/.test(pin)){ err.textContent='PIN must be 4–6 digits.'; return; }
+  if(!/^\d{4}$/.test(pin)){ err.textContent='PIN must be 4 digits.'; return; }
   if(!adminPin){ err.textContent='Enter your PIN to confirm.'; return; }
   var btn=$('rp-save'); btn.disabled=true; btn.textContent='Saving…';
   var res, data={};
