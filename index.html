@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Tenderable — Range Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -326,7 +326,7 @@ input, select, textarea { font-family: inherit; }
 .kb-empty { padding:1rem 0.5rem; text-align:center; font-size:0.72rem; color:var(--ink4); }
 
 /* ── DETAIL PANEL (slide-over) ───────────────────── */
-.detail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: none; }
+.detail-overlay { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; background: rgba(0,0,0,0.4); z-index: 200; display: none; }
 .detail-overlay.open { display: flex; align-items: stretch; justify-content: flex-end; }
 .detail-panel {
   width: min(680px, 100vw); background: white; overflow-y: auto;
@@ -334,7 +334,7 @@ input, select, textarea { font-family: inherit; }
   animation: slideIn 0.25s ease;
 }
 @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
-.detail-head { padding: 1.5rem 1.75rem 1.25rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: white; z-index: 10; }
+.detail-head { flex-shrink: 0; padding: 1.5rem 1.75rem 1.25rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: white; z-index: 10; }
 .detail-head-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .detail-title { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
 .detail-close { background: var(--line2); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; color: var(--ink3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
@@ -364,7 +364,7 @@ input, select, textarea { font-family: inherit; }
 .detail-product-name { font-size: 0.875rem; font-weight: 600; }
 .detail-product-sub { font-size: 0.72rem; color: var(--ink3); }
 .detail-product-price { margin-left: auto; font-size: 0.85rem; font-weight: 700; color: #6366f1; flex-shrink: 0; }
-.detail-actions { padding: 1rem 1.75rem; border-top: 1px solid var(--line); display: flex; gap: 0.5rem; flex-wrap: wrap; position: sticky; bottom: 0; background: white; z-index: 5; }
+.detail-actions { padding: 1rem 1.75rem; border-top: 1px solid var(--line); display: flex; gap: 0.5rem; flex-wrap: wrap; position: sticky; bottom: 0; background: white; z-index: 5; flex-shrink: 0; }
 .btn { padding: 0.6rem 1.1rem; border-radius: 9px; font-size: 0.85rem; font-weight: 700; border: none; transition: all 0.15s; }
 .btn-primary { background: linear-gradient(135deg,#6366f1,#4f46e5); color: white; }
 .btn-primary:hover { box-shadow: 0 4px 14px rgba(99,102,241,0.4); }
@@ -618,7 +618,9 @@ body.read-only .prod-stage-btn { border-style:solid; }
   .msg-btn::before { content: '\1F4AC'; font-size: 0.9rem; }
   .msg-btn .msg-badge { font-size: 0.65rem; }
   .logout-btn { padding: 0.45rem 0.6rem; font-size: 0.75rem; }
-  .detail-panel { width: 100vw; }
+  .detail-panel { width: 100vw; max-height: 100%; }
+  .detail-head { padding-top: calc(1rem + env(safe-area-inset-top)); }
+  .topbar { padding-top: env(safe-area-inset-top); height: calc(58px + env(safe-area-inset-top)); }
   .detail-head, .detail-body { padding-left: 1.1rem; padding-right: 1.1rem; }
 }
 @media (max-width: 420px) {
