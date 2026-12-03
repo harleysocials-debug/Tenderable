@@ -903,7 +903,8 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; disp
 .grp-set { margin-left:auto; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:white; font-size:1.1rem; color:var(--ink2); cursor:pointer; flex-shrink:0; }
 .msg-sender { display:flex; align-items:center; gap:0.35rem; font-size:0.7rem; font-weight:700; color:var(--ink3); margin:0.35rem 0 -0.35rem 0.2rem; }
 .msg-sender span { width:8px; height:8px; border-radius:50%; }
-.msg-multi-tog { padding:0.4rem 1.25rem; border-bottom:1px solid var(--line2); }
+.msg-multi-tog { padding:0.55rem 1.25rem; border-bottom:1px solid var(--line2); font-size:0.76rem; color:var(--ink4); }
+.mm-hint { font-size:0.72rem; color:var(--ink4); text-align:center; }
 .msg-multi-tog button { display:inline-flex; align-items:center; gap:0.4rem; background:none; border:none; color:#4f46e5; font:inherit; font-size:0.8rem; font-weight:700; cursor:pointer; padding:0.3rem 0; }
 .msg-multi-tog svg { width:16px; height:16px; }
 .msg-to { flex-wrap:wrap; }
@@ -4934,10 +4935,10 @@ async function msgLoadPeople(){
 }
 async function newMessage(startMulti){
   var thread=$('msg-thread');
-  var multi=!!startMulti, picks=[];
+  var multi=true, picks=[];
   thread.innerHTML='<div class="msg-thread-head"><button class="msg-back" onclick="msgBack()">&#8249; Back</button><span>New message</span></div>'
     +'<div class="msg-to"><label for="msg-to-inp">To:</label><div class="msg-to-chips" id="msg-to-chips"></div><input id="msg-to-inp" placeholder="Type a name or brand" autocomplete="off"></div>'
-    +'<div class="msg-multi-tog"><button id="msg-multi" type="button"></button></div>'
+    +'<div class="msg-multi-tog">Pick one person to chat, or several to send to each or start a group.</div>'
     +'<div class="msg-people" id="msg-people"><div class="msg-list-empty">Loading people…</div></div>'
     +'<div class="msg-multi-bar" id="msg-multi-bar"></div>';
   G_activeConvo=null; renderMsgSidebar(); msgShowThread(true);
@@ -4945,13 +4946,12 @@ async function newMessage(startMulti){
   if(!(await msgLoadPeople())){ $('msg-people').innerHTML='<div class="msg-list-empty">Couldn’t load people — check your connection.</div>'; return; }
   var hl=0;
   function drawTop(){
-    $('msg-multi').innerHTML=multi?'Message one person instead':GRP_IC+'<span>Select several people</span>';
     $('msg-to-chips').innerHTML=picks.map(function(x){ return '<span class="to-chip">'+msgEsc(x.name.split(' ')[0])+'<button data-id="'+x.id+'" aria-label="Remove">&#10005;</button></span>'; }).join('');
     $('msg-to-chips').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ picks=picks.filter(function(p){ return p.id!==b.dataset.id; }); drawTop(); draw(); }; });
     var bar=$('msg-multi-bar');
     if(!multi||!picks.length){ bar.innerHTML=''; bar.classList.remove('on'); return; }
     bar.classList.add('on');
-    if(picks.length===1) bar.innerHTML='<button class="btn btn-primary" id="mm-one">Message '+msgEsc(picks[0].name.split(' ')[0])+'</button>';
+    if(picks.length===1) bar.innerHTML='<button class="btn btn-primary" id="mm-one">Message '+msgEsc(picks[0].name.split(' ')[0])+' &#8594;</button><div class="mm-hint">Add more people to send to several or start a group</div>';
     else bar.innerHTML='<div class="mm-t">'+picks.length+' people selected</div>'
       +'<input class="form-input" id="mm-name" placeholder="Group name (optional), e.g. AW27 Tees" maxlength="120">'
       +'<div class="mm-acts"><button class="btn btn-ghost" id="mm-sep">Send separately</button><button class="btn btn-primary" id="mm-grp">Create group chat</button></div>';
@@ -4987,12 +4987,12 @@ async function newMessage(startMulti){
     var k=picks.findIndex(function(p){ return p.id===x.id; }); if(k>=0) picks.splice(k,1); else picks.push(x);
     inp.value=''; drawTop(); draw(); if(window.innerWidth>768) inp.focus();
   }
-  $('msg-multi').onclick=function(){ multi=!multi; if(!multi) picks=[]; drawTop(); draw(); };
   inp.oninput=function(){ hl=0; draw(); };
   inp.onkeydown=function(e){
     var o=inp._order||[];
     if(e.key==='ArrowDown'){ e.preventDefault(); hl=Math.min(hl+1,o.length-1); draw(); }
     else if(e.key==='ArrowUp'){ e.preventDefault(); hl=Math.max(hl-1,0); draw(); }
+    else if(e.key==='Enter'&&!inp.value.trim()&&picks.length===1){ e.preventDefault(); openConvo(picks[0].id,picks[0].name,true); }
     else if(e.key==='Enter'&&o[hl]){ e.preventDefault(); pick(o[hl]); }
     else if(e.key==='Backspace'&&!inp.value&&picks.length){ picks.pop(); drawTop(); draw(); }
   };
