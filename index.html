@@ -2592,7 +2592,7 @@ function facetValues(key){
 function buildFilters(){
   var az=function(a,b){return a.localeCompare(b);};
   // Brand is chosen on the brand home screen, so there's no brand filter here
-  buildChips('filter-season', ['All'].concat(facetValues('season').sort(az)), 'season', 'Season');
+  buildChips('filter-season', ['All'].concat(facetValues('season').sort(seasonSortDesc)), 'season', 'Season');
   var stages=facetValues('stage');
   buildChips('filter-stage', ['All'].concat(STAGES.filter(function(s){return stages.indexOf(s)>=0;}).map(function(s){return {val:s,label:STAGE_LABELS[s]};})), 'stage', 'Stage');
   buildChips('filter-dept', ['All'].concat(facetValues('dept').sort(az)), 'dept', 'Dept');
@@ -2807,7 +2807,8 @@ function designerOf(p, d){
   if(cu&&canDesign(cu)) return {id:cu.id, name:cu.name};
   return null;
 }
-function seasonRank(v){ var m=/(SS|AW)\s*(\d{2,4})/i.exec(v||''); if(!m) return -1; var y=+m[2]; if(y<100) y+=2000; return y*2+(m[1].toUpperCase()==='AW'?1:0); }
+// Dated seasons newest first (SS28 > AW27 > SS27); then anything undated; Flow (continuity) always last
+function seasonRank(v){ if(/flow/i.test(v||'')) return -2; var m=/(SS|AW)\s*(\d{2,4})/i.exec(v||''); if(!m) return -1; var y=+m[2]; if(y<100) y+=2000; return y*2+(m[1].toUpperCase()==='AW'?1:0); }
 function seasonSortDesc(a,b){ return seasonRank(b)-seasonRank(a) || String(b).localeCompare(String(a)); }
 function dsgKey(x){ return x? (x.id||('n:'+x.name.toLowerCase())) : ''; }
 function allDesignerStyles(){
