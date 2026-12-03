@@ -1260,6 +1260,13 @@ body.pdfv-lock { overflow:hidden; }
 .brief-bar .bb-vault { display:inline-flex; align-items:center; gap:0.3rem; }
 .gs-vlink { border:none; background:none; color:#4f46e5; font-weight:700; cursor:pointer; padding:0; font-size:inherit; font-family:inherit; text-decoration:underline; text-underline-offset:2px; }
 .vt-tools { flex-wrap:wrap; }
+.vt-search { flex:1; min-width:220px; position:relative; display:flex; align-items:center; height:40px; background:white; border:1px solid var(--line); border-radius:12px; padding:0 0.4rem 0 0.75rem; gap:0.45rem; transition:border-color .15s, box-shadow .15s; }
+.vt-search:focus-within { border-color:#a5b4fc; box-shadow:0 0 0 3px rgba(99,102,241,0.12); }
+.vt-search svg { width:16px; height:16px; color:var(--ink4); flex-shrink:0; }
+.vt-search input { flex:1; min-width:0; border:none; outline:none; background:none; font-size:0.9rem; font-family:inherit; color:var(--ink); height:100%; }
+.vt-search input::-webkit-search-cancel-button { display:none; }
+.vt-qx { border:none; background:#f1f2f5; width:24px; height:24px; border-radius:50%; cursor:pointer; color:var(--ink3); font-size:0.65rem; flex-shrink:0; }
+@media(max-width:768px){ .vt-search { min-width:0; flex-basis:100%; } .vt-search input { font-size:16px; } }
 .vt-who { height:38px; border:1px solid var(--line); border-radius:10px; background:white; padding:0 0.6rem; font-size:0.84rem; font-family:inherit; color:var(--ink); }
 .vt-rseg { display:flex; flex-wrap:wrap; gap:0.4rem; margin:0 0 0.9rem; }
 .vt-rseg b { font-weight:700; opacity:0.6; margin-left:0.15rem; }
@@ -5005,31 +5012,31 @@ function openVault(whoKey,devId){
 }
 function openVaultSearch(){ var q=G.q; gsClear(); openVault(); G.vt.q=q||''; renderMainContent(); }
 // The Vault page: everyone's (who=null) or one designer's
-function renderVaultPage(mc,who,embedded){
-  var vt=G.vt, base=vaultItems(who);
-  var list=base.filter(function(it){
+// The Vault page: everyone's (who=null) or one designer's.
+// Search works like the Range Board search (every word, any order, plurals) but only over vaulted styles,
+// and typing only redraws the results so the keyboard stays open on phones.
+function vaultMatches(it,tokens){
+  if(!tokens.length) return true;
+  var v=it.p.vault||{};
+  return gsHit(styleText(it.d,it.p)+' '+[v.reason,v.byName,'vault vaulted'].filter(Boolean).join(' ').toLowerCase(),tokens);
+}
+function vaultList(who){
+  var vt=G.vt, tokens=gsTokens(vt.q);
+  return vaultItems(who).filter(function(it){
     if(!who&&vt.who&&it.key!==vt.who) return false;
     if(vt.dev&&it.d.id!==vt.dev) return false;
     var r=(it.p.vault&&it.p.vault.reason)||'';
     if(vt.r&&(vt.r==='__none'?r:r!==vt.r)) return false;
-    var q=vt.q.trim().toLowerCase();
-    if(q&&[it.p.description,it.d.description,canonBrand(it.d.brand),it.p.seasonCode||it.d.seasonCode,packPans(it.p).join(' '),packLabel(it.p),it.p.department,it.who&&it.who.name,r].join(' ').toLowerCase().indexOf(q)<0) return false;
-    return true;
+    return vaultMatches(it,tokens);
   });
+}
+function vaultResultsHtml(who){
+  var vt=G.vt, base=vaultItems(who), list=vaultList(who), h='';
   G._vtShown=list;
-  var h=embedded?'':'<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Vaulted styles — off the Range Board, kept for later</p></div></div>'+dsgTabs();
-  var rc={}; base.forEach(function(it){ var r=(it.p.vault&&it.p.vault.reason)||'__none'; rc[r]=(rc[r]||0)+1; });
-  var people={}; if(!who) base.forEach(function(it){ var k=it.key; (people[k]=people[k]||{n:0,name:it.who?it.who.name:'Unassigned'}).n++; });
-  var pk=Object.keys(people).sort(function(a,b){ return a==='__none'?1:b==='__none'?-1:people[a].name.localeCompare(people[b].name); });
-  h+='<div class="dsg-tools vt-tools"><input class="cs-search" id="vt-q" placeholder="Search the Vault" value="'+msgEsc(vt.q)+'">'
-    +(pk.length>1?'<select class="vt-who" id="vt-who"><option value="">All designers</option>'+pk.map(function(k){ return '<option value="'+msgEsc(k)+'"'+(vt.who===k?' selected':'')+'>'+msgEsc(people[k].name)+' ('+people[k].n+')</option>'; }).join('')+'</select>':'')
-    +(base.length?'<button class="cs-fbtn'+(vt.sel?' on':'')+'" id="vt-selbtn">'+(vt.sel?'Done':'Select')+'</button>':'')+'</div>';
-  var reasons=[['','All']].concat(VAULT_REASONS.filter(function(r){ return rc[r]; }).map(function(r){ return [r,r]; })).concat(rc.__none&&Object.keys(rc).length>1?[['__none','No reason']]:[]);
-  if(reasons.length>2) h+='<div class="vt-rseg">'+reasons.map(function(o){ return '<button class="filter-chip'+(vt.r===o[0]?' active':'')+'" data-vr="'+msgEsc(o[0])+'">'+msgEsc(o[1])+(o[0]?' <b>'+rc[o[0]]+'</b>':'')+'</button>'; }).join('')+'</div>';
-  if(vt.dev){ var dd=G.devs.find(function(x){ return x.id===vt.dev; }); h+='<div class="vt-devchip">From “'+msgEsc(dd?dd.description:'development')+'” <button onclick="G.vt.dev=\'\';renderMainContent()" aria-label="Show all">&#10005;</button></div>'; }
-  if(!base.length) h+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+VAULT_IC+'</div><h3>The Vault is empty</h3><p>Styles that aren’t placed can be vaulted from a development (the box icon next to each style) or with <b>Select</b> on the Range Board. They come off the board but are kept here to restore any time.</p></div>';
-  else if(!list.length) h+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+VAULT_IC+'</div><h3>Nothing matches</h3><p>Try a different search or filter.</p></div>';
-  else h+='<div class="dsg-count">'+(list.length===base.length?list.length+' vaulted style'+(list.length!==1?'s':''):'Showing '+list.length+' of '+base.length)+'</div>';
+  if(!base.length) return '<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+VAULT_IC+'</div><h3>The Vault is empty</h3><p>Styles that aren’t placed can be vaulted from a development (the box icon next to each style) or with <b>Select</b> on the Range Board. They come off the board but are kept here to restore any time.</p></div>';
+  if(!list.length) return '<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+(vt.q?GS_IC:VAULT_IC)+'</div><h3>'+(vt.q?'Nothing in the Vault matches “'+msgEsc(vt.q)+'”':'Nothing matches')+'</h3><p>Try fewer words, part of a name or Pantone, or clear the filters.</p>'
+    +(vt.q?'<button class="btn btn-ghost" style="margin-top:1rem;" onclick="vaultSearchClear()">Clear search</button>':'')+'</div>';
+  h+='<div class="dsg-count">'+(list.length===base.length?list.length+' vaulted style'+(list.length!==1?'s':''):'Showing '+list.length+' of '+base.length)+(vt.q?' for “'+msgEsc(vt.q)+'”':'')+'</div>';
   var groups=[], by={};
   list.forEach(function(it){ if(!by[it.d.id]){ by[it.d.id]={d:it.d,items:[]}; groups.push(by[it.d.id]); } by[it.d.id].items.push(it); });
   groups.forEach(function(g){
@@ -5047,23 +5054,53 @@ function renderVaultPage(mc,who,embedded){
         +'<div class="vt-when">Vaulted '+shortDate(v.at)+(v.byName?' · '+msgEsc(v.byName.split(' ')[0]):'')+'</div></div></div>';
     }).join('')+'</div>';
   });
+  return h;
+}
+function renderVaultPage(mc,who,embedded){
+  var vt=G.vt, base=vaultItems(who); G._vtWho=who||null;
+  var h=embedded?'':'<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Vaulted styles — off the Range Board, kept for later</p></div></div>'+dsgTabs();
+  var rc={}; base.forEach(function(it){ var r=(it.p.vault&&it.p.vault.reason)||'__none'; rc[r]=(rc[r]||0)+1; });
+  var people={}; if(!who) base.forEach(function(it){ var k=it.key; (people[k]=people[k]||{n:0,name:it.who?it.who.name:'Unassigned'}).n++; });
+  var pk=Object.keys(people).sort(function(a,b){ return a==='__none'?1:b==='__none'?-1:people[a].name.localeCompare(people[b].name); });
+  if(base.length) h+='<div class="dsg-tools vt-tools"><div class="vt-search">'+GS_IC+'<input type="search" id="vt-q" placeholder="Search the Vault — style, Pantone, season…" autocomplete="off" enterkeyhint="search" value="'+msgEsc(vt.q)+'"><button type="button" class="vt-qx" id="vt-qx" aria-label="Clear search"'+(vt.q?'':' hidden')+'>&#10005;</button></div>'
+    +(pk.length>1?'<select class="vt-who" id="vt-who"><option value="">All designers</option>'+pk.map(function(k){ return '<option value="'+msgEsc(k)+'"'+(vt.who===k?' selected':'')+'>'+msgEsc(people[k].name)+' ('+people[k].n+')</option>'; }).join('')+'</select>':'')
+    +'<button class="cs-fbtn'+(vt.sel?' on':'')+'" id="vt-selbtn">'+(vt.sel?'Done':'Select')+'</button></div>';
+  var reasons=[['','All']].concat(VAULT_REASONS.filter(function(r){ return rc[r]; }).map(function(r){ return [r,r]; })).concat(rc.__none&&Object.keys(rc).length>1?[['__none','No reason']]:[]);
+  if(reasons.length>2) h+='<div class="vt-rseg">'+reasons.map(function(o){ return '<button class="filter-chip'+(vt.r===o[0]?' active':'')+'" data-vr="'+msgEsc(o[0])+'">'+msgEsc(o[1])+(o[0]?' <b>'+rc[o[0]]+'</b>':'')+'</button>'; }).join('')+'</div>';
+  if(vt.dev){ var dd=G.devs.find(function(x){ return x.id===vt.dev; }); h+='<div class="vt-devchip">From “'+msgEsc(dd?dd.description:'development')+'” <button onclick="G.vt.dev=\'\';renderMainContent()" aria-label="Show all">&#10005;</button></div>'; }
+  h+='<div id="vt-res">'+vaultResultsHtml(who)+'</div>';
   if(!embedded) h+='</div>';
   vaultSelBar();
   if(embedded) return h;
   mc.innerHTML=h; wireVaultPage(mc);
 }
-function wireVaultPage(mc){
-  mc.querySelectorAll('.vt-tile').forEach(function(el){ el.onclick=function(e){
+// Redraw just the results (search box keeps focus + keyboard)
+function vaultRefreshResults(){
+  var box=$('vt-res'); if(!box) return renderMainContent();
+  box.innerHTML=vaultResultsHtml(G._vtWho); wireVaultTiles(box); vaultSelBar();
+}
+function vaultSearchClear(){ G.vt.q=''; var i=$('vt-q'); if(i){ i.value=''; } var x=$('vt-qx'); if(x) x.hidden=true; vaultRefreshResults(); }
+function wireVaultTiles(root){
+  root.querySelectorAll('.vt-tile').forEach(function(el){ el.onclick=function(e){
     if(e.target.closest('.rx-sum')) return;
     var k=el.dataset.dev+'|'+el.dataset.sid;
     if(G.vt.sel){ if(G.vt.sel[k]) delete G.vt.sel[k]; else G.vt.sel[k]=1; el.classList.toggle('sel',!!G.vt.sel[k]); vaultSelBar(); return; }
     vaultStyleSheet(el.dataset.dev,el.dataset.sid);
   }; });
+}
+function wireVaultPage(mc){
+  wireVaultTiles(mc);
   mc.querySelectorAll('[data-vr]').forEach(function(b){ b.onclick=function(){ G.vt.r=b.dataset.vr; renderMainContent(); }; });
   var w=$('vt-who'); if(w) w.onchange=function(){ G.vt.who=w.value; renderMainContent(); };
   var sb=$('vt-selbtn'); if(sb) sb.onclick=function(){ G.vt.sel=G.vt.sel?null:{}; renderMainContent(); };
-  var qi=$('vt-q'); if(qi) qi.addEventListener('input',function(){ G.vt.q=this.value; var pos=this.selectionStart; renderMainContent(); var n=$('vt-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } });
+  var qi=$('vt-q'), qx=$('vt-qx'), t=null;
+  if(qi){
+    qi.addEventListener('input',function(){ G.vt.q=qi.value; if(qx) qx.hidden=!qi.value; clearTimeout(t); t=setTimeout(vaultRefreshResults,120); });
+    qi.addEventListener('keydown',function(e){ if(e.key==='Enter'){ clearTimeout(t); vaultRefreshResults(); qi.blur(); } if(e.key==='Escape'){ vaultSearchClear(); } });
+  }
+  if(qx) qx.onclick=function(){ vaultSearchClear(); if(qi) qi.focus(); };
 }
+window.vaultSearchClear=vaultSearchClear;
 function vaultSelBar(){
   var bar=$('vt-bar'); if(!bar){ bar=document.createElement('div'); bar.id='vt-bar'; bar.className='brief-bar vt-bar'; document.body.appendChild(bar); }
   var on=G.vt.sel&&G.view==='designers'&&(G.dsg.tab==='vault'||G.dsg.ctab==='vault');
