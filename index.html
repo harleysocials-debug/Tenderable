@@ -4492,13 +4492,21 @@ function npOn(){ try{ return localStorage.getItem('t_np')!=='off'; }catch(e){ re
 function npSetMenu(){ var b=$('np-toggle'); if(b) b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Message pop-ups<span class="np-sw'+(npOn()?' on':'')+'"><i></i></span>'; }
 function npToggle(e){ if(e) e.stopPropagation(); try{ localStorage.setItem('t_np',npOn()?'off':'on'); }catch(x){} npSetMenu(); if(!npOn()) document.querySelectorAll('.np').forEach(function(el){ el.remove(); }); toast(npOn()?'Message pop-ups on':'Message pop-ups off','success'); }
 function npKey(m){ return m.group_id?'g:'+m.group_id:m.from_user_id; }
+function npIsUnread(m){
+  if(!G.user||m.from_user_id===G.user.id) return false;
+  if(m.group_id){ var g=grpById(m.group_id); var lr=g&&g.lastReadAt?new Date(g.lastReadAt).getTime():0; return new Date(m.created_at).getTime()>lr; }
+  return m.to_user_id===G.user.id&&!m.read_at;
+}
 function npCheck(){
   if(!G.user) return;
-  if(!_npSeen){ _npSeen={}; G_msgs.forEach(function(m){ _npSeen[m.id]=1; }); return; }   // first load: nothing is "new"
-  var fresh=G_msgs.filter(function(m){ return !_npSeen[m.id]; });
+  // First load (app opened or reloaded): only still-unread messages from the last 10 minutes are "new";
+  // everything else is already known. After that, anything we haven't seen before is new.
+  var first=!_npSeen; if(first) _npSeen={};
+  var fresh=G_msgs.filter(function(m){ return !_npSeen[m.id]&&(!first||npIsUnread(m)); });
+  if(first) G_msgs.forEach(function(m){ _npSeen[m.id]=1; });
   fresh.forEach(function(m){ _npSeen[m.id]=1; });
   if(!npOn()) return;
-  fresh.filter(function(m){ return m.from_user_id!==G.user.id && (Date.now()-new Date(m.created_at).getTime())<10*60*1000; })
+  fresh.filter(function(m){ return m.from_user_id!==G.user.id && npIsUnread(m) && (Date.now()-new Date(m.created_at).getTime())<10*60*1000; })
     .forEach(function(m){
       var k=npKey(m), ov=$('msg-overlay');
       if(ov&&ov.classList.contains('open')&&G_activeConvo&&String(G_activeConvo.id)===String(k)) return; // already looking at it
@@ -4560,6 +4568,8 @@ function npShow(m){
 function npClose(el,fast){ clearTimeout(el._t); el.classList.remove('in'); el.classList.add('out'); setTimeout(function(){ el.remove(); },fast?0:220); }
 // Check for new messages every 10 seconds while the app is open (the full refresh is every 45)
 function npStartFast(){ clearInterval(_npFast); _npFast=setInterval(function(){ if(G.user&&!document.hidden) loadDirectMessages().catch(function(){}); },10000); }
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&G.user&&_npFast) loadDirectMessages().catch(function(){}); });
+window.addEventListener('focus',function(){ if(G.user&&_npFast) loadDirectMessages().catch(function(){}); });
 window.npToggle=npToggle;
 
 // ── STYLE REACTIONS ──────────────────────────────────────────────────────────
