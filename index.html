@@ -142,9 +142,35 @@ input, select, textarea { font-family: inherit; }
 .brief-bar .bb-done { background:rgba(255,255,255,0.1); color:white; order:9; }
 .brief-bar .bb-top { display:contents; } .brief-bar .cnt { order:0; } .brief-bar .bb-links { order:1; } .brief-bar .bb-actions { order:2; }
 .br-box { max-width:640px; }
-.br-list { max-height:44vh; overflow-y:auto; border:1px solid var(--line); border-radius:12px; }
-.br-dev { padding:0.6rem 0.85rem 0.3rem; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink3); background:var(--surface); border-top:1px solid var(--line); display:flex; justify-content:space-between; }
-.br-dev:first-child { border-top:none; }
+.br-list { margin-top:0.5rem; }
+@media (max-width: 768px) {
+  .nu-overlay:has(.br-box) { padding:0; }
+  .br-box { max-width:none; height:100%; max-height:none; border-radius:0; }
+  .br-box .nu-head { padding-top:calc(1rem + env(safe-area-inset-top)); }
+  .br-foot { display:grid !important; grid-template-columns:1fr 1fr; padding-bottom:calc(0.9rem + env(safe-area-inset-bottom)) !important; }
+  .br-foot .btn { justify-content:center; padding:0.8rem 0.5rem; border-radius:12px; }
+  .br-grid { grid-template-columns:repeat(3,1fr); gap:0.45rem; }
+  .br-tile { padding:0.3rem 0.3rem 0.45rem; border-radius:12px; }
+  .br-nm { font-size:0.72rem; } .br-mt { display:none; }
+}
+.br-head { display:flex; justify-content:space-between; align-items:center; margin-top:0.2rem; font-size:0.84rem; color:var(--ink3); }
+.br-head b { color:var(--ink); }
+.br-all { background:none; border:none; color:#4f46e5; font-weight:700; font-size:0.8rem; cursor:pointer; padding:0.3rem 0; font-family:inherit; }
+.br-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:0.6rem; margin-bottom:0.6rem; }
+.br-tile { background:white; border:1.5px solid #6366f1; border-radius:14px; padding:0.4rem 0.4rem 0.55rem; text-align:left; cursor:pointer; font-family:inherit; transition:opacity .15s, border-color .15s; box-shadow:0 0 0 2px #e0e7ff; }
+.br-tile.off { border-color:var(--line); box-shadow:none; opacity:0.5; }
+.br-img { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:#f8f9fb; display:flex; align-items:center; justify-content:center; }
+.br-img img { width:100%; height:100%; object-fit:contain; background:white; }
+.br-noimg { font-size:0.7rem; color:var(--ink4); }
+.br-tick { position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:#4f46e5; color:white; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,0.2); }
+.br-tick svg { width:13px; height:13px; }
+.br-tile.off .br-tick { background:white; border:1.5px solid var(--line); }
+.br-tile.off .br-tick svg { display:none; }
+.br-nm { font-size:0.78rem; font-weight:700; color:var(--ink); margin-top:0.4rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 0.15rem; }
+.br-mt { font-size:0.68rem; color:var(--ink4); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 0.15rem; }
+.br-foot .btn:disabled { opacity:0.45; pointer-events:none; }
+.br-dev { padding:0.5rem 0.1rem 0.45rem; font-size:0.82rem; font-weight:700; color:var(--ink); display:flex; justify-content:space-between; }
+.br-dev span:last-child { font-size:0.72rem; color:var(--ink4); font-weight:600; }
 .br-item { display:flex; align-items:center; gap:0.7rem; padding:0.5rem 0.85rem; border-top:1px solid var(--line2); }
 .br-item img, .br-item .ph { width:40px; height:40px; border-radius:7px; object-fit:cover; background:var(--line2); flex-shrink:0; }
 .br-item .nm { font-size:0.85rem; font-weight:700; }
@@ -659,7 +685,9 @@ body.read-only .prod-stage-btn { border-style:solid; }
 .admin-empty { padding:2rem 1.25rem; text-align:center; font-size:0.85rem; color:var(--ink4); }
 .admin-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
 .nu-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:320; display:flex; align-items:center; justify-content:center; padding:1rem; }
-.nu-box { background:white; border-radius:16px; width:100%; max-width:460px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.25); }
+.nu-box { background:white; border-radius:16px; width:100%; max-width:460px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.25); display:flex; flex-direction:column; max-height:calc(100vh - 2rem); }
+.nu-box > .nu-head, .nu-box > .nu-foot { flex-shrink:0; }
+.nu-box > .nu-body { flex:1 1 auto; min-height:0; overflow-y:auto; }
 .nu-head { padding:1.1rem 1.25rem; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
 .nu-head h3 { font-family:"DM Sans",sans-serif; font-size:1.05rem; font-weight:700; }
 .nu-body { padding:1.25rem; display:flex; flex-direction:column; gap:0.9rem; }
@@ -1643,36 +1671,6 @@ body.read-only .style-send { display:inline-flex; }
 </div>
 
 <!-- Supplier Brief overlay -->
-<div class="form-overlay" id="sb-overlay" onclick="if(event.target===this)document.getElementById('sb-overlay').classList.remove('open')">
-  <div class="form-sheet" style="max-width:400px;">
-    <div class="form-head">
-      <div class="form-title">&#128196; Supplier Brief</div>
-      <button class="form-close" onclick="document.getElementById('sb-overlay').classList.remove('open')">&#10005;</button>
-    </div>
-    <div class="form-body" style="padding:1.5rem;">
-      <div id="sb-style-picker" style="margin-bottom:1rem;display:none;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
-          <label class="form-label" style="margin:0;">Select Styles to Include</label>
-          <div style="display:flex;gap:0.4rem;">
-            <button class="btn btn-ghost btn-sm" onclick="sbSelectAll()">All</button>
-            <button class="btn btn-ghost btn-sm" onclick="sbSelectNone()">None</button>
-          </div>
-        </div>
-        <div id="sb-style-list" style="display:flex;flex-direction:column;gap:0.35rem;max-height:220px;overflow-y:auto;"></div>
-      </div>
-      <button class="btn btn-primary" style="width:100%;display:block;text-align:center;" onclick="sbGenerate(false)">&#128196; Generate Brief</button>
-      <div style="height:0.75rem;"></div>
-      <div id="sb-email-section" style="display:none;margin-bottom:0.75rem;">
-        <label class="form-label" style="margin-bottom:0.4rem;">Email Body</label>
-        <textarea class="form-input" id="sb-email-body" rows="5" style="font-size:0.82rem;resize:vertical;width:100%;"></textarea>
-        <div style="font-size:0.7rem;color:var(--ink3);margin-top:0.3rem;">PDF downloads automatically — attach it before sending.</div>
-      </div>
-      <button class="btn btn-ghost" id="sb-email-btn" style="width:100%;display:block;text-align:center;" onclick="sbToggleEmail()">&#9993; Email to Supplier (Outlook)</button>
-    </div>
-  </div>
-</div>
-
-<!-- Comp shop new trip form -->
 <div class="form-overlay" id="cs-form-overlay" onclick="csFormCloseBg(event)">
   <div class="form-sheet" style="max-width:520px;">
     <div class="form-head">
@@ -3664,110 +3662,11 @@ function exportRangePDF(){
 }
 
 
-var _sbDevId=null;
-var _sbEmailMode=false;
 function supplierBrief(devId){
-  _sbDevId=devId;
-  _sbEmailMode=false;
-  var sec=document.getElementById('sb-email-section');
-  if(sec) sec.style.display='none';
-  var btn=document.getElementById('sb-email-btn');
-  if(btn) btn.textContent='✉ Email to Supplier (Outlook)';
-
-  // Populate style picker
-  var dev=G.devs.find(function(d){return d.id===devId;});
-  var prods=dev?(dev.products||[]).filter(function(p){return p.description;}):[];
-  var picker=document.getElementById('sb-style-picker');
-  var list=document.getElementById('sb-style-list');
-  if(prods.length>1 && picker && list){
-    list.innerHTML='';
-    prods.forEach(function(p,i){
-      var row=document.createElement('label');
-      row.style.cssText='display:flex;align-items:center;gap:0.6rem;padding:0.45rem 0.6rem;background:var(--line2);border-radius:8px;cursor:pointer;font-size:0.82rem;';
-      var img=p.image?'<img src="'+imgThumb(p.image,160)+'" style="width:32px;height:32px;border-radius:5px;object-fit:cover;flex-shrink:0;">':'<div style="width:32px;height:32px;border-radius:5px;background:var(--line);flex-shrink:0;"></div>';
-      row.innerHTML=img
-        +'<div style="flex:1;min-width:0;">'
-        +'<div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+p.description+'</div>'
-        +'<div style="font-size:0.7rem;color:var(--ink3);">'+[p.seasonCode,p.department].filter(Boolean).join(' &bull; ')+'</div>'
-        +'</div>'
-        +'<input type="checkbox" checked data-sb-pidx="'+i+'" style="width:16px;height:16px;flex-shrink:0;accent-color:#6366f1;">';
-      list.appendChild(row);
-    });
-    picker.style.display='block';
-  } else if(picker){
-    picker.style.display='none';
-  }
-
-  document.getElementById('sb-overlay').classList.add('open');
-}
-
-function sbSelectAll(){
-  document.querySelectorAll('[data-sb-pidx]').forEach(function(cb){cb.checked=true;});
-}
-function sbSelectNone(){
-  document.querySelectorAll('[data-sb-pidx]').forEach(function(cb){cb.checked=false;});
-}
-window.sbSelectAll=sbSelectAll;
-window.sbSelectNone=sbSelectNone;
-function sbToggleEmail(){
-  var sec=document.getElementById('sb-email-section');
-  var btn=document.getElementById('sb-email-btn');
-  if(!_sbEmailMode){
-    _sbEmailMode=true;
-    sec.style.display='block';
-    var dev=_sbDevId?G.devs.find(function(d){return d.id===_sbDevId;}):null;
-    var devName=dev?dev.description:'Development';
-    document.getElementById('sb-email-body').value=
-      'Hi,\n\nPlease find attached the supplier brief for '+devName+'.\n\nPlease review and confirm your ability to meet the specifications.\n\nMany thanks,\n'+(G.user?G.user.name:'');
-    if(btn) btn.textContent='✉ Send Email';
-  } else {
-    _sbEmailMode=false;
-    sbGenerate(true);
-  }
-}
-window.sbToggleEmail=sbToggleEmail;
-
-function sbGenerate(emailMode){
-  var includeCost=false, includeQty=false; // cost and qty are no longer captured
-  document.getElementById('sb-overlay').classList.remove('open');
-  var devId=_sbDevId; _sbDevId=null;
-  _supplierBriefGenerate(devId, includeCost, includeQty, emailMode||false);
-}
-window.sbGenerate=sbGenerate;
-function _supplierBriefGenerate(devId, includeCost, includeQty, emailMode){
-  var d=G.devs.find(function(x){return x.id===devId;});
-  if(!d) return;
-
-  var today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-  var allProds=(d.products||[]).filter(function(p){return p.description;});
-
-  // Filter by selected styles if picker was shown
-  var checkedBoxes=document.querySelectorAll('[data-sb-pidx]');
-  var prods;
-  if(checkedBoxes.length>0){
-    var selectedIdxs=[];
-    checkedBoxes.forEach(function(cb){ if(cb.checked) selectedIdxs.push(parseInt(cb.dataset.sbPidx)); });
-    prods=allProds.filter(function(p,i){ return selectedIdxs.indexOf(i)>=0; });
-    if(!prods.length){ toast('Please select at least one style','error'); return; }
-  } else {
-    prods=allProds;
-  }
-
-  // Email mode: open the mail app (attach the PDF from the viewer)
-  if(emailMode){
-    var _bodyTa2=document.getElementById('sb-email-body');
-    var _rawBody2=(_bodyTa2&&_bodyTa2.value)?_bodyTa2.value:'Hi,\n\nPlease find attached the supplier brief for '+d.description+'.\n\nMany thanks,\n'+G.user.name;
-    var _a=document.createElement('a'); _a.href='mailto:?subject='+encodeURIComponent('Supplier Brief — '+d.description)+'&body='+encodeURIComponent(_rawBody2);
-    _a.style.display='none'; document.body.appendChild(_a); _a.click(); setTimeout(function(){ _a.remove(); },1000);
-  }
-  var seasons=[]; prods.forEach(function(p){ var se=p.seasonCode||d.seasonCode; if(se&&seasons.indexOf(se)<0) seasons.push(se); });
-  openPdf({filename:'Supplier-Brief-'+d.description.replace(/[^a-z0-9]+/gi,'-')+'-'+today.replace(/ /g,'-')+'.pdf',
-    kind:'Supplier Brief', banner:'Confidential', title:d.description,
-    metaLine:(d.brand?d.brand+'  ·  ':'')+'Issued '+today+'  ·  '+G.user.name,
-    stats:[{label:'Styles',value:String(prods.length)},{label:'Brand',value:d.brand||'—'},{label:seasons.length===1?'Season':'Seasons',value:seasons.join(', ')||'—'},{label:'Issued',value:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}],
-    footer:'Confidential — for supplier use only  ·  '+d.description, cols:3,
-    groups:[{name:'Styles',countLabel:prods.length+' style'+(prods.length!==1?'s':''),
-      items:prods.map(function(p){ return {img:isImgSrc(p.image)?p.image:null,name:p.description,meta:[p.seasonCode||d.seasonCode,p.department].filter(Boolean).join('  ·  '),pantone:p.pantone||''}; })}]});
+  var d=G.devs.find(function(x){return x.id===devId;}); if(!d) return;
+  var keys=[]; (d.products||[]).forEach(function(p,i){ if(p&&p.description) keys.push(devId+'|'+i); });
+  if(!keys.length){ toast('Add a style to this development first','error'); return; }
+  openBriefReview(keys);
 }
 window.supplierBrief=supplierBrief;
 
@@ -4134,10 +4033,10 @@ function exitSelectMode(silent){
   updateBriefBar();
   if(!silent) renderMainContent();
 }
-function briefItems(){
+function briefItems(keys){
   // resolve selection keys to live styles (drops anything deleted since)
   var out=[];
-  (G.briefSel||[]).forEach(function(k){
+  (keys||G.briefSel||[]).forEach(function(k){
     var parts=k.split('|'), d=G.devs.find(function(x){return x.id===parts[0];});
     var p=d&&(d.products||[])[+parts[1]];
     if(d&&p&&p.description) out.push({key:k,dev:d,p:p});
@@ -4169,42 +4068,52 @@ function briefDefaultTitle(items){
   var what=devs.length===1?devs[0]:(devs.length===2?devs.join(' & '):devs.length+' developments');
   return [brand, seasons.join('/'), what].filter(Boolean).join(' ').replace(/ (\S+ developments)$/,' — $1');
 }
-function openBriefReview(){
-  var items=briefItems(); if(!items.length) return;
-  var title=briefDefaultTitle(items);
+// Review screen for a supplier brief. keys: style keys "devId|index" (defaults to the board selection).
+// Every style shows as a photo tile you tap to include or leave out.
+function openBriefReview(keys){
+  var all=keys||(G.briefSel||[]).slice(); if(!briefItems(all).length) return;
+  G._br={keys:all, off:{}};
+  var items=briefItems(all), title=briefDefaultTitle(items);
   var ov=document.createElement('div'); ov.className='nu-overlay'; ov.id='nu-overlay';
   ov.onclick=function(e){ if(e.target===ov) closeNewUser(); };
-  ov.innerHTML='<div class="nu-box br-box"><div class="nu-head"><h3>Supplier brief</h3><button class="detail-close" onclick="closeNewUser()">&#10005;</button></div>'
+  ov.innerHTML='<div class="nu-box br-box"><div class="nu-head"><h3>Supplier brief</h3><button class="detail-close" onclick="closeNewUser()" aria-label="Close">&#10005;</button></div>'
     +'<div class="nu-body">'
     +'<div class="form-group"><label class="form-label">Brief title</label><input class="form-input" id="br-title" value="'+adminEsc(title)+'"></div>'
     +'<div class="form-group"><label class="form-label">Note to supplier (optional)</label><textarea class="form-input" id="br-note" rows="2" placeholder="e.g. Please quote and confirm sampling dates by Friday"></textarea></div>'
-    +'<div class="form-group"><label class="form-label" id="br-count"></label><div class="br-list" id="br-list"></div></div>'
-    +'<div class="br-hint">&#9993; <b>Email to supplier</b> opens your email with a message ready and shows the brief. Tap <b>Download PDF</b> and attach it to the email. On a phone, <b>Share</b> lets you send the PDF straight from Mail.</div>'
-    +'</div><div class="nu-foot"><button class="btn btn-ghost" onclick="closeNewUser()">Cancel</button>'
-    +'<button class="btn btn-ghost" onclick="createMultiBrief(true)">&#9993; Email to supplier</button>'
-    +'<button class="btn btn-primary" onclick="createMultiBrief(false)">Create brief</button></div></div>';
+    +'<div class="br-head"><span id="br-count"></span><button type="button" class="br-all" id="br-all" onclick="briefToggleAll()"></button></div>'
+    +'<div class="br-list" id="br-list"></div>'
+    +'<div class="br-hint">Tap a style to leave it out of the brief. <b>Email to supplier</b> opens your email with a message ready and shows the brief, so you can download or share the PDF and attach it.</div>'
+    +'</div><div class="nu-foot br-foot"><button class="btn btn-ghost br-email" id="br-email" onclick="createMultiBrief(true)">&#9993; Email to supplier</button>'
+    +'<button class="btn btn-primary" id="br-create" onclick="createMultiBrief(false)">Create brief</button></div></div>';
   document.body.appendChild(ov);
   renderBriefList();
 }
+function briefChosen(){ var br=G._br||{keys:[],off:{}}; return briefItems(br.keys).filter(function(it){ return !br.off[it.key]; }); }
 function renderBriefList(){
-  var items=briefItems(), list=$('br-list'); if(!list) return;
-  if(!items.length){ closeNewUser(); renderMainContent(); updateBriefBar(); return; }
+  var br=G._br; if(!br) return; var items=briefItems(br.keys), list=$('br-list'); if(!list) return;
   var groups=[], byDev={};
   items.forEach(function(it){ if(!byDev[it.dev.id]){ byDev[it.dev.id]={dev:it.dev,items:[]}; groups.push(byDev[it.dev.id]); } byDev[it.dev.id].items.push(it); });
-  $('br-count').textContent=items.length+' style'+(items.length!==1?'s':'')+' from '+groups.length+' development'+(groups.length!==1?'s':'');
+  var on=briefChosen(), nd={}; on.forEach(function(it){ nd[it.dev.id]=1; });
+  $('br-count').innerHTML='<b>'+on.length+'</b> of '+items.length+' style'+(items.length!==1?'s':'')+(groups.length>1?' · '+Object.keys(nd).length+' development'+(Object.keys(nd).length!==1?'s':''):'');
+  $('br-all').textContent=on.length===items.length?'Deselect all':'Select all';
+  ['br-email','br-create'].forEach(function(id){ var b=$(id); if(b) b.disabled=!on.length; });
   list.innerHTML=groups.map(function(g){
-    return '<div class="br-dev"><span>'+adminEsc(g.dev.description)+'</span><span>'+g.items.length+'</span></div>'
-      +g.items.map(function(it){
-        var meta=[it.p.seasonCode||it.dev.seasonCode, it.p.department, it.p.pantone].filter(Boolean).join(' &bull; ');
-        return '<div class="br-item">'+(isImgSrc(it.p.image)?'<img src="'+imgThumb(it.p.image,160)+'">':'<div class="ph"></div>')
-          +'<div style="min-width:0;"><div class="nm">'+adminEsc(it.p.description)+'</div>'+(meta?'<div class="mt">'+meta+'</div>':'')+'</div>'
-          +'<button class="x" title="Remove from brief" onclick="briefRemove(\''+it.key+'\')">&#10005;</button></div>';
-      }).join('');
+    var n=g.items.filter(function(it){ return !br.off[it.key]; }).length;
+    return (groups.length>1?'<div class="br-dev"><span>'+adminEsc(g.dev.description)+'</span><span>'+n+'/'+g.items.length+'</span></div>':'')
+      +'<div class="br-grid">'+g.items.map(function(it){
+        var off=!!br.off[it.key], meta=[it.p.seasonCode||it.dev.seasonCode, it.p.department].filter(Boolean).join(' · ');
+        return '<button type="button" class="br-tile'+(off?' off':'')+'" onclick="briefToggle(\''+it.key+'\')" aria-pressed="'+(!off)+'">'
+          +'<div class="br-img">'+(isImgSrc(it.p.image)?'<img src="'+imgThumb(it.p.image,240)+'" alt="">':'<span class="br-noimg">No photo</span>')
+          +'<span class="br-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>'
+          +'<div class="br-nm">'+adminEsc(it.p.description)+'</div>'+(meta?'<div class="br-mt">'+adminEsc(meta)+'</div>':'')+'</button>';
+      }).join('')+'</div>';
   }).join('');
 }
-function briefRemove(k){ var i=G.briefSel.indexOf(k); if(i>=0) G.briefSel.splice(i,1); renderBriefList(); renderMainContent(); updateBriefBar(); }
+function briefToggle(k){ var br=G._br; if(!br) return; if(br.off[k]) delete br.off[k]; else br.off[k]=1; renderBriefList(); }
+function briefToggleAll(){ var br=G._br; if(!br) return; var all=briefItems(br.keys), anyOff=all.some(function(it){ return br.off[it.key]; }); br.off={}; if(!anyOff) all.forEach(function(it){ br.off[it.key]=1; }); renderBriefList(); }
+function briefRemove(k){ briefToggle(k); }
 function createMultiBrief(emailMode){
-  var items=briefItems(); if(!items.length) return;
+  var items=briefChosen(); if(!items.length){ toast('Pick at least one style','error'); return; }
   var title=($('br-title').value||'').trim()||briefDefaultTitle(items);
   var note=($('br-note').value||'').trim();
   closeNewUser();
@@ -4227,7 +4136,7 @@ function createMultiBrief(emailMode){
       items:g.items.map(function(it){ return {img:isImgSrc(it.p.image)?it.p.image:null,name:it.p.description,meta:[it.p.seasonCode||g.dev.seasonCode,it.p.department].filter(Boolean).join('  ·  '),pantone:it.p.pantone||''}; })}; })});
 }
 window.boardTileClick=boardTileClick; window.toggleSelectMode=toggleSelectMode; window.exitSelectMode=exitSelectMode;
-window.briefSelectAllShown=briefSelectAllShown; window.openBriefReview=openBriefReview; window.briefRemove=briefRemove; window.createMultiBrief=createMultiBrief;
+window.briefSelectAllShown=briefSelectAllShown; window.openBriefReview=openBriefReview; window.briefRemove=briefRemove; window.briefToggle=briefToggle; window.briefToggleAll=briefToggleAll; window.createMultiBrief=createMultiBrief;
 
 // ── DIRECT MESSAGING ──────────────────────────────────────────────────────────
 var G_msgs = [];
