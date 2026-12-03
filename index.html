@@ -180,6 +180,23 @@ input, select, textarea { font-family: inherit; }
 .br-item .x { margin-left:auto; border:none; background:none; color:var(--ink4); font-size:1rem; cursor:pointer; padding:0.2rem 0.4rem; border-radius:6px; }
 .br-item .x:hover { background:#fef2f2; color:#b91c1c; }
 .br-hint { font-size:0.75rem; color:var(--ink3); line-height:1.5; }
+.br-kind { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:1rem; }
+.br-kind button { text-align:left; border:1.5px solid var(--line); background:white; border-radius:12px; padding:0.6rem 0.75rem; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; gap:0.1rem; }
+.br-kind button b { font-size:0.86rem; color:var(--ink); }
+.br-kind button span { font-size:0.72rem; color:var(--ink3); }
+.br-kind button.on { border-color:#6366f1; background:#f5f6ff; box-shadow:0 0 0 3px rgba(99,102,241,0.12); }
+.br-kind button[data-k="buyer"].on { border-color:#f59e0b; background:#fffbeb; box-shadow:0 0 0 3px rgba(245,158,11,0.15); }
+.br-cur { display:inline-flex; background:#f1f2f5; border-radius:10px; padding:3px; gap:2px; }
+.br-cur button { border:none; background:none; height:30px; padding:0 0.8rem; border-radius:8px; font-size:0.8rem; font-weight:600; font-family:inherit; color:var(--ink3); cursor:pointer; }
+.br-cur button.on { background:white; color:var(--ink); box-shadow:0 1px 3px rgba(15,23,42,0.12); }
+.br-box .br-only-buyer { display:none; }
+.br-only-buyer .form-label { display:block; }
+.br-box.is-buyer .br-only-buyer { display:block; }
+.br-box.is-buyer .br-only-supplier { display:none !important; }
+.bb-prog { position:fixed; left:50%; bottom:calc(1.5rem + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:3000; display:flex; align-items:center; gap:0.6rem; background:#0c0f14; color:white; padding:0.7rem 1.1rem; border-radius:12px; font-size:0.84rem; font-weight:600; box-shadow:0 10px 30px rgba(0,0,0,0.25); }
+.bb-spin { width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,0.3); border-top-color:white; animation:bbspin .8s linear infinite; }
+@keyframes bbspin { to { transform:rotate(360deg); } }
+.bf-kind { display:inline-block; vertical-align:2px; margin-right:0.4rem; background:#fef3c7; color:#92400e; border-radius:6px; font-size:0.64rem; font-weight:700; padding:0.1rem 0.4rem; }
 .brand-switch { display:none; align-items:center; gap:0.35rem; margin-left:0.75rem; padding:0.3rem 0.7rem; border:1px solid var(--line); border-radius:20px; background:white; font:inherit; font-size:0.8rem; font-weight:700; color:var(--ink); cursor:pointer; }
 .brand-switch.on { display:inline-flex; }
 .brand-switch:hover { border-color:#6366f1; color:#4f46e5; }
@@ -999,6 +1016,8 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; disp
 .bf-badge.sm { margin-top:0.35rem; font-size:0.64rem; }
 .bf-badge.row { margin-top:0.35rem; cursor:pointer; }
 .bf-badge.row:hover { background:#d1fae5; }
+.bf-badge.buyer { background:#fffbeb; color:#92400e; border-color:#fde68a; }
+.bf-badge.buyer.row:hover { background:#fef3c7; }
 .bf-dot { display:inline-flex; vertical-align:middle; margin-left:0.3rem; color:#059669; }
 .bf-dot svg { width:13px; height:13px; }
 .bf-list { display:flex; flex-direction:column; gap:0.6rem; margin-top:0.3rem; }
@@ -2648,18 +2667,22 @@ function briefMap(){
 function briefedFor(devId,name,map){ return (map||briefMap())[briefStyleKey(devId,name)]||[]; }
 function briefedLabel(list){
   if(!list.length) return '';
+  var sup=list.filter(function(e){ return e.b.kind!=='buyer'; });
+  if(!sup.length){ var s0=list[0].x.supplier||''; return 'Buyer brief'+(s0?' · '+s0:'')+' · '+shortDate(list[0].x.sentAt); }
+  list=sup;
   var sups=[]; list.forEach(function(e){ var v=e.x.supplier||''; if(v&&sups.indexOf(v)<0) sups.push(v); });
   if(sups.length>1) return 'Briefed · '+sups.length+' suppliers';
   return 'Briefed'+(sups[0]?' · '+sups[0]:'')+' · '+shortDate(list[0].x.sentAt);
 }
 function briefBadge(devId,name,map,cls){
   var l=briefedFor(devId,name,map); if(!l.length) return '';
-  return '<span class="bf-badge '+(cls||'')+'" title="'+msgEsc(briefedLabel(l))+'">'+BRIEF_IC+'<span>'+msgEsc(briefedLabel(l))+'</span></span>';
+  var onlyBuyer=!l.some(function(e){ return e.b.kind!=='buyer'; });
+  return '<span class="bf-badge '+(onlyBuyer?'buyer ':'')+(cls||'')+'" title="'+msgEsc(briefedLabel(l))+'">'+BRIEF_IC+'<span>'+msgEsc(briefedLabel(l))+'</span></span>';
 }
 function briefCanManage(ownerId){ return isAdminUser(G.user)||(ownerId&&String(ownerId)===String(G.user.id)); }
 function briefStatus(b){
   var sups=[]; (b.sends||[]).forEach(function(x){ var v=x.supplier||'Supplier not named'; if(sups.indexOf(v)<0) sups.push(v); });
-  if(!b.sends.length) return '<span class="bf-st draft">Draft</span>';
+  if(!b.sends.length) return '<span class="bf-st draft">'+(b.kind==='buyer'?'Internal':'Draft')+'</span>';
   return '<span class="bf-st sent">Sent to '+(sups.length===1?msgEsc(sups[0]):sups.length+' suppliers')+'</span>';
 }
 function briefThumbs(b,n){
@@ -2668,8 +2691,11 @@ function briefThumbs(b,n){
 }
 // Briefs list: everyone's (whoId null) or one designer's (made or sent by them)
 function renderBriefsPage(mc,who,embedded){
-  G.bf=G.bf||{q:'',f:'all'};
+  G.bf=G.bf||{q:'',f:'all'}; G.bf.k=G.bf.k||'all';
+  var hasBuyer=(G.briefs||[]).some(function(b){ return b.kind==='buyer'; });
+  if(!hasBuyer) G.bf.k='all';
   var list=(G.briefs||[]).filter(function(b){
+    if(G.bf.k!=='all'&&(b.kind||'supplier')!==G.bf.k) return false;
     if(who&&!(String(b.createdById)===String(who.id)||b.createdByName===who.name||(b.sends||[]).some(function(x){ return x.sentByName===who.name; }))) return false;
     if(G.bf.f==='mine'&&b.createdByName!==G.user.name) return false;
     if(G.bf.f==='draft'&&b.sends.length) return false;
@@ -2680,12 +2706,13 @@ function renderBriefsPage(mc,who,embedded){
   });
   var h=embedded?'':'<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Briefs sent to suppliers, and the styles in them</p></div></div>'+dsgTabs();
   h+='<div class="dsg-tools"><input class="cs-search" id="bf-q" placeholder="Search briefs, styles or suppliers" value="'+msgEsc(G.bf.q)+'">'
-    +'<div class="dsg-seg">'+[['all','All'],['sent','Sent'],['draft','Drafts']].concat(embedded?[]:[['mine','Mine']]).map(function(o){ return '<button class="'+(G.bf.f===o[0]?'on':'')+'" data-bf="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
+    +'<div class="dsg-seg">'+[['all','All'],['sent','Sent'],['draft','Drafts']].concat(embedded?[]:[['mine','Mine']]).map(function(o){ return '<button class="'+(G.bf.f===o[0]?'on':'')+'" data-bf="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>'
+    +(hasBuyer?'<div class="dsg-seg">'+[['all','All types'],['supplier','Supplier · PDF'],['buyer','Buyer · Excel']].map(function(o){ return '<button class="'+(G.bf.k===o[0]?'on':'')+'" data-bk="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>':'')+'</div>';
   if(!list.length) h+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+BRIEF_IC+'</div><h3>'+((G.briefs||[]).length?'No briefs match':'No briefs yet')+'</h3><p>'+((G.briefs||[]).length?'Try a different search or filter.':'Briefs made from a development or from Select on the Range Board are saved here.')+'</p></div>';
   h+='<div class="bf-list">'+list.map(function(b){
     var th=briefThumbs(b,4);
     return '<button class="bf-card" data-id="'+b.id+'"><div class="bf-th n'+Math.max(1,th.length)+'">'+(th.length?th.map(function(u){ return '<img src="'+imgThumb(u,200)+'" alt="" loading="lazy">'; }).join(''):'<span class="bf-th-ic">'+BRIEF_IC+'</span>')+'</div>'
-      +'<div class="bf-main"><div class="bf-title">'+msgEsc(b.title)+(b.version>1?' <span class="bf-v">v'+b.version+'</span>':'')+'</div>'
+      +'<div class="bf-main"><div class="bf-title">'+(b.kind==='buyer'?'<span class="bf-kind">Buyer · Excel</span>':'')+msgEsc(b.title)+(b.version>1?' <span class="bf-v">v'+b.version+'</span>':'')+'</div>'
       +'<div class="bf-meta">'+b.styles.length+' style'+(b.styles.length!==1?'s':'')+(b.brand?' · '+msgEsc(b.brand):'')+' · '+msgEsc(b.createdByName||'')+' · '+shortDate(b.createdAt)+'</div>'
       +briefStatus(b)+'</div><span class="dsg-go">&#8250;</span></button>';
   }).join('')+'</div>';
@@ -2696,6 +2723,7 @@ function renderBriefsPage(mc,who,embedded){
 function wireBriefsPage(mc){
   mc.querySelectorAll('.bf-card').forEach(function(el){ el.onclick=function(){ openBriefSheet(el.dataset.id); }; });
   mc.querySelectorAll('[data-bf]').forEach(function(b){ b.onclick=function(){ G.bf.f=b.dataset.bf; renderMainContent(); }; });
+  mc.querySelectorAll('[data-bk]').forEach(function(b){ b.onclick=function(){ G.bf.k=b.dataset.bk; renderMainContent(); }; });
   var qi=$('bf-q'); if(qi) qi.addEventListener('input',function(){ G.bf.q=this.value; var pos=this.selectionStart; renderMainContent(); var n=$('bf-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } });
 }
 // One brief: what's in it, who it went to, and what you can do with it
@@ -2711,17 +2739,18 @@ function openBriefSheet(id){
       +'<p class="sub">'+b.styles.length+' style'+(b.styles.length!==1?'s':'')+(b.brand?' · '+msgEsc(b.brand):'')+' · made by '+msgEsc(b.createdByName||'')+' on '+shortDate(b.createdAt)+'</p></div>'+briefStatus(b)+'</div>'
     +(b.note?'<div class="bfs-note">'+msgEsc(b.note)+'</div>':'')
     +'<div class="lbl">Styles</div><div class="bfs-grid">'+th+'</div>'
-    +'<div class="lbl">Sent to</div>'+(sends||'<div class="bfs-none">Not sent yet. Open the PDF, send it, then tap <b>Mark as sent</b>.</div>')
+    +(b.kind==='buyer'?'<div class="bfs-none">Buyer brief · Excel buying table · FOB in '+msgEsc((b.options&&b.options.currency)||'USD')+'</div>':'')
+    +'<div class="lbl">Sent to</div>'+(sends||'<div class="bfs-none">'+(b.kind==='buyer'?'Not sent to a supplier — internal so far.':'Not sent yet. Open the PDF, send it, then tap <b>Mark as sent</b>.')+'</div>')
     +(others.length?'<div class="lbl">Other versions</div>'+others.map(function(o){ return '<button class="bfs-ver" data-open="'+o.id+'">v'+o.version+' · '+shortDate(o.createdAt)+' · '+(o.sends.length?'sent to '+o.sends.length:'draft')+' &#8250;</button>'; }).join(''):'')
-    +'<div class="bs-acts"><button class="btn btn-primary" data-a="pdf">Open PDF</button>'
-    +'<button class="btn btn-ghost" data-a="again">'+(b.sends.length?'Send to another supplier':'Send it')+'</button>'
+    +'<div class="bs-acts"><button class="btn btn-primary" data-a="pdf">'+(b.kind==='buyer'?'Download Excel':'Open PDF')+'</button>'
+    +'<button class="btn btn-ghost" data-a="again">'+(b.sends.length?'Send to another supplier':(b.kind==='buyer'?'Send to a supplier':'Send it'))+'</button>'
     +'<button class="btn btn-ghost" data-a="mark">Mark as sent</button>'
     +'<button class="btn btn-ghost" data-a="update">Update brief (new version)</button>'
     +(briefCanManage(b.createdById)?'<button class="btn btn-ghost bfs-del" data-a="del">Delete brief</button>':'')+'</div>');
   bg.querySelector('.cs-sheet').classList.add('bfs');
   bg.querySelector('[data-a="pdf"]').onclick=function(){ openSavedBrief(b.id,false); };
   bg.querySelector('[data-a="again"]').onclick=function(){ openSavedBrief(b.id,true); };
-  bg.querySelector('[data-a="mark"]').onclick=function(){ csCloseSheet(); briefAfterView(b,{supplier:'',action:'',again:true}); };
+  bg.querySelector('[data-a="mark"]').onclick=function(){ csCloseSheet(); if(b.kind==='buyer') bbAfter(b,''); else briefAfterView(b,{supplier:'',action:'',again:true}); };
   bg.querySelector('[data-a="update"]').onclick=function(){
     var keys=[]; b.styles.forEach(function(st){ var d=G.devs.find(function(x){ return x.id===st.devId; }); if(!d) return; var i=(d.products||[]).findIndex(function(q){ return (q.description||'').trim().toLowerCase()===String(st.name||'').trim().toLowerCase(); }); if(i>=0) keys.push(d.id+'|'+i); });
     csCloseSheet(); if(!keys.length){ toast('These styles no longer exist on the board','error'); return; }
@@ -4103,6 +4132,7 @@ window.askConfirm=askConfirm;
 // pages, page numbers) in the same look as the app, then shows them in an
 // in-app viewer with a close button, Share/Download and Print.
 var JSPDF_URL='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+var EXCELJS_URL='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
 var PDFJS_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 window._pdfSpecs=window._pdfSpecs||{};
@@ -4127,7 +4157,7 @@ function hexRgb(h){ h=(h||'#9ca3af').replace('#',''); return [parseInt(h.slice(0
 // Stage counts for a list of styles -> {stage:count}
 function pdfStageCounts(stages){ var c={}; stages.forEach(function(s){ s=normStage?normStage(s||'development'):(s||'development'); c[s]=(c[s]||0)+1; }); return c; }
 
-function pdfImage(src, aspect){
+function pdfImage(src, aspect, maxPx){
   // -> {data,w,h} as a white-backed JPEG (cropped to aspect h/w when given), or null
   return new Promise(function(ok){
     if(!src) return ok(null);
@@ -4136,10 +4166,10 @@ function pdfImage(src, aspect){
     im.onload=function(){ try{
       var sw=im.naturalWidth, sh=im.naturalHeight, sx=0, sy=0;
       if(aspect){ if(sh/sw>aspect){ var nh=sw*aspect; sy=(sh-nh)/2; sh=nh; } else { var nw=sh/aspect; sx=(sw-nw)/2; sw=nw; } }
-      var k=Math.min(1,900/Math.max(sw,sh)), c=document.createElement('canvas');
+      var k=Math.min(1,(maxPx||900)/Math.max(sw,sh)), c=document.createElement('canvas');
       c.width=Math.max(1,Math.round(sw*k)); c.height=Math.max(1,Math.round(sh*k));
       var x=c.getContext('2d'); x.fillStyle='#ffffff'; x.fillRect(0,0,c.width,c.height);
-      if(aspect){ // soft rounded corners for photos
+      if(aspect&&!maxPx){ // soft rounded corners for photos
         var r=Math.round(c.width*0.035); x.beginPath(); x.moveTo(r,0); x.arcTo(c.width,0,c.width,c.height,r); x.arcTo(c.width,c.height,0,c.height,r); x.arcTo(0,c.height,0,0,r); x.arcTo(0,0,c.width,0,r); x.closePath(); x.clip(); }
       x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
       ok({data:c.toDataURL('image/jpeg',0.86),w:c.width,h:c.height}); }catch(e){ ok(null); } };
@@ -4442,25 +4472,50 @@ function briefDefaultTitle(items){
 }
 // Review screen for a supplier brief. keys: style keys "devId|index" (defaults to the board selection).
 // Every style shows as a photo tile you tap to include or leave out.
-function openBriefReview(keys,parent){
+function bbLastKind(){ try{ return localStorage.getItem('t_bkind')==='buyer'?'buyer':'supplier'; }catch(e){ return 'supplier'; } }
+function bbLastCur(){ try{ var c=localStorage.getItem('t_bcur'); return ['USD','GBP','EUR'].indexOf(c)>=0?c:'USD'; }catch(e){ return 'USD'; } }
+function openBriefReview(keys,parent,kind){
   var all=keys||(G.briefSel||[]).slice(); if(!briefItems(all).length) return;
-  G._br={keys:all, off:{}, parentId:parent?parent.id:null};
+  var canBuy=isBuyerUser(G.user);
+  kind=parent?(parent.kind||'supplier'):(kind||(canBuy?bbLastKind():'supplier'));
+  if(kind==='buyer'&&!canBuy) kind='supplier';
+  G._br={keys:all, off:{}, parentId:parent?parent.id:null, kind:kind, cur:(parent&&parent.options&&parent.options.currency)||bbLastCur()};
   var items=briefItems(all), title=parent?parent.title:briefDefaultTitle(items);
   var ov=document.createElement('div'); ov.className='nu-overlay'; ov.id='nu-overlay';
   ov.onclick=function(e){ if(e.target===ov) closeNewUser(); };
-  ov.innerHTML='<div class="nu-box br-box"><div class="nu-head"><h3>'+(parent?'Update brief · new version':'Supplier brief')+'</h3><button class="detail-close" onclick="closeNewUser()" aria-label="Close">&#10005;</button></div>'
+  ov.innerHTML='<div class="nu-box br-box"><div class="nu-head"><h3 id="br-h"></h3><button class="detail-close" onclick="closeNewUser()" aria-label="Close">&#10005;</button></div>'
     +'<div class="nu-body">'
+    +(canBuy&&!parent?'<div class="br-kind" role="tablist"><button type="button" data-k="supplier"><b>Supplier brief</b><span>PDF to send to a supplier</span></button><button type="button" data-k="buyer"><b>Buyer brief</b><span>Excel buying table</span></button></div>':'')
     +'<div class="form-group"><label class="form-label">Brief title</label><input class="form-input" id="br-title" value="'+adminEsc(title)+'"></div>'
-    +'<div class="form-group"><label class="form-label">Note to supplier (optional)</label><textarea class="form-input" id="br-note" rows="2" placeholder="e.g. Please quote and confirm sampling dates by Friday">'+(parent?adminEsc(parent.note||''):'')+'</textarea></div>'
-    +(parent?'':'<div class="form-group" style="position:relative;"><label class="form-label">Sending to (optional)</label><input class="form-input" id="br-supplier" autocomplete="off" placeholder="Supplier name — you can add more later"></div>')
+    +'<div class="form-group"><label class="form-label" id="br-note-l"></label><textarea class="form-input" id="br-note" rows="2">'+(parent?adminEsc(parent.note||''):'')+'</textarea></div>'
+    +'<div class="form-group br-only-buyer"><label class="form-label">FOB currency</label><div class="br-cur">'+['USD','GBP','EUR'].map(function(c){ return '<button type="button" data-c="'+c+'">'+{USD:'$ USD',GBP:'£ GBP',EUR:'€ EUR'}[c]+'</button>'; }).join('')+'</div></div>'
+    +(parent?'':'<div class="form-group br-only-supplier" style="position:relative;"><label class="form-label">Sending to (optional)</label><input class="form-input" id="br-supplier" autocomplete="off" placeholder="Supplier name — you can add more later"></div>')
     +'<div class="br-head"><span id="br-count"></span><button type="button" class="br-all" id="br-all" onclick="briefToggleAll()"></button></div>'
     +'<div class="br-list" id="br-list"></div>'
-    +'<div class="br-hint">Tap a style to leave it out. The brief is saved to <b>Briefs</b> in Designers, so you can open it again or send it to more suppliers later.</div>'
-    +'</div><div class="nu-foot br-foot"><button class="btn btn-ghost br-email" id="br-email" onclick="createMultiBrief(true)">&#9993; Email to supplier</button>'
-    +'<button class="btn btn-primary" id="br-create" onclick="createMultiBrief(false)">Create brief</button></div></div>';
+    +'<div class="br-hint" id="br-hint"></div>'
+    +'</div><div class="nu-foot br-foot"><button class="btn btn-ghost br-email br-only-supplier" id="br-email" onclick="createMultiBrief(true)">&#9993; Email to supplier</button>'
+    +'<button class="btn btn-primary" id="br-create" onclick="createMultiBrief(false)"></button></div></div>';
   document.body.appendChild(ov);
   if($('br-supplier')) attachSuggestDropdown($('br-supplier'),briefSupplierNames,function(){});
+  ov.querySelectorAll('.br-kind [data-k]').forEach(function(b){ b.onclick=function(){ brSetKind(b.dataset.k); }; });
+  ov.querySelectorAll('.br-cur [data-c]').forEach(function(b){ b.onclick=function(){ G._br.cur=b.dataset.c; try{ localStorage.setItem('t_bcur',b.dataset.c); }catch(e){} brSetKind(G._br.kind); }; });
+  brSetKind(kind,parent);
   renderBriefList();
+}
+// Switch the review screen between a supplier brief (PDF) and a buyer brief (Excel)
+function brSetKind(k,parent){
+  var br=G._br; if(!br) return; br.kind=k; var buyer=k==='buyer';
+  if(!br.parentId) try{ localStorage.setItem('t_bkind',k); }catch(e){}
+  var box=document.querySelector('#nu-overlay .br-box'); if(!box) return;
+  box.classList.toggle('is-buyer',buyer);
+  box.querySelectorAll('.br-kind [data-k]').forEach(function(b){ b.classList.toggle('on',b.dataset.k===k); b.setAttribute('aria-selected',b.dataset.k===k); });
+  box.querySelectorAll('.br-cur [data-c]').forEach(function(b){ b.classList.toggle('on',b.dataset.c===br.cur); });
+  $('br-h').textContent=br.parentId?'Update '+(buyer?'buyer':'supplier')+' brief · new version':(buyer?'Buyer brief':'Supplier brief');
+  $('br-note-l').textContent=buyer?'Note (optional)':'Note to supplier (optional)';
+  $('br-note').placeholder=buyer?'e.g. Quotes needed for range review on the 12th':'e.g. Please quote and confirm sampling dates by Friday';
+  $('br-create').textContent=buyer?'Create Excel':'Create brief';
+  $('br-hint').innerHTML=buyer?'Tap a style to leave it out. You get a formatted Excel with each style’s photo and details, plus columns for <b>Fabric, Lead time, MOQ, FOB cost</b> and <b>Notes</b> to fill in or send out. It’s saved to <b>Briefs</b>.'
+    :'Tap a style to leave it out. The brief is saved to <b>Briefs</b> in Designers, so you can open it again or send it to more suppliers later.';
 }
 function briefChosen(){ var br=G._br||{keys:[],off:{}}; return briefItems(br.keys).filter(function(it){ return !br.off[it.key]; }); }
 function renderBriefList(){
@@ -4692,6 +4747,7 @@ function briefMail(b){
   a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },1000);
 }
 async function createMultiBrief(emailMode){
+  if(G._br&&G._br.kind==='buyer') return createBuyerBrief();
   var items=briefChosen(); if(!items.length){ toast('Pick at least one style','error'); return; }
   var title=($('br-title').value||'').trim()||briefDefaultTitle(items);
   var note=($('br-note').value||'').trim(), supplier=(($('br-supplier')||{}).value||'').trim(), parentId=(G._br&&G._br.parentId)||null;
@@ -4707,10 +4763,168 @@ async function createMultiBrief(emailMode){
   else toast('Couldn’t save this brief to your Briefs list','error');
   openPdf(briefSpec(b||draft),{onClose:function(act){ if(b) briefAfterView(b,{supplier:supplier,action:emailMode?'email':act,fresh:true}); }});
 }
+// ── BUYER BRIEF (Excel buying table) ─────────────────────────────────────────
+// A buyer picks styles; we make a formatted .xlsx with photo + details and blank
+// columns for Fabric, Lead time, MOQ, FOB cost and Notes (pre-filled from the
+// development where it already has a fabric or lead time).
+function loadExcelJS(){
+  return loadScriptOnce(EXCELJS_URL,function(){ return !!window.ExcelJS; }).then(function(){ return window.ExcelJS; })
+    .catch(function(){ throw new Error('Could not load the Excel tool — check your connection'); });
+}
+function bbStyle(it){
+  var d=it.dev, p=it.p, w=designerOf(p,d);
+  return {devId:d.id,name:p.description,devName:d.description,season:p.seasonCode||d.seasonCode||'',dept:p.department||d.department||'',pantone:p.pantone||'',
+    colour:p.colour||'',stage:STAGE_LABELS[normStage(p.stage||d.stage||'development')]||'',designer:w?w.name:'',block:d.block||'',fabric:d.fabric||'',
+    lead:d.leadTimeTarget?String(d.leadTimeTarget):'',theme:d.theme||'',retail:p.retailPrice||'',cost:p.targetCost||'',
+    image:isImgSrc(p.image)&&p.image.indexOf('data:')!==0?p.image:null};
+}
+async function createBuyerBrief(){
+  var items=briefChosen(); if(!items.length){ toast('Pick at least one style','error'); return; }
+  var title=($('br-title').value||'').trim()||briefDefaultTitle(items), note=($('br-note').value||'').trim(), parentId=G._br.parentId||null, cur=G._br.cur||'USD';
+  var brands=[]; items.forEach(function(it){ var bb=canonBrand(it.dev.brand||''); if(bb&&brands.indexOf(bb)<0) brands.push(bb); });
+  var brand=brands.length===1?brands[0]:(G.activeBrand&&G.activeBrand!==NO_BRAND?G.activeBrand:'');
+  var styles=items.map(bbStyle);
+  closeNewUser();
+  var draft={id:null,kind:'buyer',options:{currency:cur},title:title,note:note,brand:brand,styles:styles,version:1,createdAt:new Date().toISOString(),createdByName:G.user.name,sends:[]};
+  var r=await api('POST','/briefs',{kind:'buyer',options:{currency:cur},title:title,note:note,brand:brand,styles:styles,parentId:parentId});
+  var b=r&&r.brief?r.brief:null;
+  if(b){ G.briefs.unshift(b); refreshBriefViews(); } else toast('Couldn’t save this brief to your Briefs list','error');
+  var act=await bbExport(b||draft);
+  if(b&&act) bbAfter(b,act);
+}
+function bbFile(b){
+  var d=new Date(b.createdAt||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}).replace(/ /g,'-');
+  return 'Buyer-Brief-'+String(b.title||'Brief').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+(b.version>1?'-v'+b.version:'')+'-'+d+'.xlsx';
+}
+// Progress card while images are fetched and the workbook is written
+function bbProgress(txt){
+  var el=$('bb-prog'); if(!el){ el=document.createElement('div'); el.id='bb-prog'; el.className='bb-prog'; document.body.appendChild(el); }
+  el.innerHTML='<span class="bb-spin"></span><div>'+txt+'</div>'; return el;
+}
+async function bbExport(b){
+  var prog=bbProgress('Preparing Excel…');
+  try{
+    var blob=await buildBuyerXlsx(b,function(n,t){ bbProgress('Adding photos… '+n+' of '+t); });
+    prog.remove();
+    return await bbDeliver(blob,bbFile(b));
+  }catch(e){ prog.remove(); console.error(e); toast(e.message||'Couldn’t make the Excel file','error'); return null; }
+}
+// Phones: the share sheet (Mail, WhatsApp, Files…). Otherwise: download.
+async function bbDeliver(blob,name){
+  var mobile=matchMedia('(max-width:768px)').matches||/iPhone|iPad|Android/i.test(navigator.userAgent);
+  try{
+    var file=new File([blob],name,{type:blob.type});
+    if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:name}); return 'share'; }
+      catch(e){ if(e&&e.name==='AbortError') return null; }
+    }
+  }catch(e){}
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
+  toast('Excel downloaded','success'); return 'download';
+}
+function bbImg(st){
+  var img=st.image; if(!img){ var d=G.devs.find(function(x){ return x.id===st.devId; }); var p=d&&(d.products||[]).find(function(q){ return (q.description||'').trim().toLowerCase()===String(st.name||'').trim().toLowerCase(); }); img=p&&p.image; }
+  return isImgSrc(img)?img:null;
+}
+async function buildBuyerXlsx(b,onProg){
+  var ExcelJS=await loadExcelJS();
+  var styles=(b.styles||[]).slice(), cur=(b.options&&b.options.currency)||'USD', sym={USD:'$',GBP:'£',EUR:'€'}[cur]||'$';
+  // keep developments together, in the order first picked
+  var order=[]; styles.forEach(function(st){ if(order.indexOf(st.devId)<0) order.push(st.devId); });
+  styles.sort(function(a,c){ return order.indexOf(a.devId)-order.indexOf(c.devId); });
+  // images: small JPEG thumbnails so the file stays emailable
+  var ims=new Array(styles.length), done=0;
+  await pdfPool(styles.map(function(st,i){ return i; }),6,function(i){ return pdfImage(bbImg(styles[i]),1.25,280).then(function(im){ ims[i]=im; done++; if(onProg) onProg(done,styles.length); }); });
+  var has=function(k){ return styles.some(function(st){ return st[k]; }); };
+  // [header, key, width, fill-in?]
+  var cols=[['Image','_img',14],['Style','name',26],['Development','devName',22],['Colour / Pantone','_col',18],['Department','dept',14],['Season','season',10],['Stage','stage',14]];
+  if(has('designer')) cols.push(['Designer','designer',16]);
+  if(has('block')) cols.push(['Block','block',14]);
+  if(has('retail')) cols.push(['Retail price','retail',11]);
+  if(has('cost')) cols.push(['Target cost','cost',11]);
+  var firstIn=cols.length+1;
+  cols=cols.concat([['Fabric','fabric',24,1],['Lead time from order (weeks)','lead',14,1],['MOQ','_moq',10,1],['FOB cost ('+sym+')','_fob',12,1],['Notes','_notes',34,1],['Tenderable ID','_id',12]]);
+  var NC=cols.length, last=String.fromCharCode(64+NC);
+
+  var wb=new ExcelJS.Workbook(); wb.creator='Tenderable'; wb.created=new Date();
+  var ws=wb.addWorksheet('Buyer brief',{views:[{state:'frozen',xSplit:2,ySplit:6,showGridLines:false}],
+    pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2},printTitlesRow:'6:6'},
+    headerFooter:{oddFooter:'&L&8'+String(b.title).replace(/&/g,'&&')+'&R&8Page &P of &N'}});
+  ws.columns=cols.map(function(c){ return {width:c[2]}; });
+  var INDIGO='FF6366F1', INK='FF0C0F14', GREY='FF6B7280', LINE='FFE5E7EB', AMBER='FFF59E0B', CREAM='FFFFFBEB', AMBERBG='FFFEF3C7';
+  var font=function(o){ return Object.assign({name:'Arial',size:10,color:{argb:INK}},o||{}); };
+  // Title block
+  ws.mergeCells('A1:'+last+'1'); ws.mergeCells('A2:'+last+'2'); ws.mergeCells('A3:'+last+'3'); ws.mergeCells('A4:'+last+'4');
+  ws.getRow(1).height=30; ws.getRow(2).height=18; ws.getRow(3).height=b.note?18:6; ws.getRow(4).height=16; ws.getRow(5).height=6;
+  var t=ws.getCell('A1'); t.value={richText:[{text:'Buyer Brief  ',font:font({size:18,bold:true,color:{argb:INDIGO}})},{text:String(b.title)+(b.version>1?'  (v'+b.version+')':''),font:font({size:18,bold:true})}]}; t.alignment={vertical:'middle'};
+  var issued=new Date(b.createdAt||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  var devN=order.length;
+  ws.getCell('A2').value=[b.brand,'Issued '+issued,b.createdByName?'by '+b.createdByName:'',styles.length+' style'+(styles.length!==1?'s':'')+' from '+devN+' development'+(devN!==1?'s':''),'FOB in '+cur].filter(Boolean).join('   ·   ');
+  ws.getCell('A2').font=font({color:{argb:GREY}});
+  if(b.note){ ws.getCell('A3').value=b.note; ws.getCell('A3').font=font({italic:true,color:{argb:'FF374151'}}); }
+  ws.getCell('A4').value='Yellow columns are to fill in.'; ws.getCell('A4').font=font({size:9,color:{argb:'FFB45309'}});
+  // Header row
+  var HR=6, hr=ws.getRow(HR); hr.height=32;
+  cols.forEach(function(c,i){ var cell=hr.getCell(i+1); cell.value=c[0];
+    cell.font=font({bold:true,size:9.5,color:{argb:c[3]?'FF78350F':'FFFFFFFF'}});
+    cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:c[3]?AMBERBG:INDIGO}};
+    cell.alignment={vertical:'middle',horizontal:i===0?'center':'left',wrapText:true,indent:i===0?0:1};
+    cell.border={bottom:{style:'medium',color:{argb:c[3]?AMBER:INDIGO}}};
+  });
+  // Style rows
+  var IMG_W=92, IMG_H=115;
+  styles.forEach(function(st,i){
+    var R=HR+1+i, row=ws.getRow(R); row.height=Math.round(IMG_H*0.75)+10;
+    var newDev=i>0&&styles[i-1].devId!==st.devId;
+    cols.forEach(function(c,j){
+      var cell=row.getCell(j+1), k=c[1], v='';
+      if(k==='_col') v=[st.colour,st.pantone].filter(Boolean).join(' · ');
+      else if(k==='_id') v=st.devId+'|'+st.name;
+      else if(k==='lead') v=st.lead?(+st.lead||st.lead):'';
+      else if(k==='retail'||k==='cost'){ var n=parseFloat(String(st[k]||'').replace(/[^0-9.]/g,'')); v=isNaN(n)?(st[k]||''):n; if(!isNaN(n)) cell.numFmt='£#,##0.00'; }
+      else if(k.charAt(0)!=='_') v=st[k]||'';
+      if(v!=='') cell.value=v;
+      cell.font=font(k==='name'?{bold:true}:(k==='_id'?{size:8,color:{argb:'FF9CA3AF'}}:{}));
+      cell.alignment={vertical:'middle',wrapText:k!=='_id',indent:j===0?0:1};
+      var bd={bottom:{style:'thin',color:{argb:LINE}},right:{style:'hair',color:{argb:LINE}}};
+      if(newDev) bd.top={style:'thin',color:{argb:'FFC7D2FE'}};
+      cell.border=bd;
+      if(c[3]){ cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:CREAM}}; cell.protection={locked:false}; }
+      if(k==='_moq'){ cell.numFmt='#,##0'; cell.dataValidation={type:'whole',operator:'greaterThanOrEqual',formulae:[0],allowBlank:true,showErrorMessage:true,errorTitle:'MOQ',error:'Enter a whole number of units'}; }
+      if(k==='_fob'){ cell.numFmt='"'+sym+'"#,##0.00'; cell.dataValidation={type:'decimal',operator:'greaterThanOrEqual',formulae:[0],allowBlank:true,showErrorMessage:true,errorTitle:'FOB cost',error:'Enter a cost, e.g. 4.25'}; }
+      if(k==='lead'){ cell.numFmt='0" wks"'; }
+    });
+    var im=ims[i];
+    if(im){ var id=wb.addImage({base64:im.data,extension:'jpeg'});
+      ws.addImage(id,{tl:{col:0.12,row:R-1+0.08},ext:{width:IMG_W,height:IMG_H},editAs:'oneCell'}); }
+    else { var c0=row.getCell(1); c0.value='No photo'; c0.font=font({size:8,color:{argb:'FF9CA3AF'}}); c0.alignment={vertical:'middle',horizontal:'center'}; }
+  });
+  ws.autoFilter={from:{row:HR,column:2},to:{row:HR+styles.length,column:NC}};
+  ws.getColumn(NC).hidden=true; // ID used to match a returned sheet later
+  var buf=await wb.xlsx.writeBuffer();
+  return new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+// After the Excel goes out: was it sent to a supplier, or kept internal?
+function bbAfter(b,act){
+  var bg=csSheet('<h3>Excel ready</h3><p class="sub">'+msgEsc(b.title)+(b.version>1?' · v'+b.version:'')+' · saved to Briefs</p>'
+    +'<div class="lbl">Did it go to a supplier? (optional)</div><div style="position:relative;"><input class="form-input" id="bs-sup" autocomplete="off" placeholder="Supplier name"></div>'
+    +'<div class="bs-acts"><button class="btn btn-primary" data-a="sent">Sent to supplier</button><button class="btn btn-ghost" data-a="int">Keeping it internal</button></div>');
+  attachSuggestDropdown($('bs-sup'),briefSupplierNames,function(){});
+  bg.querySelector('[data-a="sent"]').onclick=async function(){
+    var sup=($('bs-sup').value||'').trim(); this.disabled=true;
+    var r=await api('POST','/briefs/'+b.id+'/sends',{supplier:sup,method:act||''}); csCloseSheet();
+    if(r&&r.send){ b.sends.push(r.send); refreshBriefViews(); toast(sup?'Recorded as sent to '+sup:'Recorded as sent','success'); }
+    else toast('Couldn’t record that — try again from Briefs','error');
+  };
+  bg.querySelector('[data-a="int"]').onclick=function(){ csCloseSheet(); };
+}
+window.brSetKind=brSetKind;
 // Re-open a saved brief exactly as it was sent
 function openSavedBrief(id,again){
   var b=(G.briefs||[]).find(function(x){ return x.id===id; }); if(!b) return;
   csCloseSheet();
+  if(b.kind==='buyer'){ bbExport(b).then(function(act){ if(act&&again) bbAfter(b,act); }); return; }
   openPdf(briefSpec(b),{onClose:function(act){ if(act||again) briefAfterView(b,{supplier:'',action:act,again:true}); }});
 }
 // After the PDF is closed: ask whether it was sent (only if it was downloaded, shared or emailed)
