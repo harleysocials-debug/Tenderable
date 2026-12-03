@@ -153,6 +153,8 @@ input, select, textarea { font-family: inherit; }
   .br-tile { padding:0.3rem 0.3rem 0.45rem; border-radius:12px; }
   .br-nm { font-size:0.72rem; } .br-mt { display:none; }
 }
+.bs-acts { display:flex; flex-direction:column; gap:0.5rem; margin-top:1.1rem; }
+.bs-acts .btn { justify-content:center; padding:0.75rem; border-radius:12px; }
 .br-head { display:flex; justify-content:space-between; align-items:center; margin-top:0.2rem; font-size:0.84rem; color:var(--ink3); }
 .br-head b { color:var(--ink); }
 .br-all { background:none; border:none; color:#4f46e5; font-weight:700; font-size:0.8rem; cursor:pointer; padding:0.3rem 0; font-family:inherit; }
@@ -787,6 +789,50 @@ body.read-only .prod-stage-btn { border-style:solid; }
 
 
 
+
+/* ── Briefs ── */
+.dsg-tabs { margin:0.2rem 0 1rem; }
+.tab-n { font-size:0.68rem; font-weight:800; background:#e0e7ff; color:#4f46e5; border-radius:9px; padding:0.05rem 0.4rem; margin-left:0.2rem; }
+.bf-badge { display:inline-flex; align-items:center; gap:0.3rem; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; border-radius:999px; font-size:0.68rem; font-weight:700; padding:0.15rem 0.5rem 0.15rem 0.4rem; line-height:1.2; max-width:100%; font-family:inherit; }
+.bf-badge svg { width:13px; height:13px; flex-shrink:0; }
+.bf-badge span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bf-badge.card { margin-top:0.45rem; }
+.bf-badge.sm { margin-top:0.35rem; font-size:0.64rem; }
+.bf-badge.row { margin-top:0.35rem; cursor:pointer; }
+.bf-badge.row:hover { background:#d1fae5; }
+.bf-dot { display:inline-flex; vertical-align:middle; margin-left:0.3rem; color:#059669; }
+.bf-dot svg { width:13px; height:13px; }
+.bf-list { display:flex; flex-direction:column; gap:0.6rem; margin-top:0.3rem; }
+.bf-card { display:flex; align-items:center; gap:0.85rem; background:white; border:1px solid var(--line); border-radius:14px; padding:0.6rem 0.8rem 0.6rem 0.6rem; text-align:left; cursor:pointer; font-family:inherit; width:100%; transition:border-color .15s, box-shadow .15s; }
+.bf-card:hover { border-color:#a5b4fc; box-shadow:var(--shadow-lg); }
+.bf-th { width:64px; height:64px; flex-shrink:0; border-radius:10px; overflow:hidden; display:grid; gap:1px; background:var(--line2); }
+.bf-th.n2 { grid-template-columns:1fr 1fr; } .bf-th.n3, .bf-th.n4 { grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; }
+.bf-th img { width:100%; height:100%; object-fit:contain; background:white; }
+.bf-th-ic { display:flex; align-items:center; justify-content:center; color:#6366f1; background:#eef2ff; }
+.bf-th-ic svg { width:24px; height:24px; }
+.bf-main { flex:1; min-width:0; }
+.bf-title { font-weight:800; font-size:0.92rem; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bf-v { font-size:0.64rem; font-weight:800; background:#f3f4f6; color:var(--ink3); border-radius:6px; padding:0.05rem 0.35rem; vertical-align:middle; }
+.bf-meta { font-size:0.74rem; color:var(--ink4); margin:0.15rem 0 0.35rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bf-st { display:inline-block; font-size:0.68rem; font-weight:700; border-radius:999px; padding:0.12rem 0.5rem; }
+.bf-st.sent { background:#ecfdf5; color:#047857; } .bf-st.draft { background:#fffbeb; color:#b45309; }
+.bf-empty { width:56px; height:56px; margin:0 auto; border-radius:50%; background:#eef2ff; color:#6366f1; display:flex; align-items:center; justify-content:center; }
+.bf-empty svg { width:26px; height:26px; }
+.cs-sheet.bfs { max-width:520px; }
+.bfs-head { display:flex; justify-content:space-between; align-items:flex-start; gap:0.6rem; }
+.bfs-head .bf-st { flex-shrink:0; margin-top:0.15rem; }
+.bfs-note { background:#eef2ff; color:#312e81; border-radius:10px; padding:0.6rem 0.75rem; font-size:0.82rem; line-height:1.45; white-space:pre-wrap; }
+.bfs-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:0.45rem; }
+.bfs-st { min-width:0; }
+.bfs-img { aspect-ratio:1; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:white; display:flex; align-items:center; justify-content:center; }
+.bfs-img img { width:100%; height:100%; object-fit:contain; }
+.bfs-n { font-size:0.66rem; font-weight:700; margin-top:0.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bfs-send { display:flex; align-items:center; gap:0.6rem; padding:0.45rem 0; border-bottom:1px solid var(--line2); font-size:0.82rem; }
+.bfs-send b { font-weight:700; } .bfs-send div div { font-size:0.72rem; color:var(--ink4); }
+.bfs-dot { width:8px; height:8px; border-radius:50%; background:#10b981; flex-shrink:0; }
+.bfs-none { font-size:0.8rem; color:var(--ink3); background:#fffbeb; border-radius:10px; padding:0.55rem 0.7rem; }
+.bfs-ver { display:block; width:100%; text-align:left; background:var(--line2); border:none; border-radius:9px; padding:0.55rem 0.7rem; margin-bottom:0.35rem; font:inherit; font-size:0.8rem; font-weight:600; color:var(--ink2); cursor:pointer; }
+.bfs-del { color:#dc2626 !important; }
 /* ── Confirm sheet ── */
 .ask-bg { position:fixed; inset:0; z-index:600; background:rgba(12,15,20,0); display:flex; align-items:center; justify-content:center; padding:1rem; transition:background .16s ease; }
 .ask-bg.on { background:rgba(12,15,20,0.45); }
@@ -1489,6 +1535,7 @@ body.read-only .style-send { display:inline-flex; }
     <div id="filter-stage" style="display:contents;"></div>
     <div id="filter-dept" style="display:contents;"></div>
     <div id="filter-designer" style="display:contents;"></div>
+    <div id="filter-briefed" style="display:contents;"></div>
     <button class="filter-clear" onclick="clearFilters()" id="filter-clear-btn" style="display:none;">&#10005; Clear</button>
     </div>
     <div class="view-toggle">
@@ -1839,7 +1886,8 @@ async function loadData(){
     (async function(){ try { await loadDirectMessages(); } catch(e) { console.warn('Messages not loaded:', e.message); } })(),
     (async function(){ try { var pr=await api('GET','/admin/users'); G.people=(pr&&pr.users)||[]; var me=G.people.find(function(x){return x.id===G.user.id;}); if(me){ G.user.brands=isAdminUser(G.user)?null:(Array.isArray(me.brands)?me.brands:null); try{ var k=localStorage.getItem('t_user')?localStorage:sessionStorage; k.setItem('t_user',JSON.stringify(G.user)); }catch(e){} } } catch(e){ G.people=G.people||[]; } })(),
     (async function(){ try { var ptRes=await api('GET','/pantones'); G.pantones=(ptRes&&ptRes.pantones)||[]; } catch(e){ G.pantones=[]; } })(),
-    (async function(){ try { var csRes=await api('GET','/comp-shops'); if(csRes&&csRes.shops) G.compShops=csRes.shops; } catch(e){} })()
+    (async function(){ try { var csRes=await api('GET','/comp-shops'); if(csRes&&csRes.shops) G.compShops=csRes.shops; } catch(e){} })(),
+    (async function(){ try { var bRes=await api('GET','/briefs'); if(bRes&&bRes.briefs) G.briefs=bRes.briefs; } catch(e){} })()
   ]);
   if(dRes&&dRes.devComments) G.devComments=dRes.devComments;
   if(tRes&&tRes.tenders) G.tenders=tRes.tenders.map(function(t){ return Object.assign({},t,{deadlineDate:new Date(t.deadlineDate)}); });
@@ -1971,6 +2019,7 @@ function buildFilters(){
   buildChips('filter-stage', ['All'].concat(STAGES.filter(function(s){return stages.indexOf(s)>=0;}).map(function(s){return {val:s,label:STAGE_LABELS[s]};})), 'stage', 'Stage');
   buildChips('filter-dept', ['All'].concat(facetValues('dept').sort(az)), 'dept', 'Dept');
   var dz=facetValues('designer').sort(az); if(dz.length) buildChips('filter-designer', ['All'].concat(dz), 'designer', 'Designer'); else $('filter-designer').innerHTML='';
+  if($('filter-briefed')) buildChips('filter-briefed', ['All',{val:'no',label:'Not briefed yet'},{val:'yes',label:'Briefed'}], 'briefed', 'Briefs');
 }
 // Each filter is a single button; tapping it opens its options as a dropdown
 function buildChips(containerId, items, filterKey, label){
@@ -2192,6 +2241,128 @@ function myDesignerKey(){ return G.user? G.user.id : ''; }
 function isMine(s){ return G.user && (s.who.id===G.user.id || (!s.who.id && s.who.name.toLowerCase()===G.user.name.toLowerCase())); }
 
 G.dsg={who:null, f:{season:'',brand:'',stage:'',dept:''}, q:'', group:'all'};
+// ── Briefs in Designers ──
+function dsgTabs(){
+  var n=(G.briefs||[]).length, t=G.dsg.tab||'people';
+  return '<div class="seg dsg-tabs"><button class="view-btn'+(t!=='briefs'?' active':'')+'" onclick="G.dsg.tab=\'people\';renderMainContent()">Designers</button>'
+    +'<button class="view-btn'+(t==='briefs'?' active':'')+'" onclick="G.dsg.tab=\'briefs\';renderMainContent()">Briefs'+(n?' <span class="tab-n">'+n+'</span>':'')+'</button></div>';
+}
+var BRIEF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14.5l2 2 4-4.5"/></svg>';
+function shortDate(t){ var d=new Date(t); if(isNaN(d)) return ''; var n=new Date(); return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'}); }
+// styleKey -> list of sends (with their brief), newest first
+function briefMap(){
+  var sig=(G.briefs||[]).length+':'+(G.briefs||[]).reduce(function(t,b){ return t+(b.sends||[]).length; },0);
+  if(G._bm&&G._bmSig===sig&&G._bmRef===G.briefs) return G._bm;
+  var m={};
+  (G.briefs||[]).forEach(function(b){ (b.sends||[]).forEach(function(x){ (b.styles||[]).forEach(function(st){ var k=briefStyleKey(st.devId,st.name); (m[k]=m[k]||[]).push({b:b,x:x}); }); }); });
+  Object.keys(m).forEach(function(k){ m[k].sort(function(a,c){ return new Date(c.x.sentAt)-new Date(a.x.sentAt); }); });
+  G._bm=m; G._bmSig=sig; G._bmRef=G.briefs; return m;
+}
+function briefedFor(devId,name,map){ return (map||briefMap())[briefStyleKey(devId,name)]||[]; }
+function briefedLabel(list){
+  if(!list.length) return '';
+  var sups=[]; list.forEach(function(e){ var v=e.x.supplier||''; if(v&&sups.indexOf(v)<0) sups.push(v); });
+  if(sups.length>1) return 'Briefed · '+sups.length+' suppliers';
+  return 'Briefed'+(sups[0]?' · '+sups[0]:'')+' · '+shortDate(list[0].x.sentAt);
+}
+function briefBadge(devId,name,map,cls){
+  var l=briefedFor(devId,name,map); if(!l.length) return '';
+  return '<span class="bf-badge '+(cls||'')+'" title="'+msgEsc(briefedLabel(l))+'">'+BRIEF_IC+'<span>'+msgEsc(briefedLabel(l))+'</span></span>';
+}
+function briefCanManage(ownerId){ return isAdminUser(G.user)||(ownerId&&String(ownerId)===String(G.user.id)); }
+function briefStatus(b){
+  var sups=[]; (b.sends||[]).forEach(function(x){ var v=x.supplier||'Supplier not named'; if(sups.indexOf(v)<0) sups.push(v); });
+  if(!b.sends.length) return '<span class="bf-st draft">Draft</span>';
+  return '<span class="bf-st sent">Sent to '+(sups.length===1?msgEsc(sups[0]):sups.length+' suppliers')+'</span>';
+}
+function briefThumbs(b,n){
+  var out=[]; (b.styles||[]).some(function(st){ var img=st.image; if(!img){ var d=G.devs.find(function(x){ return x.id===st.devId; }); var p=d&&(d.products||[]).find(function(q){ return (q.description||'').trim().toLowerCase()===String(st.name||'').trim().toLowerCase(); }); img=p&&p.image; } if(isImgSrc(img)) out.push(img); return out.length>=n; });
+  return out;
+}
+// Briefs list: everyone's (whoId null) or one designer's (made or sent by them)
+function renderBriefsPage(mc,who,embedded){
+  G.bf=G.bf||{q:'',f:'all'};
+  var list=(G.briefs||[]).filter(function(b){
+    if(who&&!(String(b.createdById)===String(who.id)||b.createdByName===who.name||(b.sends||[]).some(function(x){ return x.sentByName===who.name; }))) return false;
+    if(G.bf.f==='mine'&&b.createdByName!==G.user.name) return false;
+    if(G.bf.f==='draft'&&b.sends.length) return false;
+    if(G.bf.f==='sent'&&!b.sends.length) return false;
+    var q=G.bf.q.trim().toLowerCase();
+    if(q&&[b.title,b.brand,b.createdByName,b.note].concat((b.sends||[]).map(function(x){return x.supplier;})).concat((b.styles||[]).map(function(st){return st.name;})).join(' ').toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  var h=embedded?'':'<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Briefs sent to suppliers, and the styles in them</p></div></div>'+dsgTabs();
+  h+='<div class="dsg-tools"><input class="cs-search" id="bf-q" placeholder="Search briefs, styles or suppliers" value="'+msgEsc(G.bf.q)+'">'
+    +'<div class="dsg-seg">'+[['all','All'],['sent','Sent'],['draft','Drafts']].concat(embedded?[]:[['mine','Mine']]).map(function(o){ return '<button class="'+(G.bf.f===o[0]?'on':'')+'" data-bf="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
+  if(!list.length) h+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+BRIEF_IC+'</div><h3>'+((G.briefs||[]).length?'No briefs match':'No briefs yet')+'</h3><p>'+((G.briefs||[]).length?'Try a different search or filter.':'Briefs made from a development or from Select on the Range Board are saved here.')+'</p></div>';
+  h+='<div class="bf-list">'+list.map(function(b){
+    var th=briefThumbs(b,4);
+    return '<button class="bf-card" data-id="'+b.id+'"><div class="bf-th n'+Math.max(1,th.length)+'">'+(th.length?th.map(function(u){ return '<img src="'+imgThumb(u,200)+'" alt="" loading="lazy">'; }).join(''):'<span class="bf-th-ic">'+BRIEF_IC+'</span>')+'</div>'
+      +'<div class="bf-main"><div class="bf-title">'+msgEsc(b.title)+(b.version>1?' <span class="bf-v">v'+b.version+'</span>':'')+'</div>'
+      +'<div class="bf-meta">'+b.styles.length+' style'+(b.styles.length!==1?'s':'')+(b.brand?' · '+msgEsc(b.brand):'')+' · '+msgEsc(b.createdByName||'')+' · '+shortDate(b.createdAt)+'</div>'
+      +briefStatus(b)+'</div><span class="dsg-go">&#8250;</span></button>';
+  }).join('')+'</div>';
+  if(!embedded) h+='</div>';
+  if(embedded) return h;
+  mc.innerHTML=h; wireBriefsPage(mc);
+}
+function wireBriefsPage(mc){
+  mc.querySelectorAll('.bf-card').forEach(function(el){ el.onclick=function(){ openBriefSheet(el.dataset.id); }; });
+  mc.querySelectorAll('[data-bf]').forEach(function(b){ b.onclick=function(){ G.bf.f=b.dataset.bf; renderMainContent(); }; });
+  var qi=$('bf-q'); if(qi) qi.addEventListener('input',function(){ G.bf.q=this.value; var pos=this.selectionStart; renderMainContent(); var n=$('bf-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } });
+}
+// One brief: what's in it, who it went to, and what you can do with it
+function openBriefSheet(id){
+  var b=(G.briefs||[]).find(function(x){ return x.id===id; }); if(!b) return;
+  var others=(G.briefs||[]).filter(function(x){ return x.rootId===b.rootId&&x.id!==b.id; }).sort(function(a,c){ return a.version-c.version; });
+  var th=b.styles.map(function(st){ var u=briefThumbs({styles:[st]},1)[0]; return '<div class="bfs-st"><div class="bfs-img">'+(u?'<img src="'+imgThumb(u,200)+'" alt="">':IMG_PH)+'</div><div class="bfs-n">'+msgEsc(st.name)+'</div></div>'; }).join('');
+  var sends=(b.sends||[]).slice().reverse().map(function(x){
+    return '<div class="bfs-send"><span class="bfs-dot"></span><div style="flex:1;min-width:0;"><b>'+msgEsc(x.supplier||'Supplier not named')+'</b><div>'+shortDate(x.sentAt)+' · '+msgEsc(x.sentByName||'')+(x.method?' · '+({email:'by email',share:'shared',download:'downloaded',print:'printed'}[x.method]||x.method):'')+'</div></div>'
+      +(briefCanManage(x.sentById)?'<button class="cm-del" data-unsend="'+x.id+'" title="Remove this send" aria-label="Remove this send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>';
+  }).join('');
+  var bg=csSheet('<div class="bfs-head"><div><h3>'+msgEsc(b.title)+(b.version>1?' <span class="bf-v">v'+b.version+'</span>':'')+'</h3>'
+      +'<p class="sub">'+b.styles.length+' style'+(b.styles.length!==1?'s':'')+(b.brand?' · '+msgEsc(b.brand):'')+' · made by '+msgEsc(b.createdByName||'')+' on '+shortDate(b.createdAt)+'</p></div>'+briefStatus(b)+'</div>'
+    +(b.note?'<div class="bfs-note">'+msgEsc(b.note)+'</div>':'')
+    +'<div class="lbl">Styles</div><div class="bfs-grid">'+th+'</div>'
+    +'<div class="lbl">Sent to</div>'+(sends||'<div class="bfs-none">Not sent yet. Open the PDF, send it, then tap <b>Mark as sent</b>.</div>')
+    +(others.length?'<div class="lbl">Other versions</div>'+others.map(function(o){ return '<button class="bfs-ver" data-open="'+o.id+'">v'+o.version+' · '+shortDate(o.createdAt)+' · '+(o.sends.length?'sent to '+o.sends.length:'draft')+' &#8250;</button>'; }).join(''):'')
+    +'<div class="bs-acts"><button class="btn btn-primary" data-a="pdf">Open PDF</button>'
+    +'<button class="btn btn-ghost" data-a="again">'+(b.sends.length?'Send to another supplier':'Send it')+'</button>'
+    +'<button class="btn btn-ghost" data-a="mark">Mark as sent</button>'
+    +'<button class="btn btn-ghost" data-a="update">Update brief (new version)</button>'
+    +(briefCanManage(b.createdById)?'<button class="btn btn-ghost bfs-del" data-a="del">Delete brief</button>':'')+'</div>');
+  bg.querySelector('.cs-sheet').classList.add('bfs');
+  bg.querySelector('[data-a="pdf"]').onclick=function(){ openSavedBrief(b.id,false); };
+  bg.querySelector('[data-a="again"]').onclick=function(){ openSavedBrief(b.id,true); };
+  bg.querySelector('[data-a="mark"]').onclick=function(){ csCloseSheet(); briefAfterView(b,{supplier:'',action:'',again:true}); };
+  bg.querySelector('[data-a="update"]').onclick=function(){
+    var keys=[]; b.styles.forEach(function(st){ var d=G.devs.find(function(x){ return x.id===st.devId; }); if(!d) return; var i=(d.products||[]).findIndex(function(q){ return (q.description||'').trim().toLowerCase()===String(st.name||'').trim().toLowerCase(); }); if(i>=0) keys.push(d.id+'|'+i); });
+    csCloseSheet(); if(!keys.length){ toast('These styles no longer exist on the board','error'); return; }
+    if(keys.length<b.styles.length) toast((b.styles.length-keys.length)+' style'+(b.styles.length-keys.length!==1?'s have':' has')+' since been removed from the board','success');
+    openBriefReview(keys,b);
+  };
+  var del=bg.querySelector('[data-a="del"]'); if(del) del.onclick=async function(){
+    csCloseSheet();
+    if(!(await askConfirm({title:'Delete “'+b.title+'”'+(b.version>1?' v'+b.version:'')+'?',body:'The saved brief and its record of '+(b.sends.length?b.sends.length+' send'+(b.sends.length!==1?'s':''):'sends')+' will be removed. Styles stay on the board. This can’t be undone.',ok:'Delete brief'}))) return;
+    var r=await api('DELETE','/briefs/'+b.id); if(r){ G.briefs=G.briefs.filter(function(x){ return x.id!==b.id; }); refreshBriefViews(); toast('Brief deleted','success'); } else toast('Couldn’t delete the brief','error');
+  };
+  bg.querySelectorAll('[data-open]').forEach(function(el){ el.onclick=function(){ openBriefSheet(el.dataset.open); }; });
+  bg.querySelectorAll('[data-unsend]').forEach(function(el){ el.onclick=async function(){
+    var x=b.sends.find(function(y){ return y.id===el.dataset.unsend; }); if(!x) return; csCloseSheet();
+    if(!(await askConfirm({title:'Remove “sent to '+(x.supplier||'supplier')+'”?',body:'Use this if it was recorded by mistake. The brief itself stays.',ok:'Remove'}))) { openBriefSheet(b.id); return; }
+    var r=await api('DELETE','/briefs/'+b.id+'/sends/'+x.id); if(r){ b.sends=b.sends.filter(function(y){ return y.id!==x.id; }); refreshBriefViews(); toast('Removed','success'); } else toast('Couldn’t remove that','error');
+    openBriefSheet(b.id);
+  }; });
+}
+// Briefs that include a given style (from the badge in the development panel)
+function openStyleBriefs(devId,name){
+  var l=briefedFor(devId,name); if(!l.length) return;
+  var ids=[]; l.forEach(function(e){ if(ids.indexOf(e.b.id)<0) ids.push(e.b.id); });
+  if(ids.length===1) return openBriefSheet(ids[0]);
+  csSheet('<h3>'+msgEsc(name)+'</h3><p class="sub">In '+ids.length+' briefs</p>'+ids.map(function(id){ var b=G.briefs.find(function(x){ return x.id===id; });
+    return '<button class="bfs-ver" onclick="openBriefSheet(\''+id+'\')">'+msgEsc(b.title)+(b.version>1?' v'+b.version:'')+' · '+(b.sends.map(function(x){return x.supplier;}).filter(Boolean).join(', ')||'sent')+' &#8250;</button>'; }).join(''));
+}
+window.openBriefSheet=openBriefSheet; window.openStyleBriefs=openStyleBriefs;
 // Card banner: up to 4 designs side by side; with none, a soft banner in the designer's colour
 function dsgStrip(imgs,name){
   if(!imgs.length) return '<div class="dsg-strip empty" style="--c:'+(name?adminColour(name):'#6366f1')+';"><span>'+(name?msgEsc(initials(name)):IMG_PH)+'</span><em>No designs with photos yet</em></div>';
@@ -2203,7 +2374,8 @@ function renderDesigners(mc){
   styles.forEach(function(s){ (by[s.key]=by[s.key]||{who:s.who, list:[]}).list.push(s); });
   var people=Object.keys(by).map(function(k){ return by[k]; });
   people.sort(function(a,b){ var am=isMine(a.list[0])?0:1, bm=isMine(b.list[0])?0:1; return am-bm || a.who.name.localeCompare(b.who.name); });
-  var h='<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Every style the team has designed</p></div></div>';
+  if(G.dsg.tab==='briefs') return renderBriefsPage(mc,null);
+  var h='<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Every style the team has designed</p></div></div>'+dsgTabs();
   if(!people.length){ h+='<div class="empty-state" style="margin-top:3rem;"><div class="empty-state-icon">&#127912;</div><h3>No designs yet</h3><p>Styles appear here once a designer adds a development.</p></div></div>'; mc.innerHTML=h; return; }
   h+='<div class="dsg-people">';
   people.forEach(function(g){
@@ -2241,7 +2413,12 @@ function renderDesignerCollection(mc){
   var h='<div class="dsg-wrap"><div class="dsg-head"><button class="cs-back" onclick="G.dsg.who=null;renderMainContent()" title="All designers">&#8249;</button>'
     +(isAll?'<div class="dsg-av lg dsg-all-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.2 5 2.2 5 5.3"/></svg></div>':'<div class="dsg-av lg" style="background:'+adminColour(who.name)+';">'+initials(who.name)+'</div>')
     +'<div style="min-width:0;flex:1;"><h2 class="csl-title" style="font-size:1.2rem;">'+title+'</h2><div class="csl-sub">'+(isAll?'Everyone’s styles, newest first':msgEsc(who.name))+'</div></div>'
-    +(show.length?'<button class="btn btn-ghost btn-sm" onclick="dsgPdf()">&#128196; PDF</button>':'')+'</div>';
+    +(show.length&&G.dsg.ctab!=='briefs'?'<button class="btn btn-ghost btn-sm" onclick="dsgPdf()">&#128196; PDF</button>':'')+'</div>';
+  var bmap=briefMap(), nBriefed=base.filter(function(s){ return briefedFor(s.d.id,s.p.description,bmap).length; }).length;
+  var nB=(G.briefs||[]).filter(function(b){ return isAll||String(b.createdById)===String(who.id)||b.createdByName===who.name||(b.sends||[]).some(function(x){ return x.sentByName===who.name; }); }).length;
+  h+='<div class="seg dsg-tabs"><button class="view-btn'+(G.dsg.ctab!=='briefs'?' active':'')+'" onclick="G.dsg.ctab=\'designs\';renderMainContent()">Designs <span class="tab-n">'+base.length+'</span></button>'
+    +'<button class="view-btn'+(G.dsg.ctab==='briefs'?' active':'')+'" onclick="G.dsg.ctab=\'briefs\';renderMainContent()">Briefs <span class="tab-n">'+nB+'</span></button></div>';
+  if(G.dsg.ctab==='briefs'){ h+=renderBriefsPage(mc,isAll?null:who,true)+'</div>'; mc.innerHTML=h; wireBriefsPage(mc); return; }
   if(mine){
     var latest=seasons[0]||'', week=Date.now()-7*864e5;
     var nNew=base.filter(function(s){ return s.at&&new Date(s.at).getTime()>week; }).length;
@@ -2249,6 +2426,7 @@ function renderDesignerCollection(mc){
     h+='<div class="dsg-stats">'
       +'<div><b>'+base.length+'</b><span>styles designed</span></div>'
       +(latest?'<div><b>'+base.filter(function(s){return s.season===latest;}).length+'</b><span>in '+msgEsc(latest)+'</span></div>':'')
+      +'<div><b>'+nBriefed+'<small>/'+base.length+'</small></b><span>briefed</span></div>'
       +'<div><b>'+ordered+'</b><span>ordered</span></div>'
       +'<div><b>'+brands.length+'</b><span>brand'+(brands.length!==1?'s':'')+'</span></div></div>'
       +(nNew?'<div class="dsg-new">+ '+nNew+' new this week</div>':'');
@@ -2275,7 +2453,7 @@ function renderDesignerCollection(mc){
         +(isAll?'<span class="dsg-badge" title="'+msgEsc(s.who.name)+'">'+initials(s.who.name)+'</span>':'')+'</div>'
         +'<div class="dsg-tile-body"><div class="dsg-tile-name">'+msgEsc(s.p.description)+'</div>'
         +'<div class="dsg-tile-meta">'+[s.season,s.brand].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div>'
-        +'<span class="dsg-stage '+stageClass(s.stage)+'">'+STAGE_LABELS[s.stage]+'</span></div></div>';
+        +'<span class="dsg-stage '+stageClass(s.stage)+'">'+STAGE_LABELS[s.stage]+'</span>'+briefBadge(s.d.id,s.p.description,bmap,'sm')+'</div></div>';
     }).join('')+'</div>';
   });
   h+='</div>';
@@ -2357,6 +2535,7 @@ function renderBoard(mc){
     if(G.filters.dept&&G.filters.dept.length) prods=prods.filter(function(p){return G.filters.dept.indexOf(p.department||dev.department||'')>=0;});
     if(G.filters.season&&G.filters.season.length) prods=prods.filter(function(p){return G.filters.season.indexOf(p.seasonCode||dev.seasonCode||'')>=0;});
     if(G.filters.designer&&G.filters.designer.length) prods=prods.filter(function(p){ var w=designerOf(p,dev); return w&&G.filters.designer.indexOf(w.name)>=0; });
+    if(G.filters.briefed&&G.filters.briefed.length) prods=prods.filter(function(p){ var on=briefedFor(dev.id,p.description,briefMap()).length>0; return G.filters.briefed.indexOf(on?'yes':'no')>=0; });
     if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'development')>=0;});
     if(G.filters.retail&&G.filters.retail.length){
       prods=prods.filter(function(p){return G.filters.retail.some(function(band){var b=band.split('-');var lo=parseFloat(b[0]),hi=parseFloat(b[1]);var r=parseFloat(p.retailPrice||0);return r>=lo&&r<hi;});});
@@ -2374,7 +2553,7 @@ function renderBoard(mc){
         });
       }
     }
-    if(prods.length===0 && dev.description && dev.description!=='null' && !G.filters.colour.length && !G.filters.intake.length && !G.filters.stylegrade.length && !G.filters.retail.length && !G.filters.cat.length && !G.filters.dept.length && !G.filters.licensor.length){
+    if(prods.length===0 && dev.description && dev.description!=='null' && !G.filters.colour.length && !G.filters.intake.length && !G.filters.stylegrade.length && !G.filters.retail.length && !G.filters.cat.length && !G.filters.dept.length && !G.filters.licensor.length && !(G.filters.briefed||[]).length){
       allStyles.push({_dev:dev,_isPlaceholder:true,category:dev.category||'Other'}); // placeholder uses dev-level
     } else {
       prods.forEach(function(p){ allStyles.push(Object.assign({},p,{_dev:dev,_pidx:(dev.products||[]).indexOf(p),category:p.category||dev.category||'Other'})); });
@@ -2448,6 +2627,7 @@ function styleCard(s,_si,_allStyles){
     '<div class="card-name">'+s.description+'</div>'+
     '<div class="card-sub">'+[s.seasonCode||dev.seasonCode, s.department||dev.department].filter(Boolean).join(' &bull; ')+'</div>'+
     '<div class="card-meta" style="display:flex;flex-wrap:wrap;gap:0.3rem 0.6rem;align-items:center;margin-top:0.35rem;">'+stageChip+'</div>'+
+    briefBadge(dev.id,s.description,briefMap(),'card')+
     '</div></div>';
 }
 
@@ -2502,9 +2682,10 @@ function renderPipeline(mc){
     if(G.filters.dept&&G.filters.dept.length) prods=prods.filter(function(p){return G.filters.dept.indexOf(p.department||dev.department||'')>=0;});
     if(G.filters.season&&G.filters.season.length) prods=prods.filter(function(p){return G.filters.season.indexOf(p.seasonCode||dev.seasonCode||'')>=0;});
     if(G.filters.designer&&G.filters.designer.length) prods=prods.filter(function(p){ var w=designerOf(p,dev); return w&&G.filters.designer.indexOf(w.name)>=0; });
+    if(G.filters.briefed&&G.filters.briefed.length) prods=prods.filter(function(p){ var on=briefedFor(dev.id,p.description,briefMap()).length>0; return G.filters.briefed.indexOf(on?'yes':'no')>=0; });
     if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'development')>=0;});
     if(G.filters.retail&&G.filters.retail.length){prods=prods.filter(function(p){return G.filters.retail.some(function(band){var b=band.split('-');var r=parseFloat(p.retailPrice||0);return r>=parseFloat(b[0])&&r<parseFloat(b[1]);});});}
-    if(prods.length===0&&!(G.filters.stage||[]).length&&!(G.filters.designer||[]).length&&!G.filters.colour.length&&!G.filters.intake.length&&!G.filters.stylegrade.length&&!G.filters.retail.length&&!G.filters.cat.length&&!G.filters.dept.length){
+    if(prods.length===0&&!(G.filters.stage||[]).length&&!(G.filters.designer||[]).length&&!(G.filters.briefed||[]).length&&!G.filters.colour.length&&!G.filters.intake.length&&!G.filters.stylegrade.length&&!G.filters.retail.length&&!G.filters.cat.length&&!G.filters.dept.length){
       allStyles.push({_dev:dev,_isPlaceholder:true,stage:dev.stage||'development'});
     } else {
       prods.forEach(function(p){allStyles.push(Object.assign({},p,{_dev:dev,stage:p.stage||'development'}));});
@@ -2543,7 +2724,7 @@ function renderPipeline(mc){
       if(imgSrc) html+='<img class="kb-card-img" src="'+imgThumb(imgSrc,480)+'">';
       else html+='<div class="kb-card-img-ph">&#127912;</div>';
       html+='<div class="kb-card-body">';
-      html+='<div class="kb-card-name">'+(item._isPlaceholder?dev.description:item.description)+'</div>';
+      html+='<div class="kb-card-name">'+(item._isPlaceholder?dev.description:item.description)+(!item._isPlaceholder&&briefedFor(dev.id,item.description,briefMap()).length?'<span class="bf-dot" title="'+msgEsc(briefedLabel(briefedFor(dev.id,item.description,briefMap())))+'">'+BRIEF_IC+'</span>':'')+'</div>';
       html+='<div class="kb-card-sub">'+[item.seasonCode||dev.seasonCode, item._isPlaceholder?'':item.department].filter(Boolean).join(' &bull; ')+'</div>';
       html+='</div></div>';
     });
@@ -2562,6 +2743,7 @@ window.detailSecToggle=detailSecToggle;
 function openDetail(devId){
   if(!devId||devId==='undefined') return;
   var d=G.devs.find(function(x){return x.id===devId;}); if(!d) return;
+  G._detailId=devId;
   var panel=$('detail-panel');
   var imgs=(d.files||[]).filter(function(f){return f.isImage&&f.dataUrl;});
   var prodImgs=[]; (d.products||[]).forEach(function(p){if(isImgSrc(p.image)) prodImgs.push(p.image);});
@@ -2607,6 +2789,7 @@ function openDetail(devId){
     var _who=designerOf(p,d);
     prodHtml+='<button class="dsg-by" onclick="pickDesigner(\''+d.id+'\','+pIdx+')" title="Change designer">'+(_who?'<span class="dsg-mini" style="background:'+adminColour(_who.name)+';">'+initials(_who.name)+'</span><span>by '+msgEsc(_who.name)+'</span>':'<span class="dsg-mini add">+</span><span>Add designer</span>')+'</button>';
     prodHtml+='<div class="detail-product-sub">'+[p.seasonCode, p.department].filter(Boolean).join(' &bull; ')+'</div>'+(p.pantone?'<div class="pt-tag">'+msgEsc(p.pantone)+'</div>':'');
+    var _bl=briefedFor(d.id,p.description); if(_bl.length) prodHtml+='<button class="bf-badge row" onclick="openStyleBriefs(\''+d.id+'\','+JSON.stringify(p.description).replace(/"/g,'&quot;')+')">'+BRIEF_IC+'<span>'+msgEsc(briefedLabel(_bl))+(_bl[0].x.sentByName?' · by '+msgEsc(_bl[0].x.sentByName.split(' ')[0]):'')+'</span></button>';
     prodHtml+='</div>';
     prodHtml+='</div>';
     if(pOpen){
@@ -3384,6 +3567,7 @@ function exportRangePDF(){
     if(G.filters.dept&&G.filters.dept.length) prods=prods.filter(function(p){return G.filters.dept.indexOf(p.department||dev.department||'')>=0;});
     if(G.filters.season&&G.filters.season.length) prods=prods.filter(function(p){return G.filters.season.indexOf(p.seasonCode||dev.seasonCode||'')>=0;});
     if(G.filters.designer&&G.filters.designer.length) prods=prods.filter(function(p){ var w=designerOf(p,dev); return w&&G.filters.designer.indexOf(w.name)>=0; });
+    if(G.filters.briefed&&G.filters.briefed.length) prods=prods.filter(function(p){ var on=briefedFor(dev.id,p.description,briefMap()).length>0; return G.filters.briefed.indexOf(on?'yes':'no')>=0; });
     if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'development')>=0;});
     if(G.filters.colour&&G.filters.colour.length) prods=prods.filter(function(p){return G.filters.colour.indexOf(p.colour)>=0;});
     if(prods.length===0) return; // skip devs with no matching styles after all filters
@@ -3706,12 +3890,13 @@ function pdfvClose(fromPop){
   var v=_pdfv; if(!v) return; _pdfv=null;
   v.el.classList.remove('on'); document.body.classList.remove('pdfv-lock');
   setTimeout(function(){ v.el.remove(); if(v.url) URL.revokeObjectURL(v.url); },220);
+  if(v.onClose&&v.blob) setTimeout(function(){ try{ v.onClose(v.act); }catch(e){} },260);
   if(v.pushed&&!fromPop){ v.pushed=false; try{ history.back(); }catch(e){} }
 }
 window.addEventListener('popstate',function(){ if(_pdfv){ _pdfv.pushed=false; pdfvClose(true); } });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&_pdfv) pdfvClose(); });
 function pdfvCanShare(file){ try{ return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})&&(window.matchMedia('(pointer:coarse)').matches)); }catch(e){ return false; } }
-function openPdf(spec){
+function openPdf(spec,opts){
   if(_pdfv) pdfvClose(true);
   var el=document.createElement('div'); el.className='pdfv';
   var nImgs=0; spec.groups.forEach(function(g){ nImgs+=g.items.length; });
@@ -3724,7 +3909,7 @@ function openPdf(spec){
     +'<div class="pdfv-foot"><button class="btn btn-primary pdfv-dl2" disabled>Preparing…</button></div>';
   document.body.appendChild(el); document.body.classList.add('pdfv-lock');
   requestAnimationFrame(function(){ el.classList.add('on'); });
-  var v=_pdfv={el:el,spec:spec,pushed:false};
+  var v=_pdfv={el:el,spec:spec,pushed:false,onClose:opts&&opts.onClose,act:null};
   try{ history.pushState({pdfv:1},''); v.pushed=true; }catch(e){}
   el.querySelector('.pdfv-x').onclick=function(){ pdfvClose(); };
   var prog=el.querySelector('.pdfv-prog span'), l2=el.querySelector('.l2');
@@ -3737,12 +3922,12 @@ function openPdf(spec){
     var file=null; try{ file=new File([blob],fname,{type:'application/pdf'}); }catch(e){}
     var share=file&&pdfvCanShare(file);
     el.querySelector('.pdfv-ttl .s').textContent=(spec.kind?spec.kind+' · ':'')+n+' page'+(n!==1?'s':'');
-    function download(){ var a=document.createElement('a'); a.href=v.url; a.download=fname; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },500); toast('PDF downloaded','success'); }
-    function doShare(){ navigator.share({files:[file],title:fname.replace(/\.pdf$/,'')}).catch(function(e){ if(e&&e.name!=='AbortError') download(); }); }
+    function download(){ v.act=v.act||'download'; var a=document.createElement('a'); a.href=v.url; a.download=fname; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },500); toast('PDF downloaded','success'); }
+    function doShare(){ navigator.share({files:[file],title:fname.replace(/\.pdf$/,'')}).then(function(){ v.act='share'; }).catch(function(e){ if(e&&e.name!=='AbortError') download(); }); }
     var dl=el.querySelector('.pdfv-dl'), dl2=el.querySelector('.pdfv-dl2'), pr=el.querySelector('.pdfv-print');
     dl.disabled=false; dl.onclick=download;
     dl2.disabled=false; dl2.innerHTML=share?'&#8679;&ensp;Share or save PDF':'&#11015;&ensp;Download PDF'; dl2.onclick=share?doShare:download;
-    pr.disabled=false; pr.onclick=function(){ pdfvPrint(v); };
+    pr.disabled=false; pr.onclick=function(){ v.act=v.act||'print'; pdfvPrint(v); };
     pdfvRender(v,n);
   }).catch(function(e){
     if(_pdfv!==v) return;
@@ -3844,22 +4029,24 @@ function briefDefaultTitle(items){
 }
 // Review screen for a supplier brief. keys: style keys "devId|index" (defaults to the board selection).
 // Every style shows as a photo tile you tap to include or leave out.
-function openBriefReview(keys){
+function openBriefReview(keys,parent){
   var all=keys||(G.briefSel||[]).slice(); if(!briefItems(all).length) return;
-  G._br={keys:all, off:{}};
-  var items=briefItems(all), title=briefDefaultTitle(items);
+  G._br={keys:all, off:{}, parentId:parent?parent.id:null};
+  var items=briefItems(all), title=parent?parent.title:briefDefaultTitle(items);
   var ov=document.createElement('div'); ov.className='nu-overlay'; ov.id='nu-overlay';
   ov.onclick=function(e){ if(e.target===ov) closeNewUser(); };
-  ov.innerHTML='<div class="nu-box br-box"><div class="nu-head"><h3>Supplier brief</h3><button class="detail-close" onclick="closeNewUser()" aria-label="Close">&#10005;</button></div>'
+  ov.innerHTML='<div class="nu-box br-box"><div class="nu-head"><h3>'+(parent?'Update brief · new version':'Supplier brief')+'</h3><button class="detail-close" onclick="closeNewUser()" aria-label="Close">&#10005;</button></div>'
     +'<div class="nu-body">'
     +'<div class="form-group"><label class="form-label">Brief title</label><input class="form-input" id="br-title" value="'+adminEsc(title)+'"></div>'
-    +'<div class="form-group"><label class="form-label">Note to supplier (optional)</label><textarea class="form-input" id="br-note" rows="2" placeholder="e.g. Please quote and confirm sampling dates by Friday"></textarea></div>'
+    +'<div class="form-group"><label class="form-label">Note to supplier (optional)</label><textarea class="form-input" id="br-note" rows="2" placeholder="e.g. Please quote and confirm sampling dates by Friday">'+(parent?adminEsc(parent.note||''):'')+'</textarea></div>'
+    +(parent?'':'<div class="form-group" style="position:relative;"><label class="form-label">Sending to (optional)</label><input class="form-input" id="br-supplier" autocomplete="off" placeholder="Supplier name — you can add more later"></div>')
     +'<div class="br-head"><span id="br-count"></span><button type="button" class="br-all" id="br-all" onclick="briefToggleAll()"></button></div>'
     +'<div class="br-list" id="br-list"></div>'
-    +'<div class="br-hint">Tap a style to leave it out of the brief. <b>Email to supplier</b> opens your email with a message ready and shows the brief, so you can download or share the PDF and attach it.</div>'
+    +'<div class="br-hint">Tap a style to leave it out. The brief is saved to <b>Briefs</b> in Designers, so you can open it again or send it to more suppliers later.</div>'
     +'</div><div class="nu-foot br-foot"><button class="btn btn-ghost br-email" id="br-email" onclick="createMultiBrief(true)">&#9993; Email to supplier</button>'
     +'<button class="btn btn-primary" id="br-create" onclick="createMultiBrief(false)">Create brief</button></div></div>';
   document.body.appendChild(ov);
+  if($('br-supplier')) attachSuggestDropdown($('br-supplier'),briefSupplierNames,function(){});
   renderBriefList();
 }
 function briefChosen(){ var br=G._br||{keys:[],off:{}}; return briefItems(br.keys).filter(function(it){ return !br.off[it.key]; }); }
@@ -3886,31 +4073,89 @@ function renderBriefList(){
 function briefToggle(k){ var br=G._br; if(!br) return; if(br.off[k]) delete br.off[k]; else br.off[k]=1; renderBriefList(); }
 function briefToggleAll(){ var br=G._br; if(!br) return; var all=briefItems(br.keys), anyOff=all.some(function(it){ return br.off[it.key]; }); br.off={}; if(!anyOff) all.forEach(function(it){ br.off[it.key]=1; }); renderBriefList(); }
 function briefRemove(k){ briefToggle(k); }
-function createMultiBrief(emailMode){
+// ── SAVED BRIEFS ─────────────────────────────────────────────────────────────
+// Every brief is saved as a snapshot (so it can be re-opened exactly as sent) and each
+// send to a supplier is recorded against it. Designers send briefs; buyers see the results.
+G.briefs=G.briefs||[];
+function briefStyleKey(devId,name){ return devId+'|'+String(name||'').trim().toLowerCase(); }
+function briefSupplierNames(){
+  var seen={}, out=[];
+  (G.briefs||[]).slice().sort(function(a,b){ return new Date(b.createdAt)-new Date(a.createdAt); }).forEach(function(b){
+    (b.sends||[]).slice().reverse().forEach(function(x){ var v=(x.supplier||'').trim(), k=v.toLowerCase(); if(v&&!seen[k]){ seen[k]=1; out.push(v); } }); });
+  return out;
+}
+// The PDF spec for a brief, from its saved snapshot
+function briefSpec(b){
+  var when=new Date(b.createdAt||Date.now()), issued=when.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  var groups=[], byDev={};
+  (b.styles||[]).forEach(function(st){
+    var k=st.devId+'|'+(st.devName||''); if(!byDev[k]){ byDev[k]={name:st.devName||'Styles',items:[]}; groups.push(byDev[k]); }
+    var img=st.image; if(!img){ var d=G.devs.find(function(x){ return x.id===st.devId; }); var p=d&&(d.products||[]).find(function(q){ return (q.description||'').trim().toLowerCase()===String(st.name||'').trim().toLowerCase(); }); img=p&&p.image; }
+    byDev[k].items.push({img:isImgSrc(img)?img:null,name:st.name,meta:[st.season,st.dept].filter(Boolean).join('  ·  '),pantone:st.pantone||''});
+  });
+  var seasons=[]; (b.styles||[]).forEach(function(st){ if(st.season&&seasons.indexOf(st.season)<0) seasons.push(st.season); });
+  return {filename:'Supplier-Brief-'+b.title.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+(b.version>1?'-v'+b.version:'')+'-'+issued.replace(/ /g,'-')+'.pdf',
+    kind:'Supplier Brief', banner:'Confidential', title:b.title+(b.version>1?' (v'+b.version+')':''), note:b.note||'', noteBy:b.createdByName||'',
+    metaLine:(b.brand?b.brand+'  ·  ':'')+'Issued '+issued+'  ·  '+(b.createdByName||''),
+    stats:[{label:'Styles',value:String((b.styles||[]).length)},{label:'Developments',value:String(groups.length)},{label:seasons.length===1?'Season':'Seasons',value:seasons.join(', ')||'—'},{label:'Brand',value:b.brand||'—'}],
+    footer:'Confidential — for supplier use only  ·  '+b.title, cols:3,
+    groups:groups.map(function(g){ return {name:g.name,countLabel:g.items.length+' style'+(g.items.length!==1?'s':''),items:g.items}; })};
+}
+function briefMail(b){
+  var body='Hi,\n\nPlease find attached the supplier brief: '+b.title+' ('+b.styles.length+' style'+(b.styles.length!==1?'s':'')+').\n\n'+(b.note?b.note+'\n\n':'')+'Many thanks,\n'+(G.user?G.user.name:'');
+  var a=document.createElement('a'); a.href='mailto:?subject='+encodeURIComponent('Supplier Brief — '+b.title)+'&body='+encodeURIComponent(body);
+  a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },1000);
+}
+async function createMultiBrief(emailMode){
   var items=briefChosen(); if(!items.length){ toast('Pick at least one style','error'); return; }
   var title=($('br-title').value||'').trim()||briefDefaultTitle(items);
-  var note=($('br-note').value||'').trim();
+  var note=($('br-note').value||'').trim(), supplier=(($('br-supplier')||{}).value||'').trim(), parentId=(G._br&&G._br.parentId)||null;
+  var brands=[]; items.forEach(function(it){ var bb=canonBrand(it.dev.brand||''); if(bb&&brands.indexOf(bb)<0) brands.push(bb); });
+  var brand=brands.length===1?brands[0]:(G.activeBrand&&G.activeBrand!==NO_BRAND?G.activeBrand:'');
+  var styles=items.map(function(it){ return {devId:it.dev.id,name:it.p.description,devName:it.dev.description,season:it.p.seasonCode||it.dev.seasonCode||'',dept:it.p.department||'',pantone:it.p.pantone||'',image:isImgSrc(it.p.image)&&it.p.image.indexOf('data:')!==0?it.p.image:null}; });
   closeNewUser();
-  var esc=adminEsc, today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-  var brand=G.activeBrand&&G.activeBrand!==NO_BRAND?G.activeBrand:'';
-  var groups=[], byDev={};
-  items.forEach(function(it){ if(!byDev[it.dev.id]){ byDev[it.dev.id]={dev:it.dev,items:[]}; groups.push(byDev[it.dev.id]); } byDev[it.dev.id].items.push(it); });
-  if(emailMode){
-    var body='Hi,\n\nPlease find attached the supplier brief: '+title+' ('+items.length+' style'+(items.length!==1?'s':'')+').\n\n'+(note?note+'\n\n':'')+'Many thanks,\n'+(G.user?G.user.name:'');
-    var a=document.createElement('a'); a.href='mailto:?subject='+encodeURIComponent('Supplier Brief — '+title)+'&body='+encodeURIComponent(body);
-    a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },1000);
-  }
-  var seasons=[]; items.forEach(function(it){ var se=it.p.seasonCode||it.dev.seasonCode; if(se&&seasons.indexOf(se)<0) seasons.push(se); });
-  openPdf({filename:'Supplier-Brief-'+title.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+'-'+today.replace(/ /g,'-')+'.pdf',
-    kind:'Supplier Brief', banner:'Confidential', title:title, note:note, noteBy:G.user?G.user.name:'',
-    metaLine:(brand?brand+'  ·  ':'')+'Issued '+today+'  ·  '+G.user.name,
-    stats:[{label:'Styles',value:String(items.length)},{label:'Developments',value:String(groups.length)},{label:seasons.length===1?'Season':'Seasons',value:seasons.join(', ')||'—'},{label:'Brand',value:brand||'—'}],
-    footer:'Confidential — for supplier use only  ·  '+title, cols:3,
-    groups:groups.map(function(g){ return {name:g.dev.description,countLabel:g.items.length+' style'+(g.items.length!==1?'s':''),
-      items:g.items.map(function(it){ return {img:isImgSrc(it.p.image)?it.p.image:null,name:it.p.description,meta:[it.p.seasonCode||g.dev.seasonCode,it.p.department].filter(Boolean).join('  ·  '),pantone:it.p.pantone||''}; })}; })});
+  var draft={id:null,title:title,note:note,brand:brand,styles:styles,version:1,createdAt:new Date().toISOString(),createdByName:G.user.name,sends:[]};
+  if(emailMode) briefMail(draft);
+  var r=await api('POST','/briefs',{title:title,note:note,brand:brand,styles:styles,parentId:parentId});
+  var b=r&&r.brief?r.brief:null;
+  if(b){ G.briefs.unshift(b); refreshBriefViews(); }
+  else toast('Couldn’t save this brief to your Briefs list','error');
+  openPdf(briefSpec(b||draft),{onClose:function(act){ if(b) briefAfterView(b,{supplier:supplier,action:emailMode?'email':act,fresh:true}); }});
+}
+// Re-open a saved brief exactly as it was sent
+function openSavedBrief(id,again){
+  var b=(G.briefs||[]).find(function(x){ return x.id===id; }); if(!b) return;
+  csCloseSheet();
+  openPdf(briefSpec(b),{onClose:function(act){ if(act||again) briefAfterView(b,{supplier:'',action:act,again:true}); }});
+}
+// After the PDF is closed: ask whether it was sent (only if it was downloaded, shared or emailed)
+function briefAfterView(b,o){
+  if(!o.action&&!o.again){ toast('Saved to Briefs as a draft','success'); return; }
+  var sent=(b.sends||[]).map(function(x){ return x.supplier; }).filter(Boolean);
+  var bg=csSheet('<h3>'+(o.again&&b.sends.length?'Did you send it to another supplier?':'Did you send this brief?')+'</h3>'
+    +'<p class="sub">'+msgEsc(b.title)+(b.version>1?' · v'+b.version:'')+(sent.length?' · already sent to '+msgEsc(sent.join(', ')):'')+'</p>'
+    +'<div class="lbl">Sent to (optional)</div><div style="position:relative;"><input class="form-input" id="bs-sup" autocomplete="off" placeholder="Supplier name" value="'+msgEsc(o.supplier||'')+'"></div>'
+    +'<div class="bs-acts"><button class="btn btn-primary" data-a="sent">Yes, sent</button><button class="btn btn-ghost" data-a="later">Not yet</button><button class="btn btn-ghost" data-a="copy">Just saving a copy</button></div>');
+  attachSuggestDropdown($('bs-sup'),briefSupplierNames,function(){});
+  bg.querySelector('[data-a="sent"]').onclick=async function(){
+    var sup=($('bs-sup').value||'').trim(); this.disabled=true;
+    var r=await api('POST','/briefs/'+b.id+'/sends',{supplier:sup,method:o.action||''});
+    csCloseSheet();
+    if(r&&r.send){ b.sends.push(r.send); refreshBriefViews(); toast(sup?'Recorded as sent to '+sup:'Recorded as sent','success'); }
+    else toast('Couldn’t record that — try again from Briefs','error');
+  };
+  bg.querySelector('[data-a="later"]').onclick=function(){ csCloseSheet(); toast('Saved in Briefs — mark it as sent when it goes','success'); };
+  bg.querySelector('[data-a="copy"]').onclick=function(){ csCloseSheet(); };
+}
+// Badges and lists depend on briefs: refresh whatever is on screen
+function refreshBriefViews(){
+  try{
+    if($('detail-overlay')&&$('detail-overlay').classList.contains('open')&&G._detailId) keepScroll(function(){ openDetail(G._detailId); });
+    if(['board','pipeline','designers'].indexOf(G.view)>=0) renderMainContent();
+  }catch(e){}
 }
 window.boardTileClick=boardTileClick; window.toggleSelectMode=toggleSelectMode; window.exitSelectMode=exitSelectMode;
-window.briefSelectAllShown=briefSelectAllShown; window.openBriefReview=openBriefReview; window.briefRemove=briefRemove; window.briefToggle=briefToggle; window.briefToggleAll=briefToggleAll; window.createMultiBrief=createMultiBrief;
+window.briefSelectAllShown=briefSelectAllShown; window.openBriefReview=openBriefReview; window.briefRemove=briefRemove; window.briefToggle=briefToggle; window.briefToggleAll=briefToggleAll; window.createMultiBrief=createMultiBrief; window.openSavedBrief=openSavedBrief;
 
 // ── DIRECT MESSAGING ──────────────────────────────────────────────────────────
 var G_msgs = [];
