@@ -1159,6 +1159,45 @@ body.pdfv-lock { overflow:hidden; }
 .msg-meta { font-size:0.65rem; color:var(--ink4); margin-top:0.2rem; display:flex; align-items:center; gap:0.4rem; }
 .msg-del { background:none; border:none; color:rgba(255,255,255,0.5); cursor:pointer; font-size:0.7rem; padding:0; }
 .msg-del:hover { color:white; }
+/* Message reactions + replies */
+.msg-bubble-wrap { position:relative; }
+.msg-bubble-wrap.flash .msg-bubble { animation:msgflash 1.2s ease; }
+@keyframes msgflash { 0%,40% { box-shadow:0 0 0 3px rgba(99,102,241,0.45); } 100% { box-shadow:0 0 0 0 rgba(99,102,241,0); } }
+.msg-quote { display:block; width:100%; text-align:left; border:none; cursor:pointer; font-family:inherit; margin:0 0 0.35rem; padding:0.35rem 0.55rem; border-radius:8px; border-left:3px solid #a5b4fc; background:rgba(99,102,241,0.08); color:inherit; font-size:0.78rem; line-height:1.35; }
+.msg-bubble-wrap.mine .msg-quote { background:rgba(255,255,255,0.16); border-left-color:rgba(255,255,255,0.7); }
+.msg-quote b { display:block; font-size:0.72rem; font-weight:700; opacity:0.9; }
+.msg-quote span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; opacity:0.85; }
+.msg-rx { display:flex; flex-wrap:wrap; gap:0.25rem; margin-top:-0.35rem; position:relative; z-index:1; padding:0 0.4rem; }
+.msg-bubble-wrap.mine .msg-rx { justify-content:flex-end; }
+.msg-rx-chip { display:inline-flex; align-items:center; gap:0.2rem; height:24px; padding:0 0.45rem; border-radius:999px; border:1.5px solid white; background:#f1f2f5; font-size:0.85rem; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.12); font-family:inherit; }
+.msg-rx-chip b { font-size:0.7rem; font-weight:700; color:var(--ink2); }
+.msg-rx-chip.mine { background:#eef2ff; border-color:#c7d2fe; }
+.msg-acts { position:absolute; top:2px; display:none; gap:2px; background:white; border:1px solid var(--line); border-radius:999px; padding:2px; box-shadow:0 4px 12px rgba(15,23,42,0.12); z-index:2; }
+.msg-bubble-wrap.mine .msg-acts { right:calc(100% + 6px); }
+.msg-bubble-wrap.theirs .msg-acts { left:calc(100% + 6px); }
+.msg-acts button { width:28px; height:28px; border:none; background:none; border-radius:50%; cursor:pointer; color:var(--ink3); display:flex; align-items:center; justify-content:center; font-size:0.75rem; padding:0; }
+.msg-acts button:hover { background:#f1f2f5; color:var(--ink); }
+.msg-acts svg { width:16px; height:16px; }
+@media (hover:hover) { .msg-bubble-wrap:hover .msg-acts { display:flex; } }
+.dm-pop { position:fixed; z-index:700; display:flex; gap:2px; background:white; border-radius:999px; padding:4px; box-shadow:0 10px 30px rgba(15,23,42,0.2); border:1px solid var(--line); }
+.dm-pop button { width:36px; height:36px; border:none; background:none; border-radius:50%; font-size:1.25rem; cursor:pointer; transition:transform .12s; }
+.dm-pop button:hover { background:#f5f6ff; transform:scale(1.18); }
+.msg-replybar { display:flex; align-items:center; gap:0.6rem; margin:0 0.75rem; padding:0.5rem 0.6rem 0.5rem 0.75rem; background:#f5f6ff; border-left:3px solid #6366f1; border-radius:10px 10px 0 0; }
+.mrb-t { flex:1; min-width:0; font-size:0.78rem; line-height:1.35; }
+.mrb-t b { display:block; color:#4f46e5; font-size:0.74rem; }
+.mrb-t span { display:block; color:var(--ink3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.msg-replybar button { border:none; background:white; width:26px; height:26px; border-radius:50%; cursor:pointer; color:var(--ink3); font-size:0.7rem; flex-shrink:0; }
+.dm-sheet-bg { position:fixed; inset:0; z-index:700; background:rgba(12,15,20,0); display:flex; align-items:flex-end; justify-content:center; transition:background .18s; }
+.dm-sheet-bg.on { background:rgba(12,15,20,0.4); }
+.dm-sheet { width:100%; max-width:480px; background:white; border-radius:18px 18px 0 0; padding:0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom)); transform:translateY(100%); transition:transform .2s; }
+.dm-sheet-bg.on .dm-sheet { transform:none; }
+.dm-sheet-rx { display:flex; justify-content:space-between; background:#f5f6f8; border-radius:999px; padding:0.3rem; margin-bottom:0.75rem; }
+.dm-sheet-rx button { width:44px; height:44px; border:none; background:none; border-radius:50%; font-size:1.5rem; cursor:pointer; }
+.dm-sheet-rx button.on { background:#e0e7ff; }
+.dm-sheet-msg { font-size:0.82rem; color:var(--ink3); padding:0 0.3rem 0.6rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dm-sheet-btn { display:flex; align-items:center; gap:0.7rem; width:100%; border:none; background:none; padding:0.85rem 0.4rem; font-size:0.95rem; font-weight:600; color:var(--ink); cursor:pointer; font-family:inherit; border-top:1px solid var(--line2); }
+.dm-sheet-btn svg { width:20px; height:20px; color:var(--ink3); }
+.dm-sheet-btn.danger { color:#dc2626; }
 .msg-compose { padding:0.85rem 1rem; border-top:1px solid var(--line); display:flex; gap:0.5rem; flex-shrink:0; }
 .msg-compose-input { flex:1; padding:0.65rem 0.9rem; border:1px solid var(--line); border-radius:20px; font-size:0.875rem; font-family:inherit; resize:none; }
 .msg-compose-input:focus { outline:none; border-color:#6366f1; }
@@ -4726,12 +4765,12 @@ function npCheck(){
     });
 }
 function npShow(m){
-  var k=npKey(m), stack=$('np-stack');
+  var k=npKey(m), ck=(m._rx?'rx:':'')+k, stack=$('np-stack');
   if(!stack){ stack=document.createElement('div'); stack.id='np-stack'; stack.className='np-stack'; document.body.appendChild(stack); }
   var g=m.group_id?grpById(m.group_id):null, name=m.from_user_name||'Someone';
-  var el=stack.querySelector('.np[data-k="'+CSS.escape(String(k))+'"]');
+  var el=stack.querySelector('.np[data-k="'+CSS.escape(String(ck))+'"]');
   if(!el){
-    el=document.createElement('div'); el.className='np'; el.dataset.k=k; el._n=0;
+    el=document.createElement('div'); el.className='np'; el.dataset.k=ck; el._n=0;
     stack.insertBefore(el,stack.firstChild);
     var all=stack.querySelectorAll('.np'); for(var i=3;i<all.length;i++) all[i].remove();
   }
@@ -4743,7 +4782,7 @@ function npShow(m){
   var keepTxt=el.querySelector('.np-in')?el.querySelector('.np-in').value:'';
   el.innerHTML=(g?grpAvatar('np-av'):'<div class="msg-user-avatar np-av" style="background:'+adminColour(name)+';color:white;">'+initials(name)+'</div>')
     +'<div class="np-main"><div class="np-top"><b>'+who+'</b><time>now</time></div>'
-    +'<div class="np-body">'+(img?'<img src="'+imgThumb(img,120)+'" alt="">':'')+'<div class="np-text">'+(el._n>1?'<em>'+el._n+' new messages · </em>':'')+msgEsc(msgPreviewText(m.message||''))+'</div></div>'
+    +'<div class="np-body">'+(img?'<img src="'+imgThumb(img,120)+'" alt="">':'')+'<div class="np-text">'+(el._n>1?'<em>'+el._n+(m._rx?' reactions':' new messages')+' · </em>':'')+msgEsc(msgPreviewText(m.message||''))+'</div></div>'
     +'<div class="np-reply"><input class="np-in" placeholder="Reply to '+msgEsc(replyTo)+'…" maxlength="2000"><button class="np-send" aria-label="Send reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
     +'<button class="np-open">Open chat</button></div>'
     +'<button class="np-x" aria-label="Dismiss">&#10005;</button>';
@@ -5387,8 +5426,8 @@ function grpAvatar(cls){ return '<div class="msg-user-avatar grp-av '+(cls||'')+
 async function loadDirectMessages(){
   var r = await api('GET', '/direct-messages');
   if(r&&r.messages){
-    var sig=function(){ return G_msgs.length+'/'+G_groups.map(function(g){ return g.id+g.name+g.members.length; }).join(','); };
-    var beforeSig=sig(); G_msgs=r.messages.concat(_dmPending); if(r.groups) G_groups=r.groups; updateMsgBadge(); npCheck();
+    var sig=function(){ return G_msgs.length+'/'+G_groups.map(function(g){ return g.id+g.name+g.members.length; }).join(',')+'/'+dmRxSig(); };
+    var beforeSig=sig(), rxBefore=dmMyRxMap(); G_msgs=r.messages.concat(_dmPending); dmRxNotify(rxBefore); if(r.groups) G_groups=r.groups; updateMsgBadge(); npCheck();
     // Messages window open: show new arrivals without losing what you're typing
     var ov=$('msg-overlay');
     if(ov&&ov.classList.contains('open')&&sig()!==beforeSig){
@@ -5634,7 +5673,11 @@ function renderConvo(userId, userName){
   var u=G.user;
   var gid=String(userId).indexOf('g:')===0?String(userId).slice(2):null, grp=gid?grpById(gid):null;
   if(grp) userName=grpName(grp);
-  var thread=$('msg-thread'); thread.innerHTML='';
+  var thread=$('msg-thread');
+  // Keep your place when the chat redraws (e.g. someone reacts to an older message)
+  var oldList=thread.querySelector('.msg-thread-messages'), sameConvo=thread.dataset.convo===String(userId);
+  var oldTop=oldList?oldList.scrollTop:0, wasBottom=!oldList||oldList.scrollHeight-oldList.scrollTop-oldList.clientHeight<60;
+  thread.dataset.convo=String(userId); thread.innerHTML='';
   var head=document.createElement('div'); head.className='msg-thread-head';
   head.innerHTML=grp?'<button class="msg-back" onclick="msgBack()">&#8249; Back</button>'+grpAvatar('sm')+'<div class="grp-head-t"><span>'+msgEsc(userName)+'</span><small>'+msgEsc(grpMembersLine(grp))+'</small></div><button class="grp-set" onclick="grpSettings(\''+gid+'\')" title="Group settings" aria-label="Group settings">&#8943;</button>'
     :'<button class="msg-back" onclick="msgBack()">&#8249; Back</button><div class="msg-user-avatar" style="background:'+adminColour(userName||'?')+';color:white;">'+initials(userName)+'</div><span>'+msgEsc(userName)+'</span>';
@@ -5655,14 +5698,25 @@ function renderConvo(userId, userName){
       var wrap=document.createElement('div');
       wrap.className='msg-bubble-wrap '+(isMine?'mine':'theirs');
       if(m._pending) wrap.className+=' pending';
-      var delBtn=isMine&&!m._pending?'<button class="msg-del" data-id="'+m.id+'" title="Delete" onclick="deleteDM(this.dataset.id)">&#10005;</button>':'';
-      var sh=shareParse(m.message);
-      wrap.innerHTML=(sh?(sh.styles?stylesCardHtml(sh.styles,m.id):shareCardHtml(sh.devId)):'')+((!sh||sh.text)?'<div class="msg-bubble">'+msgEsc(sh?sh.text:m.message).replace(/\n/g,'<br>')+(isMine?' '+delBtn:'')+'</div>':(isMine?'<div class="msg-share-del">'+delBtn+'</div>':''))+
-        '<div class="msg-meta">'+(m._pending?'Sending…':new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+
+      wrap.dataset.id=m.id;
+      var sh=shareParse(m.message), q=dmQuoteHtml(m);
+      wrap.innerHTML=(sh?(sh.styles?stylesCardHtml(sh.styles,m.id):shareCardHtml(sh.devId)):'')
+        +((!sh||sh.text)?'<div class="msg-bubble">'+q+msgEsc(sh?sh.text:m.message).replace(/\n/g,'<br>')+'</div>':(q?'<div class="msg-bubble">'+q+'</div>':''))
+        +(m._pending?'':'<div class="msg-acts"><button data-act="react" title="React" aria-label="React">'+DM_RX_IC+'</button><button data-act="reply" title="Reply" aria-label="Reply">'+DM_REPLY_IC+'</button>'+(isMine?'<button data-act="del" title="Delete" aria-label="Delete">&#10005;</button>':'')+'</div>')
+        +dmRxHtml(m)
+        +'<div class="msg-meta">'+(m._pending?'Sending…':new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+
         (isMine&&m.read_at&&!grp?' &bull; <span style="color:#10b981;">✓ Read</span>':'')+'</div>';
       msgs.appendChild(wrap);
     });
-    setTimeout(function(){ msgs.scrollTop=msgs.scrollHeight; },0);
+    setTimeout(function(){ msgs.scrollTop=(sameConvo&&!wasBottom)?oldTop:msgs.scrollHeight; },0);
+  }
+  dmWireThread(msgs,userId,userName);
+  // Replying to a message: show it above the box
+  if(G_reply&&G_reply.key===String(userId)){
+    var rb=document.createElement('div'); rb.className='msg-replybar';
+    rb.innerHTML='<div class="mrb-t"><b>Replying to '+msgEsc(G_reply.m.from_user_id===u.id?'yourself':String(G_reply.m.from_user_name||'').split(' ')[0])+'</b><span>'+msgEsc(msgPreviewText(G_reply.m.message||''))+'</span></div><button aria-label="Cancel reply">&#10005;</button>';
+    rb.querySelector('button').onclick=function(){ G_reply=null; dmRerender(userId,userName); };
+    thread.appendChild(rb);
   }
   var compose=document.createElement('div'); compose.className='msg-compose';
   var inp=document.createElement('textarea'); inp.className='msg-compose-input'; inp.placeholder='Message '+(grp?userName:userName.split(' ')[0])+'…'; inp.rows=1;
@@ -5673,6 +5727,124 @@ function renderConvo(userId, userName){
   btn.onclick=function(){ sendDM(userId,userName,inp); };
   compose.appendChild(inp); compose.appendChild(btn); thread.appendChild(compose);
 }
+
+// ── MESSAGE REACTIONS + REPLIES ─────────────────────────────────────────────
+// React to any message (✅ is a quick "done"), and reply to a specific message so it's quoted above yours.
+// Desktop: hover a message for React / Reply. Phone: press and hold a message.
+var DM_RX=['✅','👍','❤️','😂','🔥','👀','🙏'];
+var DM_RX_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>';
+var DM_REPLY_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H13"/></svg>';
+var G_reply=null; // {key, m}
+function dmRx(m){ var r=m&&m.reactions; if(typeof r==='string'){ try{ r=JSON.parse(r); }catch(e){ r={}; } } return r&&typeof r==='object'?r:{}; }
+function dmRxHtml(m){
+  var r=dmRx(m), keys=DM_RX.filter(function(e){ return r[e]&&r[e].length; }); if(!keys.length) return '';
+  return '<div class="msg-rx">'+keys.map(function(e){
+    var l=r[e], mine=l.some(function(x){ return String(x.id)===String(G.user.id); });
+    var names=l.map(function(x){ return String(x.id)===String(G.user.id)?'You':String(x.name||'').split(' ')[0]; }).join(', ');
+    return '<button class="msg-rx-chip'+(mine?' mine':'')+'" data-rx="'+e+'" title="'+msgEsc(names)+'">'+e+(l.length>1?'<b>'+l.length+'</b>':'')+'</button>';
+  }).join('')+'</div>';
+}
+function dmQuoteHtml(m){
+  var q=m.reply_preview; if(typeof q==='string'){ try{ q=JSON.parse(q); }catch(e){ q=null; } }
+  if(!q||!q.id) return '';
+  var who=String(q.fromUserId)===String(G.user.id)?'You':String(q.name||'').split(' ')[0];
+  return '<button class="msg-quote" data-goto="'+msgEsc(q.id)+'"><b>'+msgEsc(who)+'</b><span>'+msgEsc(msgPreviewText(q.text||''))+'</span></button>';
+}
+function dmFind(id){ return G_msgs.find(function(x){ return String(x.id)===String(id); }); }
+async function dmReact(id,emoji){
+  var m=dmFind(id); if(!m||m._pending) return;
+  var r=dmRx(m), l=(r[emoji]||[]).slice(), me=String(G.user.id), had=l.some(function(x){ return String(x.id)===me; });
+  r[emoji]=had?l.filter(function(x){ return String(x.id)!==me; }):l.concat([{id:G.user.id,name:G.user.name}]);
+  if(!r[emoji].length) delete r[emoji];
+  m.reactions=r; dmRedraw();
+  var res=await api('POST','/direct-messages/'+encodeURIComponent(id)+'/react',{emoji:emoji});
+  if(res&&res.reactions){ m.reactions=res.reactions; dmRedraw(); }
+  else { toast('Reaction didn’t save — try again','error'); loadDirectMessages().catch(function(){}); }
+}
+// Redraw after a reaction without popping the keyboard open on phones
+function dmRedraw(){
+  if(!G_activeConvo) return; var th=$('msg-thread'), i=th&&th.querySelector('.msg-compose-input'), txt=i?i.value:'', had=i&&document.activeElement===i;
+  renderConvo(G_activeConvo.id,G_activeConvo.name);
+  var n=th&&th.querySelector('.msg-compose-input'); if(n){ n.value=txt; if(txt) n.dispatchEvent(new Event('input')); if(had) n.focus(); }
+}
+function dmSetReply(id){
+  var m=dmFind(id); if(!m||!G_activeConvo) return;
+  G_reply={key:String(G_activeConvo.id),m:m}; dmRerender(G_activeConvo.id,G_activeConvo.name);
+  var i=document.querySelector('#msg-thread .msg-compose-input'); if(i) i.focus();
+}
+function dmClosePop(){ var p=$('dm-pop'); if(p) p.remove(); var s2=$('dm-sheet'); if(s2) s2.remove(); }
+// Desktop: a row of emoji next to the message
+function dmPicker(id,anchor){
+  dmClosePop();
+  var pop=document.createElement('div'); pop.id='dm-pop'; pop.className='dm-pop';
+  pop.innerHTML=DM_RX.map(function(e){ return '<button data-e="'+e+'">'+e+'</button>'; }).join('');
+  document.body.appendChild(pop);
+  var r=anchor.getBoundingClientRect(), w=pop.offsetWidth;
+  pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+  pop.style.top=Math.max(8,r.top-pop.offsetHeight-6)+'px';
+  pop.querySelectorAll('[data-e]').forEach(function(b){ b.onclick=function(){ dmClosePop(); dmReact(id,b.dataset.e); }; });
+  setTimeout(function(){ document.addEventListener('mousedown',function h(e){ if(!pop.contains(e.target)){ dmClosePop(); document.removeEventListener('mousedown',h); } }); },0);
+}
+// Phone: press and hold a message
+function dmSheet(id){
+  var m=dmFind(id); if(!m||m._pending) return; dmClosePop();
+  var mine=m.from_user_id===G.user.id, r=dmRx(m);
+  var bg=document.createElement('div'); bg.id='dm-sheet'; bg.className='dm-sheet-bg';
+  bg.innerHTML='<div class="dm-sheet"><div class="dm-sheet-rx">'+DM_RX.map(function(e){ var on=(r[e]||[]).some(function(x){ return String(x.id)===String(G.user.id); }); return '<button data-e="'+e+'" class="'+(on?'on':'')+'">'+e+'</button>'; }).join('')+'</div>'
+    +'<div class="dm-sheet-msg">'+msgEsc(msgPreviewText(m.message||''))+'</div>'
+    +'<button class="dm-sheet-btn" data-a="reply">'+DM_REPLY_IC+'Reply</button>'
+    +'<button class="dm-sheet-btn" data-a="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy text</button>'
+    +(mine?'<button class="dm-sheet-btn danger" data-a="del">&#10005; Delete</button>':'')+'</div>';
+  document.body.appendChild(bg); requestAnimationFrame(function(){ bg.classList.add('on'); });
+  bg.onclick=function(e){ if(e.target===bg) dmClosePop(); };
+  bg.querySelectorAll('[data-e]').forEach(function(b){ b.onclick=function(){ dmClosePop(); dmReact(id,b.dataset.e); }; });
+  bg.querySelector('[data-a="reply"]').onclick=function(){ dmClosePop(); dmSetReply(id); };
+  bg.querySelector('[data-a="copy"]').onclick=function(){ dmClosePop(); var t=(shareParse(m.message)||{}).text||m.message||''; if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('Copied','success'); }); };
+  var d=bg.querySelector('[data-a="del"]'); if(d) d.onclick=function(){ dmClosePop(); deleteDM(id); };
+}
+function dmWireThread(list){
+  list.onclick=function(e){
+    var wrap=e.target.closest('.msg-bubble-wrap'); if(!wrap) return; var id=wrap.dataset.id;
+    var chip=e.target.closest('.msg-rx-chip'); if(chip){ dmReact(id,chip.dataset.rx); return; }
+    var act=e.target.closest('[data-act]');
+    if(act){ if(act.dataset.act==='react') dmPicker(id,act); else if(act.dataset.act==='reply') dmSetReply(id); else if(act.dataset.act==='del') deleteDM(id); return; }
+    var q=e.target.closest('.msg-quote');
+    if(q){ var t=list.querySelector('.msg-bubble-wrap[data-id="'+CSS.escape(q.dataset.goto)+'"]');
+      if(t){ t.scrollIntoView({block:'center',behavior:'smooth'}); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); } else toast('That message was deleted','error'); }
+  };
+  // Press and hold (phones) opens React / Reply / Copy
+  var timer=null, sx=0, sy=0;
+  list.addEventListener('touchstart',function(e){
+    var wrap=e.target.closest('.msg-bubble-wrap'); if(!wrap||e.target.closest('.msg-rx-chip,.msg-acts,a,input')) return;
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY;
+    timer=setTimeout(function(){ timer=null; if(navigator.vibrate) navigator.vibrate(10); dmSheet(wrap.dataset.id); },420);
+  },{passive:true});
+  list.addEventListener('touchmove',function(e){ if(timer&&(Math.abs(e.touches[0].clientX-sx)>8||Math.abs(e.touches[0].clientY-sy)>8)){ clearTimeout(timer); timer=null; } },{passive:true});
+  list.addEventListener('touchend',function(){ if(timer){ clearTimeout(timer); timer=null; } });
+  list.addEventListener('contextmenu',function(e){ if(e.target.closest('.msg-bubble-wrap')&&matchMedia('(hover:none)').matches) e.preventDefault(); });
+}
+function dmRxSig(){ return G_msgs.filter(function(m){ var r=dmRx(m); return Object.keys(r).length; }).map(function(m){ return m.id+JSON.stringify(dmRx(m)); }).join('|'); }
+// Who has reacted to my messages, so a new reaction from someone else can pop up
+function dmMyRxMap(){
+  var out={}; if(!G.user) return out;
+  G_msgs.forEach(function(m){ if(m.from_user_id!==G.user.id) return; var r=dmRx(m); Object.keys(r).forEach(function(e){ (r[e]||[]).forEach(function(x){ out[m.id+'|'+e+'|'+x.id]=1; }); }); });
+  return out;
+}
+function dmRxNotify(before){
+  if(!_npSeen||!G.user||!npOn()) return;
+  var ov=$('msg-overlay');
+  G_msgs.forEach(function(m){
+    if(m.from_user_id!==G.user.id) return; var r=dmRx(m);
+    Object.keys(r).forEach(function(e){ (r[e]||[]).forEach(function(x){
+      if(String(x.id)===String(G.user.id)||before[m.id+'|'+e+'|'+x.id]) return;
+      if(x.at&&Date.now()-new Date(x.at).getTime()>10*60*1000) return;
+      var key=m.group_id?'g:'+m.group_id:x.id;
+      if(ov&&ov.classList.contains('open')&&G_activeConvo&&String(G_activeConvo.id)===String(key)) return;
+      npShow({_rx:true,id:'rx-'+m.id+e+x.id,from_user_id:x.id,from_user_name:x.name,to_user_id:G.user.id,group_id:m.group_id||null,message:'Reacted '+e+' to “'+msgPreviewText(m.message||'')+'”',created_at:new Date().toISOString()});
+    }); });
+  });
+}
+window.dmReact=dmReact;
 
 var _dmPending=[];
 function dmRerender(toUserId,toUserName){
@@ -5688,10 +5860,12 @@ async function sendDM(toUserId, toUserName, inp){
   var msg=inp.value.trim(); if(!msg) return;
   inp.value=''; inp.dispatchEvent(new Event('input'));
   var gid=String(toUserId).indexOf('g:')===0?String(toUserId).slice(2):null;
-  var tmp={id:'tmp-'+Date.now()+Math.random().toString(36).slice(2,6),_pending:true,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:gid?null:toUserId,to_user_name:gid?null:toUserName,group_id:gid,message:msg,created_at:new Date().toISOString(),read_at:null};
+  var rep=G_reply&&G_reply.key===String(toUserId)?G_reply.m:null; G_reply=null;
+  var tmp={id:'tmp-'+Date.now()+Math.random().toString(36).slice(2,6),_pending:true,reply_to:rep?rep.id:null,reply_preview:rep?{id:rep.id,fromUserId:rep.from_user_id,name:rep.from_user_name,text:String(rep.message||'').slice(0,300)}:null,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:gid?null:toUserId,to_user_name:gid?null:toUserName,group_id:gid,message:msg,created_at:new Date().toISOString(),read_at:null};
   _dmPending.push(tmp); G_msgs.push(tmp);
   dmRerender(toUserId,toUserName);
-  var r=await api('POST','/direct-messages',gid?{groupId:gid,message:msg}:{toUserId:toUserId,toUserName:toUserName,message:msg});
+  var body=gid?{groupId:gid,message:msg}:{toUserId:toUserId,toUserName:toUserName,message:msg}; if(rep) body.replyTo=rep.id;
+  var r=await api('POST','/direct-messages',body);
   _dmPending=_dmPending.filter(function(x){ return x!==tmp; });
   if(r){
     tmp.id=r.id; delete tmp._pending;
