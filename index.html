@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Tenderable — Range Studio</title>
+<!-- Home-screen icon + app name (iPhone "Add to Home Screen", Android "Install app") -->
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Tenderable">
+<meta name="application-name" content="Tenderable">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
@@ -1172,13 +1182,23 @@ body.pdfv-lock { overflow:hidden; }
 .msg-rx-chip { display:inline-flex; align-items:center; gap:0.2rem; height:24px; padding:0 0.45rem; border-radius:999px; border:1.5px solid white; background:#f1f2f5; font-size:0.85rem; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.12); font-family:inherit; }
 .msg-rx-chip b { font-size:0.7rem; font-weight:700; color:var(--ink2); }
 .msg-rx-chip.mine { background:#eef2ff; border-color:#c7d2fe; }
-.msg-acts { position:absolute; top:2px; display:none; gap:2px; background:white; border:1px solid var(--line); border-radius:999px; padding:2px; box-shadow:0 4px 12px rgba(15,23,42,0.12); z-index:2; }
-.msg-bubble-wrap.mine .msg-acts { right:calc(100% + 6px); }
-.msg-bubble-wrap.theirs .msg-acts { left:calc(100% + 6px); }
+.msg-card-hold { position:relative; }
+.msg-acts { position:absolute; top:2px; display:none; gap:2px; background:white; border:1px solid var(--line); border-radius:999px; padding:2px; box-shadow:0 4px 12px rgba(15,23,42,0.12); z-index:2;
+  opacity:0; visibility:hidden; transition:opacity .12s ease, visibility 0s linear .45s; }
+/* sit right against the message, with an invisible bridge so moving the mouse across never loses it */
+.msg-bubble-wrap.mine .msg-acts { right:100%; margin-right:4px; }
+.msg-bubble-wrap.theirs .msg-acts { left:100%; margin-left:4px; }
+.msg-acts::before { content:''; position:absolute; top:-8px; bottom:-8px; width:14px; }
+.msg-bubble-wrap.mine .msg-acts::before { left:100%; }
+.msg-bubble-wrap.theirs .msg-acts::before { right:100%; }
 .msg-acts button { width:28px; height:28px; border:none; background:none; border-radius:50%; cursor:pointer; color:var(--ink3); display:flex; align-items:center; justify-content:center; font-size:0.75rem; padding:0; }
 .msg-acts button:hover { background:#f1f2f5; color:var(--ink); }
 .msg-acts svg { width:16px; height:16px; }
-@media (hover:hover) { .msg-bubble-wrap:hover .msg-acts { display:flex; } }
+@media (hover:hover) {
+  .msg-acts { display:flex; }
+  /* show on hover; linger ~0.45s after the mouse leaves; stay while the emoji picker is open */
+  .msg-bubble-wrap:hover .msg-acts, .msg-bubble-wrap.acts-on .msg-acts { opacity:1; visibility:visible; transition-delay:0s; }
+}
 .dm-pop { position:fixed; z-index:700; display:flex; gap:2px; background:white; border-radius:999px; padding:4px; box-shadow:0 10px 30px rgba(15,23,42,0.2); border:1px solid var(--line); }
 .dm-pop button { width:36px; height:36px; border:none; background:none; border-radius:50%; font-size:1.25rem; cursor:pointer; transition:transform .12s; }
 .dm-pop button:hover { background:#f5f6ff; transform:scale(1.18); }
@@ -5700,9 +5720,11 @@ function renderConvo(userId, userName){
       if(m._pending) wrap.className+=' pending';
       wrap.dataset.id=m.id;
       var sh=shareParse(m.message), q=dmQuoteHtml(m);
-      wrap.innerHTML=(sh?(sh.styles?stylesCardHtml(sh.styles,m.id):shareCardHtml(sh.devId)):'')
-        +((!sh||sh.text)?'<div class="msg-bubble">'+q+msgEsc(sh?sh.text:m.message).replace(/\n/g,'<br>')+'</div>':(q?'<div class="msg-bubble">'+q+'</div>':''))
-        +(m._pending?'':'<div class="msg-acts"><button data-act="react" title="React" aria-label="React">'+DM_RX_IC+'</button><button data-act="reply" title="Reply" aria-label="Reply">'+DM_REPLY_IC+'</button>'+(isMine?'<button data-act="del" title="Delete" aria-label="Delete">&#10005;</button>':'')+'</div>')
+      // React / Reply buttons sit right against the bubble (or the shared card when there's no text)
+      var acts=m._pending?'':'<div class="msg-acts"><button data-act="react" title="React" aria-label="React">'+DM_RX_IC+'</button><button data-act="reply" title="Reply" aria-label="Reply">'+DM_REPLY_IC+'</button>'+(isMine?'<button data-act="del" title="Delete" aria-label="Delete">&#10005;</button>':'')+'</div>';
+      var hasBub=!sh||sh.text||q;
+      wrap.innerHTML=(sh?'<div class="msg-card-hold">'+(sh.styles?stylesCardHtml(sh.styles,m.id):shareCardHtml(sh.devId))+(hasBub?'':acts)+'</div>':'')
+        +(hasBub?'<div class="msg-bubble">'+q+((!sh||sh.text)?msgEsc(sh?sh.text:m.message).replace(/\n/g,'<br>'):'')+acts+'</div>':'')
         +dmRxHtml(m)
         +'<div class="msg-meta">'+(m._pending?'Sending…':new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+
         (isMine&&m.read_at&&!grp?' &bull; <span style="color:#10b981;">✓ Read</span>':'')+'</div>';
@@ -5772,10 +5794,11 @@ function dmSetReply(id){
   G_reply={key:String(G_activeConvo.id),m:m}; dmRerender(G_activeConvo.id,G_activeConvo.name);
   var i=document.querySelector('#msg-thread .msg-compose-input'); if(i) i.focus();
 }
-function dmClosePop(){ var p=$('dm-pop'); if(p) p.remove(); var s2=$('dm-sheet'); if(s2) s2.remove(); }
+function dmClosePop(){ document.querySelectorAll('.msg-bubble-wrap.acts-on').forEach(function(w){ w.classList.remove('acts-on'); }); var p=$('dm-pop'); if(p) p.remove(); var s2=$('dm-sheet'); if(s2) s2.remove(); }
 // Desktop: a row of emoji next to the message
 function dmPicker(id,anchor){
   dmClosePop();
+  var w=anchor.closest('.msg-bubble-wrap'); if(w) w.classList.add('acts-on');
   var pop=document.createElement('div'); pop.id='dm-pop'; pop.className='dm-pop';
   pop.innerHTML=DM_RX.map(function(e){ return '<button data-e="'+e+'">'+e+'</button>'; }).join('');
   document.body.appendChild(pop);
