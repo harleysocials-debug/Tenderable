@@ -1133,6 +1133,7 @@ body.pdfv-lock { overflow:hidden; }
 .msg-bubble-wrap { display:flex; flex-direction:column; max-width:75%; }
 .msg-bubble-wrap.mine { align-self:flex-end; align-items:flex-end; }
 .msg-bubble-wrap.theirs { align-self:flex-start; align-items:flex-start; }
+.msg-bubble-wrap.pending .msg-bubble { opacity:.6; }
 .msg-bubble { padding:0.6rem 0.9rem; border-radius:14px; font-size:0.875rem; line-height:1.5; position:relative; }
 .msg-bubble-wrap.mine .msg-bubble { background:#6366f1; color:white; border-bottom-right-radius:4px; }
 .msg-bubble-wrap.theirs .msg-bubble { background:var(--line2); color:var(--ink); border-bottom-left-radius:4px; }
@@ -2074,7 +2075,7 @@ window.doRegister = async function doRegister(){
   try{ localStorage.setItem('t_last',JSON.stringify({name:G.user.name,pinLen:pin.length})); }catch(e){}
   await loadData(); startApp();
 };
-function _npReset(){ _npSeen=null; clearInterval(_npFast); var st=$('np-stack'); if(st) st.remove(); }
+function _npReset(){ _npSeen=null; _dmPending=[]; clearInterval(_npFast); var st=$('np-stack'); if(st) st.remove(); }
 function doLogout(){
   stopPolling(); _npReset();
   G.activeBrand=null; try{ sessionStorage.removeItem('t_brand'); sessionStorage.removeItem('t_user'); }catch(e){}
@@ -4567,7 +4568,13 @@ function npShow(m){
 }
 function npClose(el,fast){ clearTimeout(el._t); el.classList.remove('in'); el.classList.add('out'); setTimeout(function(){ el.remove(); },fast?0:220); }
 // Check for new messages every 10 seconds while the app is open (the full refresh is every 45)
-function npStartFast(){ clearInterval(_npFast); _npFast=setInterval(function(){ if(G.user&&!document.hidden) loadDirectMessages().catch(function(){}); },10000); }
+var _npTick=0;
+// Every 3s while the Messages window is open (live chat), otherwise every 9s
+function npStartFast(){ clearInterval(_npFast); _npTick=0; _npFast=setInterval(function(){
+  if(!G.user||document.hidden) return; _npTick++;
+  var ov=$('msg-overlay'), live=ov&&ov.classList.contains('open');
+  if(live||_npTick%3===0) loadDirectMessages().catch(function(){});
+},3000); }
 document.addEventListener('visibilitychange',function(){ if(!document.hidden&&G.user&&_npFast) loadDirectMessages().catch(function(){}); });
 window.addEventListener('focus',function(){ if(G.user&&_npFast) loadDirectMessages().catch(function(){}); });
 window.npToggle=npToggle;
@@ -4751,7 +4758,7 @@ async function loadDirectMessages(){
   var r = await api('GET', '/direct-messages');
   if(r&&r.messages){
     var sig=function(){ return G_msgs.length+'/'+G_groups.map(function(g){ return g.id+g.name+g.members.length; }).join(','); };
-    var beforeSig=sig(); G_msgs=r.messages; if(r.groups) G_groups=r.groups; updateMsgBadge(); npCheck();
+    var beforeSig=sig(); G_msgs=r.messages.concat(_dmPending); if(r.groups) G_groups=r.groups; updateMsgBadge(); npCheck();
     // Messages window open: show new arrivals without losing what you're typing
     var ov=$('msg-overlay');
     if(ov&&ov.classList.contains('open')&&sig()!==beforeSig){
@@ -5017,10 +5024,11 @@ function renderConvo(userId, userName){
       prevFrom=m.from_user_id;
       var wrap=document.createElement('div');
       wrap.className='msg-bubble-wrap '+(isMine?'mine':'theirs');
-      var delBtn=isMine?'<button class="msg-del" data-id="'+m.id+'" title="Delete" onclick="deleteDM(this.dataset.id)">&#10005;</button>':'';
+      if(m._pending) wrap.className+=' pending';
+      var delBtn=isMine&&!m._pending?'<button class="msg-del" data-id="'+m.id+'" title="Delete" onclick="deleteDM(this.dataset.id)">&#10005;</button>':'';
       var sh=shareParse(m.message);
       wrap.innerHTML=(sh?(sh.styles?stylesCardHtml(sh.styles,m.id):shareCardHtml(sh.devId)):'')+((!sh||sh.text)?'<div class="msg-bubble">'+msgEsc(sh?sh.text:m.message).replace(/\n/g,'<br>')+(isMine?' '+delBtn:'')+'</div>':(isMine?'<div class="msg-share-del">'+delBtn+'</div>':''))+
-        '<div class="msg-meta">'+new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+
+        '<div class="msg-meta">'+(m._pending?'Sending…':new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+
         (isMine&&m.read_at&&!grp?' &bull; <span style="color:#10b981;">✓ Read</span>':'')+'</div>';
       msgs.appendChild(wrap);
     });
@@ -5036,21 +5044,36 @@ function renderConvo(userId, userName){
   compose.appendChild(inp); compose.appendChild(btn); thread.appendChild(compose);
 }
 
+var _dmPending=[];
+function dmRerender(toUserId,toUserName){
+  if(G_activeConvo&&String(G_activeConvo.id)===String(toUserId)){
+    var th=$('msg-thread'), i=th&&th.querySelector('.msg-compose-input'), txt=i?i.value:'', had=i&&document.activeElement===i;
+    renderConvo(toUserId,toUserName);
+    var n=document.querySelector('#msg-thread .msg-compose-input'); if(n){ n.value=txt; if(txt) n.dispatchEvent(new Event('input')); if(had||!txt) n.focus(); }
+  }
+  renderMsgSidebar();
+}
+// Shows your message straight away, then confirms it in the background
 async function sendDM(toUserId, toUserName, inp){
   var msg=inp.value.trim(); if(!msg) return;
-  inp.value='';
+  inp.value=''; inp.dispatchEvent(new Event('input'));
   var gid=String(toUserId).indexOf('g:')===0?String(toUserId).slice(2):null;
+  var tmp={id:'tmp-'+Date.now()+Math.random().toString(36).slice(2,6),_pending:true,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:gid?null:toUserId,to_user_name:gid?null:toUserName,group_id:gid,message:msg,created_at:new Date().toISOString(),read_at:null};
+  _dmPending.push(tmp); G_msgs.push(tmp);
+  dmRerender(toUserId,toUserName);
   var r=await api('POST','/direct-messages',gid?{groupId:gid,message:msg}:{toUserId:toUserId,toUserName:toUserName,message:msg});
+  _dmPending=_dmPending.filter(function(x){ return x!==tmp; });
   if(r){
-    G_msgs.push({id:r.id,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:gid?null:toUserId,to_user_name:gid?null:toUserName,group_id:gid,message:msg,created_at:new Date().toISOString(),read_at:null});
+    tmp.id=r.id; delete tmp._pending;
+    if(!G_msgs.some(function(x){ return x.id===r.id&&x!==tmp; })){ if(G_msgs.indexOf(tmp)<0) G_msgs.push(tmp); }
+    else G_msgs=G_msgs.filter(function(x){ return x!==tmp; });
     if(gid){ var g=grpById(gid); if(g) g.lastReadAt=new Date().toISOString(); }
-    renderConvo(toUserId,toUserName);
-    renderMsgSidebar();
-    var i=document.querySelector('#msg-thread .msg-compose-input'); if(i) i.focus();
   } else {
+    G_msgs=G_msgs.filter(function(x){ return x!==tmp; });
     toast('Message failed to send — please try again','error');
-    inp.value=msg;
+    var i=document.querySelector('#msg-thread .msg-compose-input'); if(i&&!i.value){ i.value=msg; i.dispatchEvent(new Event('input')); }
   }
+  dmRerender(toUserId,toUserName);
 }
 
 async function deleteDM(msgId){
