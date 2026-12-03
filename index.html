@@ -3113,8 +3113,15 @@ window.pickDesigner=pickDesigner; window.dsgPdf=dsgPdf; window.renderDesigners=r
 // No grouping unless 2+ depts are selected in the Dept filter; then group by those depts.
 // The board is sectioned by department (how a range is built and reviewed); no department -> "No department", last
 function styleDept(s){ return (s._isPlaceholder?s._dev.department:(s.department||s._dev.department))||'__other'; }
+// Within each department, the furthest-ahead season comes first (SS28 → AW27 → SS27 → no season);
+// same season keeps its usual order. "Most loved first" overrides this when it's switched on.
+function styleSeason(s){ return s._isPlaceholder?s._dev.seasonCode:(s.seasonCode||s._dev.seasonCode); }
 function groupByDept(styles){
-  var g={}; styles.forEach(function(s){ var k=styleDept(s); (g[k]=g[k]||[]).push(s); }); return g;
+  var g={}; styles.forEach(function(s){ var k=styleDept(s); (g[k]=g[k]||[]).push(s); });
+  if((G.filters&&G.filters.loved||[]).indexOf('top')<0) Object.keys(g).forEach(function(k){
+    g[k]=g[k].map(function(x,i){ return [x,i]; }).sort(function(a,b){ return seasonRank(styleSeason(b[0]))-seasonRank(styleSeason(a[0]))||a[1]-b[1]; }).map(function(x){ return x[0]; });
+  });
+  return g;
 }
 function deptGroupKeys(g){
   if(g.__all) return ['__all'];
