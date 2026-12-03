@@ -734,6 +734,25 @@ body.read-only .prod-stage-btn { border-style:solid; }
 
 
 
+
+/* ── Confirm sheet ── */
+.ask-bg { position:fixed; inset:0; z-index:600; background:rgba(12,15,20,0); display:flex; align-items:center; justify-content:center; padding:1rem; transition:background .16s ease; }
+.ask-bg.on { background:rgba(12,15,20,0.45); }
+.ask { background:white; border-radius:20px; width:100%; max-width:380px; padding:1.4rem 1.3rem 1.2rem; text-align:center; box-shadow:0 24px 60px rgba(15,23,42,0.3); transform:scale(.96); opacity:0; transition:transform .16s ease, opacity .16s ease; }
+.ask-bg.on .ask { transform:none; opacity:1; }
+.ask-ic { width:48px; height:48px; border-radius:50%; margin:0 auto 0.8rem; display:flex; align-items:center; justify-content:center; background:#eef2ff; color:#4f46e5; }
+.ask-ic.danger { background:#fef2f2; color:#dc2626; }
+.ask-ic svg { width:22px; height:22px; }
+.ask h3 { font-size:1.05rem; font-weight:800; color:var(--ink); margin-bottom:0.4rem; overflow-wrap:anywhere; }
+.ask p { font-size:0.85rem; color:var(--ink3); line-height:1.5; }
+.ask-row { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:1.2rem; }
+.ask-row .btn { justify-content:center; padding:0.75rem 0.5rem; border-radius:12px; font-size:0.9rem; }
+.ask-danger { background:#dc2626; color:white; border:none; font-weight:700; }
+.ask-danger:hover { background:#b91c1c; }
+@media (max-width: 768px) {
+  .ask-bg { align-items:flex-end; padding:0.6rem 0.6rem calc(0.6rem + env(safe-area-inset-bottom)); }
+  .ask { max-width:none; transform:translateY(24px); }
+}
 /* ── PDF VIEWER ── */
 body.pdfv-lock { overflow:hidden; }
 .pdfv { position:fixed; inset:0; z-index:400; background:#eef0f4; display:flex; flex-direction:column; opacity:0; transform:translateY(14px); transition:opacity .2s ease, transform .2s ease; }
@@ -3515,7 +3534,7 @@ window.tcf=tcf;
 
 
 async function deleteComment(devId, commentId, cidx){
-  if(!confirm('Delete this comment?')) return;
+  if(!(await askConfirm({title:'Delete this comment?',body:'It will be removed for everyone on this development.'}))) return;
   var r = await api('DELETE','/developments/'+devId+'/comments/'+commentId);
   if(r){
     if(G.devComments[devId]) G.devComments[devId].splice(cidx,1);
@@ -3742,6 +3761,25 @@ window.supplierBrief=supplierBrief;
   // Tidy the ?u= / ?v= marker off the address after an update
   if(/[?&]u=\d+/.test(location.search)) try{ history.replaceState(null,'',location.pathname); }catch(e){}
 })();
+
+// ── In-app confirm sheet (replaces the browser's grey OK/Cancel box) ──
+// askConfirm({title, body, ok, danger, icon}) -> Promise<boolean>
+function askConfirm(o){
+  return new Promise(function(done){
+    var prev=document.getElementById('ask-bg'); if(prev) prev.remove();
+    var bg=document.createElement('div'); bg.className='ask-bg'; bg.id='ask-bg';
+    bg.innerHTML='<div class="ask" role="alertdialog" aria-modal="true">'
+      +'<div class="ask-ic'+(o.danger===false?'':' danger')+'">'+(o.icon||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>')+'</div>'
+      +'<h3>'+msgEsc(o.title||'Are you sure?')+'</h3>'+(o.body?'<p>'+msgEsc(o.body)+'</p>':'')
+      +'<div class="ask-row"><button class="btn btn-ghost" data-a="0">'+msgEsc(o.cancel||'Cancel')+'</button><button class="btn '+(o.danger===false?'btn-primary':'ask-danger')+'" data-a="1">'+msgEsc(o.ok||'Delete')+'</button></div></div>';
+    function close(v){ document.removeEventListener('keydown',key); bg.classList.remove('on'); setTimeout(function(){ bg.remove(); },160); done(v); }
+    function key(e){ if(e.key==='Escape') close(false); else if(e.key==='Enter') close(true); }
+    bg.onclick=function(e){ if(e.target===bg) close(false); var b=e.target.closest('[data-a]'); if(b) close(b.dataset.a==='1'); };
+    document.addEventListener('keydown',key);
+    document.body.appendChild(bg); requestAnimationFrame(function(){ bg.classList.add('on'); var f=bg.querySelector('[data-a="1"]'); if(f) f.focus(); });
+  });
+}
+window.askConfirm=askConfirm;
 
 // ── PDF BUILDER ───────────────────────────────────────────────────────
 // Lays out A4 PDFs directly with jsPDF (sharp text, rows never split across
@@ -4413,7 +4451,7 @@ async function sendDM(toUserId, toUserName, inp){
 }
 
 async function deleteDM(msgId){
-  if(!confirm('Delete this message?')) return;
+  if(!(await askConfirm({title:'Delete this message?',body:'It will be removed from the conversation for both of you.'}))) return;
   var r=await api('DELETE','/direct-messages/'+msgId);
   if(r){
     G_msgs=G_msgs.filter(function(m){return m.id!==msgId;});
@@ -6070,13 +6108,13 @@ function csOpenActionSheet(){
 }
 async function csDeleteSelected(){
   var ids=(G._csSelected||[]).slice(); if(!ids.length) return;
-  if(!confirm('Delete '+ids.length+' photo'+(ids.length!==1?'s':'')+'? This can’t be undone.')) return;
+  if(!(await askConfirm({title:'Delete '+ids.length+' photo'+(ids.length!==1?'s':'')+'?',body:'They will be removed from this trip. This can’t be undone.'}))) return;
   var gone=[]; await Promise.all(ids.map(function(id){ return api('DELETE','/comp-shop-images/'+id).then(function(r){ if(r) gone.push(id); }); }));
   G.compImages=G.compImages.filter(function(x){ return gone.indexOf(x.id)<0; });
   G._csSelected=[]; var s=G.compShops.find(function(x){return x.id===G.activeCompShop.id;}); if(s) s.image_count=G.compImages.length;
   toast('Deleted '+gone.length+' photo'+(gone.length!==1?'s':''),gone.length===ids.length?'success':'error'); renderMainContent();
 }
-async function csEditDelete(){ var id=_csEditId; if(!id) return; if(!confirm('Delete this photo?')) return;
+async function csEditDelete(){ var id=_csEditId; if(!id) return; if(!(await askConfirm({title:'Delete this photo?',body:'It will be removed from this trip. This can’t be undone.'}))) return;
   var r=await api('DELETE','/comp-shop-images/'+id);
   if(r){ var ord=G._csOrder||[], at=ord.indexOf(id); G.compImages=G.compImages.filter(function(i){return i.id!==id;}); G._csOrder=ord.filter(function(x){return x!==id;});
     var s=G.compShops.find(function(x){return x.id===G.activeCompShop.id;}); if(s) s.image_count=G.compImages.length; toast('Photo deleted');
@@ -6214,7 +6252,7 @@ function csEditCloseBg(e){ if(e.target===document.getElementById('cs-edit-overla
 
 // ── Delete ────────────────────────────────────────────────────────────────────
 async function csDeleteImage(imgId){
-  if(!confirm('Remove this image?')) return;
+  if(!(await askConfirm({title:'Delete this photo?',body:'It will be removed from this trip. This can’t be undone.'}))) return;
   var r = await api('DELETE', '/comp-shop-images/'+imgId);
   if(r){
     G.compImages = G.compImages.filter(function(i){return i.id!==imgId;});
@@ -6226,7 +6264,8 @@ async function csDeleteImage(imgId){
 }
 
 async function deleteCompShop(shopId){
-  if(!confirm('Delete this entire comp shop trip? This cannot be undone.')) return;
+  var _sh=(G.compShops||[]).find(function(x){ return x.id===shopId; })||G.activeCompShop||{};
+  if(!(await askConfirm({title:'Delete '+(_sh.name?'“'+_sh.name+'”':'this trip')+'?',body:'The whole trip and all of its photos will be deleted. This can’t be undone.',ok:'Delete trip'}))) return;
   var r = await api('DELETE', '/comp-shops/'+shopId);
   if(r){
     G.compShops = G.compShops.filter(function(s){return s.id!==shopId;});
@@ -6874,7 +6913,8 @@ window.closeEcomDetail=closeEcomDetail;
 window.setProdStage=setProdStage;
 
 async function deleteDev(devId){
-  if(!confirm('Delete this development? This cannot be undone.')) return;
+  var _dv=G.devs.find(function(x){ return x.id===devId; })||{}, _np=(_dv.products||[]).filter(function(p){ return p.description; }).length;
+  if(!(await askConfirm({title:'Delete '+(_dv.description?'“'+_dv.description+'”':'this development')+'?',body:'This deletes the development'+(_np?' and its '+_np+' style'+(_np!==1?'s':''):'')+', photos and comments for everyone. This can’t be undone.',ok:'Delete development'}))) return;
   await api('DELETE','/developments/'+devId);
   G.devs=G.devs.filter(function(d){return d.id!==devId;}); delete G.devComments[devId];
   closeDetail(); renderMainContent(); buildFilters();
@@ -7157,7 +7197,7 @@ window.openResetPin=openResetPin;
 
 // Revoke = permanently delete the profile (their developments and comments stay)
 async function adminRevoke(uid,name){
-  if(!confirm('Revoke and delete '+name+'\'s profile?\n\nThis permanently removes their account and can\'t be undone. They would need to sign up again. Developments and comments they made stay.')) return;
+  if(!(await askConfirm({title:'Remove '+name+'?',body:'Their account is deleted and they can no longer sign in. They would need to sign up again. Developments and comments they made stay.',ok:'Remove account'}))) return;
   var r=await api('DELETE','/admin/users/'+uid); if(r) toast(name+' removed','success'); else toast('Remove failed','error'); renderAdmin($('main-content'));
 }
 window.adminRevoke=adminRevoke; window.drawAdmin=drawAdmin;
@@ -7214,7 +7254,7 @@ function adminBrandChips(u){
 window.adminBrands=adminBrands;
 async function adminReject(uid){
   var u=(_adminUsers||[]).find(function(x){ return String(x.id)===String(uid); }), nm=u?u.name:'this person';
-  if(!confirm('Reject '+nm+'\'s request?\n\nTheir request is deleted completely. They can sign up again if needed.')) return;
+  if(!(await askConfirm({title:'Reject '+nm+'?',body:'Their request is deleted completely. They can sign up again if needed.',ok:'Reject request'}))) return;
   var r=await api('POST','/admin/reject/'+uid); if(r) toast('Request rejected and removed','success'); else toast('Reject failed','error'); renderAdmin($('main-content'));
 }
 
