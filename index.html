@@ -869,6 +869,15 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; disp
 /* Results (dropdown and phone sheet) */
 .gs-sec { font-size:0.64rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink4); padding:0.6rem 0.6rem 0.3rem; }
 .gs-sec span { color:#6366f1; margin-left:0.2rem; }
+.gs-sec-row { display:flex; align-items:center; justify-content:space-between; }
+.gs-sec-row .gs-sec-t { color:inherit; margin:0; }
+.gs-rclear { border:none; background:none; color:#6366f1; font-size:0.72rem; font-weight:700; cursor:pointer; padding:0.15rem 0.3rem; border-radius:6px; font-family:inherit; text-transform:none; letter-spacing:0; }
+.gs-rclear:hover { background:#eef2ff; }
+.gs-rrow { display:flex; align-items:center; gap:0.2rem; }
+.gs-rrow .gs-item { flex:1; min-width:0; }
+.gs-rrow .gs-item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gs-rm { flex-shrink:0; width:30px; height:30px; border:none; background:none; border-radius:8px; color:var(--ink4); cursor:pointer; font-size:0.7rem; }
+.gs-rm:hover { background:#fef2f2; color:#dc2626; }
 .gs-item { display:flex; align-items:center; gap:0.65rem; width:100%; background:none; border:none; border-radius:10px; padding:0.45rem 0.55rem; text-align:left; cursor:pointer; font:inherit; color:var(--ink); }
 .gs-item:hover, .gs-item.sel { background:#f5f6ff; }
 .gs-th { width:40px; height:40px; border-radius:9px; border:1px solid var(--line); background:white; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
@@ -1177,6 +1186,14 @@ body.pdfv-lock { overflow:hidden; }
 .msg-meta { font-size:0.65rem; color:var(--ink4); margin-top:0.2rem; display:flex; align-items:center; gap:0.4rem; }
 .msg-del { background:none; border:none; color:rgba(255,255,255,0.5); cursor:pointer; font-size:0.7rem; padding:0; }
 .msg-del:hover { color:white; }
+.msg-delchat { margin-left:auto; width:34px; height:34px; border:none; background:none; border-radius:10px; color:var(--ink4); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.msg-delchat:hover { background:#fef2f2; color:#dc2626; }
+.msg-delchat svg, .msg-row-del svg { width:17px; height:17px; }
+.grp-set + .msg-delchat { margin-left:0; }
+.msg-user-item { position:relative; }
+.msg-row-del { display:none; position:absolute; right:8px; top:50%; transform:translateY(-50%); width:32px; height:32px; border:1px solid var(--line); background:white; border-radius:9px; color:var(--ink3); cursor:pointer; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(15,23,42,0.08); }
+.msg-row-del:hover { color:#dc2626; border-color:#fecaca; background:#fef2f2; }
+@media (hover:hover) and (min-width:769px) { .msg-user-item:hover .msg-row-del { display:flex; } .msg-user-item:hover .msg-user-time, .msg-user-item:hover .msg-unread-dot { visibility:hidden; } }
 /* Message reactions + replies */
 .msg-bubble-wrap { position:relative; }
 .msg-bubble-wrap.flash .msg-bubble { animation:msgflash 1.2s ease; }
@@ -2253,7 +2270,7 @@ window.doRegister = async function doRegister(){
   try{ localStorage.setItem('t_last',JSON.stringify({name:G.user.name,pinLen:pin.length})); }catch(e){}
   await loadData(); startApp();
 };
-function _npReset(){ _npSeen=null; _dmPending=[]; clearInterval(_npFast); var st=$('np-stack'); if(st) st.remove(); }
+function _npReset(){ _npSeen=null; _dmPending=[]; G_cleared={}; clearInterval(_npFast); var st=$('np-stack'); if(st) st.remove(); }
 function doLogout(){
   stopPolling(); _npReset();
   G.activeBrand=null; try{ sessionStorage.removeItem('t_brand'); sessionStorage.removeItem('t_user'); }catch(e){}
@@ -2363,7 +2380,8 @@ function gsResultsHtml(q){
   var res=gsRun(q);
   if(!res){
     var rc=gsRecent(); if(!rc.length) return '<div class="gs-hint">Search every style across your brands, e.g. <b>skull</b>, a Pantone like <b>19-3911</b>, a season like <b>AW27</b> or a designer’s name.</div>';
-    return '<div class="gs-sec">Recent searches</div>'+rc.map(function(x){ return '<button class="gs-item gs-recent" data-act="q" data-q="'+msgEsc(x)+'">'+GS_IC+'<span>'+msgEsc(x)+'</span></button>'; }).join('');
+    return '<div class="gs-sec gs-sec-row"><span class="gs-sec-t">Recent searches</span><button class="gs-rclear" data-rclear="1">Clear</button></div>'
+      +rc.map(function(x){ return '<div class="gs-rrow"><button class="gs-item gs-recent" data-act="q" data-q="'+msgEsc(x)+'">'+GS_IC+'<span>'+msgEsc(x)+'</span></button><button class="gs-rm" data-rm="'+msgEsc(x)+'" title="Remove from recent searches" aria-label="Remove “'+msgEsc(x)+'” from recent searches">&#10005;</button></div>'; }).join('');
   }
   var t=res.t, h='';
   if(res.styles.length){
@@ -2390,10 +2408,16 @@ function gsResultsHtml(q){
   if(res.styles.length) h+='<button class="gs-item gs-all" data-act="all">See all '+res.styles.length+' style'+(res.styles.length!==1?'s':'')+' for “'+msgEsc(q)+'”<span>&#8629;</span></button>';
   return h;
 }
+function gsForget(q){ try{ localStorage.setItem('t_recent_q',JSON.stringify(q==null?[]:gsRecent().filter(function(x){ return x!==q; }))); }catch(e){} }
 function gsWire(box,inp,after){
   box.querySelectorAll('.gs-item').forEach(function(el){
     el.onmousedown=function(e){ e.preventDefault(); };
     el.onclick=function(){ gsAct(el,inp.value,after); };
+  });
+  // ✕ on a recent search, or Clear all; keeps the box open and focused
+  box.querySelectorAll('[data-rm],[data-rclear]').forEach(function(el){
+    el.onmousedown=function(e){ e.preventDefault(); };
+    el.onclick=function(e){ e.stopPropagation(); gsForget(el.dataset.rclear?null:el.dataset.rm); box.innerHTML=gsResultsHtml(inp.value); gsWire(box,inp,after); };
   });
 }
 function gsAct(el,q,after){
@@ -5499,7 +5523,7 @@ async function loadDirectMessages(){
   var r = await api('GET', '/direct-messages');
   if(r&&r.messages){
     var sig=function(){ return G_msgs.length+'/'+G_groups.map(function(g){ return g.id+g.name+g.members.length; }).join(',')+'/'+dmRxSig(); };
-    var beforeSig=sig(), rxBefore=dmMyRxMap(); G_msgs=r.messages.concat(_dmPending); dmRxNotify(rxBefore); if(r.groups) G_groups=r.groups; updateMsgBadge(); npCheck();
+    var beforeSig=sig(), rxBefore=dmMyRxMap(); G_msgs=dmDropCleared(r.messages).concat(_dmPending); dmRxNotify(rxBefore); if(r.groups) G_groups=r.groups; updateMsgBadge(); npCheck();
     // Messages window open: show new arrivals without losing what you're typing
     var ov=$('msg-overlay');
     if(ov&&ov.classList.contains('open')&&sig()!==beforeSig){
@@ -5688,6 +5712,29 @@ function openMessages(){
 function closeMessages(){ $('msg-overlay').classList.remove('open'); }
 function closeMsgIfBg(e){ if(e.target===$('msg-overlay')) closeMessages(); }
 function msgBack(){ msgShowThread(false); renderMsgSidebar(); }
+// ── Delete a chat from YOUR Messages only (WhatsApp-style). The other person keeps theirs;
+// if they message again the chat comes back with just the new messages.
+var MSG_TRASH_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+var G_cleared={}; // key -> time, so a refresh already in flight can't bring the chat back
+function dmKeyOf(m){ return m.group_id?'g:'+m.group_id:String(m.from_user_id===G.user.id?m.to_user_id:m.from_user_id); }
+function dmDropCleared(list){ return list.filter(function(m){ var c=G_cleared[dmKeyOf(m)]; return !c||new Date(m.created_at).getTime()>c; }); }
+async function deleteChat(key){
+  key=String(key); var c=msgConvos().find(function(x){ return String(x.id)===key; });
+  var name=c?c.name:'this chat', grp=key.indexOf('g:')===0, first=String(name).split(' ')[0];
+  if(!(await askConfirm({title:'Delete chat with '+name+'?',body:'This clears the chat from your Messages only'+(grp?'. Everyone else in the group keeps it, and you stay in the group (use Leave group to leave).':' — '+first+' keeps their copy.')+' If '+(grp?'someone posts':first+' messages you')+' again, the chat comes back with just the new messages.',ok:'Delete chat',danger:true}))) return;
+  var r=await api('POST','/direct-messages/clear',{key:key});
+  if(!r){ toast('Couldn’t delete the chat — try again','error'); return; }
+  G_cleared[key]=Date.now();
+  G_msgs=dmDropCleared(G_msgs);
+  if(grp){ var g=grpById(key.slice(2)); if(g){ g.clearedAt=new Date().toISOString(); g.lastReadAt=g.clearedAt; } }
+  if(G_reply&&G_reply.key===key) G_reply=null;
+  if(G_activeConvo&&String(G_activeConvo.id)===key){
+    G_activeConvo=null; msgShowThread(false);
+    $('msg-thread').innerHTML='<div class="msg-empty"><span class="msg-empty-ic">'+MSG_TRASH_IC+'</span><span>Chat deleted. Pick another, or tap the pencil to start one.</span></div>';
+  }
+  renderMsgSidebar(); updateMsgBadge(); toast('Chat deleted','success');
+}
+window.deleteChat=deleteChat;
 
 function msgConvos(){
   var u=G.user, convos={};
@@ -5701,6 +5748,7 @@ function msgConvos(){
   });
   G_groups.forEach(function(g){
     var ms=G_msgs.filter(function(m){ return m.group_id===g.id; });
+    if(!ms.length&&g.clearedAt) return; // you deleted this chat; it comes back when someone posts
     convos['g:'+g.id]={id:'g:'+g.id,name:grpName(g),group:g,messages:ms.length?ms:[{id:'_new',message:'Group created by '+(g.createdByName===u.name?'you':g.createdByName),created_at:g.createdAt,from_user_id:null}],unread:grpUnread(g)};
   });
   return Object.values(convos).map(function(c){
@@ -5721,7 +5769,9 @@ function renderMsgSidebar(){
     item.innerHTML=(c.group?grpAvatar():'<div class="msg-user-avatar" style="background:'+adminColour(c.name||'?')+';color:white;">'+initials(c.name)+'</div>')+
       '<div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:0.4rem;align-items:baseline;"><div class="msg-user-name">'+msgEsc(c.name)+'</div><span class="msg-user-time">'+msgWhen(c.last.created_at)+'</span></div>'+
       '<div style="display:flex;align-items:center;gap:0.4rem;"><div class="msg-user-preview" style="flex:1;">'+msgEsc(who)+msgEsc(msgPreviewText(c.last.message||''))+'</div>'+
-      (c.unread>0?'<div class="msg-unread-dot"></div>':'')+'</div></div>';
+      (c.unread>0?'<div class="msg-unread-dot"></div>':'')+'</div></div>'+
+      '<button class="msg-row-del" title="Delete chat" aria-label="Delete chat with '+msgEsc(c.name)+'">'+MSG_TRASH_IC+'</button>';
+    item.querySelector('.msg-row-del').onclick=function(e){ e.stopPropagation(); deleteChat(c.id); };
     item.onclick=function(){ openConvo(c.id,c.name); };
     list.appendChild(item);
   });
@@ -5753,6 +5803,8 @@ function renderConvo(userId, userName){
   var head=document.createElement('div'); head.className='msg-thread-head';
   head.innerHTML=grp?'<button class="msg-back" onclick="msgBack()">&#8249; Back</button>'+grpAvatar('sm')+'<div class="grp-head-t"><span>'+msgEsc(userName)+'</span><small>'+msgEsc(grpMembersLine(grp))+'</small></div><button class="grp-set" onclick="grpSettings(\''+gid+'\')" title="Group settings" aria-label="Group settings">&#8943;</button>'
     :'<button class="msg-back" onclick="msgBack()">&#8249; Back</button><div class="msg-user-avatar" style="background:'+adminColour(userName||'?')+';color:white;">'+initials(userName)+'</div><span>'+msgEsc(userName)+'</span>';
+  if(String(userId).indexOf('g:')===0||G_msgs.some(function(m){ return !m.group_id&&(m.from_user_id===userId||m.to_user_id===userId); }))
+    head.insertAdjacentHTML('beforeend','<button class="msg-delchat" onclick="deleteChat(\''+String(userId).replace(/'/g,'')+'\')" title="Delete chat" aria-label="Delete chat">'+MSG_TRASH_IC+'</button>');
   thread.appendChild(head);
   var msgs=document.createElement('div'); msgs.className='msg-thread-messages'; thread.appendChild(msgs);
   var convoMsgs=G_msgs.filter(function(m){
