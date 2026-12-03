@@ -425,7 +425,9 @@ input, select, textarea { font-family: inherit; }
 .detail-products { display: flex; flex-direction: column; gap: 0.6rem; }
 .detail-product-row { display: flex; gap: 0.75rem; align-items: center; background: var(--line2); border-radius: 10px; padding: 0.75rem; }
 .detail-product-img { width: 44px; height: 44px; border-radius: 7px; object-fit: cover; flex-shrink: 0; background: var(--line); }
-.detail-product-img-ph { width: 44px; height: 44px; border-radius: 7px; background: var(--line); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.detail-product-img-ph { width: 44px; height: 44px; border-radius: 9px; background: #f3f4f6; color:#c4c8d0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.img-ph { width:46%; height:46%; max-width:56px; max-height:56px; color:#c4c8d0; }
+.detail-product-img-ph .img-ph { width:24px; height:24px; }
 .detail-product-name { font-size: 0.875rem; font-weight: 600; }
 .detail-product-sub { font-size: 0.72rem; color: var(--ink3); }
 .detail-product-price { margin-left: auto; font-size: 0.85rem; font-weight: 700; color: #6366f1; flex-shrink: 0; }
@@ -851,7 +853,15 @@ body.pdfv-lock { overflow:hidden; }
 .msg-overlay.open { display:flex; align-items:stretch; justify-content:flex-end; }
 .msg-panel { width:min(700px,100vw); background:white; display:flex; flex-direction:column; animation:slideIn 0.25s ease; }
 .msg-panel-head { padding:1.25rem 1.5rem; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
-.msg-panel-title { font-size:1rem; font-weight:800; }
+.msg-panel-title { font-size:1.15rem; font-weight:800; }
+.msg-head-acts { display:flex; align-items:center; gap:0.5rem; }
+.msg-compose { width:36px; height:36px; border-radius:50%; border:none; background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(79,70,229,0.3); }
+.msg-compose svg { width:17px; height:17px; }
+.msg-search-wrap { position:relative; }
+.msg-search-wrap svg { position:absolute; left:0.7rem; top:50%; transform:translateY(-50%); width:15px; height:15px; color:var(--ink4); pointer-events:none; }
+.msg-search-wrap .msg-search { padding-left:2.1rem; }
+.msg-empty-ic { width:52px; height:52px; border-radius:50%; background:#eef2ff; color:#6366f1; display:flex; align-items:center; justify-content:center; }
+.msg-empty-ic svg { width:24px; height:24px; }
 .msg-body { display:flex; flex:1; min-height:0; overflow:hidden; }
 .msg-sidebar { width:220px; flex-shrink:0; border-right:1px solid var(--line); display:flex; flex-direction:column; overflow-y:auto; }
 .msg-user-item { padding:0.85rem 1rem; cursor:pointer; border-bottom:1px solid var(--line2); transition:background 0.15s; display:flex; align-items:center; gap:0.75rem; }
@@ -1474,13 +1484,18 @@ body.read-only .style-send { display:inline-flex; }
 .dsg-people { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:0.9rem; margin-top:0.4rem; }
 .dsg-person { background:white; border:1px solid var(--line); border-radius:14px; overflow:hidden; cursor:pointer; transition:all 0.15s; }
 .dsg-person:hover { border-color:#6366f1; box-shadow:var(--shadow-lg); transform:translateY(-2px); }
-.dsg-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; height:96px; background:var(--line2); }
-.dsg-strip div { overflow:hidden; background:var(--line2); }
-.dsg-strip img { width:100%; height:100%; object-fit:cover; display:block; }
+.dsg-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; height:104px; background:var(--line2); border-bottom:1px solid var(--line2); }
+.dsg-strip.n1 { grid-template-columns:1fr; } .dsg-strip.n2 { grid-template-columns:1fr 1fr; } .dsg-strip.n3 { grid-template-columns:repeat(3,1fr); }
+.dsg-strip div { overflow:hidden; background:white; }
+.dsg-strip img { width:100%; height:100%; object-fit:contain; display:block; padding:6px; box-sizing:border-box; }
+.dsg-strip.empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.3rem; background:linear-gradient(135deg, color-mix(in srgb, var(--c) 14%, white), color-mix(in srgb, var(--c) 6%, white)); }
+.dsg-strip.empty span { font-size:1.6rem; font-weight:800; color:var(--c); letter-spacing:0.02em; }
+.dsg-strip.empty em { font-style:normal; font-size:0.7rem; color:var(--ink4); }
 .dsg-person-body { display:flex; align-items:center; gap:0.7rem; padding:0.75rem 0.9rem; }
 .dsg-av { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#6366f1,#a855f7); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.85rem; flex-shrink:0; }
 .dsg-av.lg { width:48px; height:48px; font-size:1rem; }
-.dsg-all-av { background:#eef2ff; font-size:1.3rem; }
+.dsg-all-av { background:#eef2ff !important; color:#4f46e5; }
+.dsg-all-av svg { width:22px; height:22px; }
 .dsg-name { font-weight:800; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .dsg-you { font-size:0.62rem; font-weight:800; background:#eef2ff; color:#4f46e5; padding:0.1rem 0.4rem; border-radius:999px; vertical-align:middle; }
 .dsg-meta { font-size:0.75rem; color:var(--ink3); }
@@ -1512,7 +1527,9 @@ body.read-only .style-send { display:inline-flex; }
 .dsg-tile-meta { font-size:0.7rem; color:var(--ink3); margin:0.1rem 0 0.35rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .dsg-stage { display:inline-block; font-size:0.62rem; font-weight:700; padding:0.15rem 0.5rem; border-radius:999px; }
 .dsg-by { display:inline-flex; align-items:center; gap:0.35rem; background:none; border:none; padding:0; margin:0.1rem 0 0.15rem; font:inherit; font-size:0.72rem; font-weight:600; color:#4f46e5; cursor:pointer; }
-.dsg-mini { width:18px; height:18px; border-radius:50%; background:#eef2ff; color:#4f46e5; font-size:0.55rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+.dsg-mini { width:18px; height:18px; border-radius:50%; background:#eef2ff; color:white; font-size:0.55rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.dsg-mini.add { background:#eef2ff; color:#4f46e5; font-size:0.8rem; }
+.dsg-by { text-align:left; line-height:1.3; }
 @media (max-width: 768px) {
   .dsg-wrap { padding:0.9rem 0.8rem 6rem; }
   .dsg-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -1758,19 +1775,21 @@ body.read-only .style-send { display:inline-flex; }
 <div class="msg-overlay" id="msg-overlay" onclick="closeMsgIfBg(event)">
   <div class="msg-panel" id="msg-panel">
     <div class="msg-panel-head">
-      <div class="msg-panel-title">&#128172; Messages</div>
-      <button class="detail-close" onclick="closeMessages()">&#10005;</button>
+      <div class="msg-panel-title">Messages</div>
+      <div class="msg-head-acts">
+        <button class="msg-compose" onclick="newMessage()" title="New message" aria-label="New message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+        <button class="detail-close" onclick="closeMessages()" aria-label="Close">&#10005;</button>
+      </div>
     </div>
     <div class="msg-body">
       <div class="msg-sidebar" id="msg-sidebar">
         <div class="msg-side-top">
-          <button class="msg-new-btn" onclick="newMessage()">&#9998; New message</button>
-          <input class="msg-search" id="msg-search" placeholder="Search chats" oninput="renderMsgSidebar()">
+          <div class="msg-search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="msg-search" id="msg-search" placeholder="Search chats" oninput="renderMsgSidebar()"></div>
         </div>
         <div id="msg-user-list"></div>
       </div>
       <div class="msg-thread" id="msg-thread">
-        <div class="msg-empty"><span style="font-size:2rem;">&#128172;</span><span>Select a conversation</span></div>
+        <div class="msg-empty"><span class="msg-empty-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg></span><span>Pick a chat, or tap the pencil to start one</span></div>
       </div>
     </div>
   </div>
@@ -1871,6 +1890,7 @@ async function api(method, path, body){
   } catch(e) { console.warn(method, path, e.message); return null; }
 }
 // Images arrive as links (<api>/blob/<id>); ?w= asks for a small thumbnail
+var IMG_PH='<svg class="img-ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.5L6 6 3.5 7.8l1.7 3.2 1.8-.9V19.5h10V10.1l1.8.9 1.7-3.2L18 6l-2.5-1.5c-.6 1.3-2 2.2-3.5 2.2s-2.9-.9-3.5-2.2z"/></svg>';
 function imgThumb(u,w){ return (typeof u==='string'&&u.indexOf('/blob/')>-1)?u.split('?')[0]+'?w='+(w||480)+'&v=2':u; } // v=2: thumbnails on white
 function isImgSrc(u){ return typeof u==='string'&&(u.indexOf('data:')===0||u.indexOf('/blob/')>-1); }
 function stageClass(s){ return 'stage-'+(s||'development'); }
@@ -2411,6 +2431,11 @@ function myDesignerKey(){ return G.user? G.user.id : ''; }
 function isMine(s){ return G.user && (s.who.id===G.user.id || (!s.who.id && s.who.name.toLowerCase()===G.user.name.toLowerCase())); }
 
 G.dsg={who:null, f:{season:'',brand:'',stage:'',dept:''}, q:'', group:'all'};
+// Card banner: up to 4 designs side by side; with none, a soft banner in the designer's colour
+function dsgStrip(imgs,name){
+  if(!imgs.length) return '<div class="dsg-strip empty" style="--c:'+(name?adminColour(name):'#6366f1')+';"><span>'+(name?msgEsc(initials(name)):IMG_PH)+'</span><em>No designs with photos yet</em></div>';
+  return '<div class="dsg-strip n'+imgs.length+'">'+imgs.map(function(u){ return '<div><img src="'+imgThumb(u,320)+'" loading="lazy" alt=""></div>'; }).join('')+'</div>';
+}
 function renderDesigners(mc){
   if(G.dsg.who) return renderDesignerCollection(mc);
   var styles=allDesignerStyles(), by={};
@@ -2423,11 +2448,13 @@ function renderDesigners(mc){
   people.forEach(function(g){
     var mine=isMine(g.list[0]), imgs=g.list.filter(function(s){return isImgSrc(s.p.image);}).slice(0,4);
     h+='<div class="dsg-person" data-k="'+msgEsc(dsgKey(g.who))+'">'
-      +'<div class="dsg-strip">'+[0,1,2,3].map(function(i){ return '<div>'+(imgs[i]?'<img src="'+imgThumb(imgs[i].p.image,320)+'" loading="lazy">':'')+'</div>'; }).join('')+'</div>'
-      +'<div class="dsg-person-body"><div class="dsg-av">'+initials(g.who.name)+'</div><div style="min-width:0;"><div class="dsg-name">'+msgEsc(g.who.name)+(mine?' <span class="dsg-you">You</span>':'')+'</div>'
+      +dsgStrip(imgs.map(function(x){ return x.p.image; }), g.who.name)
+      +'<div class="dsg-person-body"><div class="dsg-av" style="background:'+adminColour(g.who.name)+';">'+initials(g.who.name)+'</div><div style="min-width:0;"><div class="dsg-name">'+msgEsc(g.who.name)+(mine?' <span class="dsg-you">You</span>':'')+'</div>'
       +'<div class="dsg-meta">'+g.list.length+' style'+(g.list.length!==1?'s':'')+'</div></div><span class="dsg-go">&#8250;</span></div></div>';
   });
-  h+='<div class="dsg-person dsg-all" data-k="__all"><div class="dsg-all-ic">&#128087;</div><div class="dsg-person-body"><div style="min-width:0;"><div class="dsg-name">All designers</div><div class="dsg-meta">'+styles.length+' styles in one place</div></div><span class="dsg-go">&#8250;</span></div></div>';
+  var mixed=[]; people.forEach(function(g){ var im=g.list.find(function(x){ return isImgSrc(x.p.image); }); if(im&&mixed.length<4) mixed.push(im.p.image); });
+  styles.forEach(function(x){ if(mixed.length<4&&isImgSrc(x.p.image)&&mixed.indexOf(x.p.image)<0) mixed.push(x.p.image); });
+  h+='<div class="dsg-person dsg-all" data-k="__all">'+dsgStrip(mixed,'')+'<div class="dsg-person-body"><div class="dsg-av dsg-all-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.2 5 2.2 5 5.3"/></svg></div><div style="min-width:0;"><div class="dsg-name">All designers</div><div class="dsg-meta">'+styles.length+' styles in one place</div></div><span class="dsg-go">&#8250;</span></div></div>';
   h+='</div></div>';
   mc.innerHTML=h;
   mc.querySelectorAll('.dsg-person').forEach(function(el){ el.onclick=function(){ G.dsg.who=el.dataset.k; G.dsg.f={season:'',brand:'',stage:'',dept:''}; G.dsg.q=''; renderMainContent(); window.scrollTo(0,0); }; });
@@ -2451,7 +2478,7 @@ function renderDesignerCollection(mc){
   var seasons=uniq('season').sort(seasonSortDesc), brands=uniq('brand').sort(), depts=uniq('dept').sort(), stages=STAGES.filter(function(st){ return base.some(function(s){return s.stage===st;}); });
   var title=isAll?'All designers':(mine?'Your designs':msgEsc(who.name.split(' ')[0])+'’s designs');
   var h='<div class="dsg-wrap"><div class="dsg-head"><button class="cs-back" onclick="G.dsg.who=null;renderMainContent()" title="All designers">&#8249;</button>'
-    +(isAll?'<div class="dsg-av dsg-all-av">&#128087;</div>':'<div class="dsg-av lg">'+initials(who.name)+'</div>')
+    +(isAll?'<div class="dsg-av lg dsg-all-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.2 5 2.2 5 5.3"/></svg></div>':'<div class="dsg-av lg" style="background:'+adminColour(who.name)+';">'+initials(who.name)+'</div>')
     +'<div style="min-width:0;flex:1;"><h2 class="csl-title" style="font-size:1.2rem;">'+title+'</h2><div class="csl-sub">'+(isAll?'Everyone’s styles, newest first':msgEsc(who.name))+'</div></div>'
     +(show.length?'<button class="btn btn-ghost btn-sm" onclick="dsgPdf()">&#128196; PDF</button>':'')+'</div>';
   if(mine){
@@ -2483,7 +2510,7 @@ function renderDesignerCollection(mc){
     if(g[0]) h+='<div class="csl-group">'+msgEsc(g[0])+' <span>'+g[1].length+'</span></div>';
     h+='<div class="dsg-grid">'+g[1].map(function(s){
       return '<div class="dsg-tile" data-dev="'+s.d.id+'">'
-        +'<div class="dsg-img">'+(isImgSrc(s.p.image)?'<img src="'+imgThumb(s.p.image,480)+'" loading="lazy">':'<span>&#128247;</span>')
+        +'<div class="dsg-img">'+(isImgSrc(s.p.image)?'<img src="'+imgThumb(s.p.image,480)+'" loading="lazy">':IMG_PH)
         +(isAll?'<span class="dsg-badge" title="'+msgEsc(s.who.name)+'">'+initials(s.who.name)+'</span>':'')+'</div>'
         +'<div class="dsg-tile-body"><div class="dsg-tile-name">'+msgEsc(s.p.description)+'</div>'
         +'<div class="dsg-tile-meta">'+[s.season,s.brand].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div>'
@@ -2812,12 +2839,12 @@ function openDetail(devId){
       +'<span class="save-state" id="pss-'+pIdx+'"></span></div>';
     // Image
     if(p.image) prodHtml+='<img class="detail-product-img" src="'+imgThumb(p.image,160)+'" loading="lazy" onclick="openImgModal('+Math.max(0,allImgs.indexOf(p.image))+',\''+devId+'\')" style="cursor:zoom-in;">';
-    else prodHtml+='<div class="detail-product-img-ph">&#128247;</div>';
+    else prodHtml+='<div class="detail-product-img-ph">'+IMG_PH+'</div>';
     // Name + sub
     prodHtml+='<div style="flex:1;">';
     prodHtml+='<div class="detail-product-name">'+(p.description||'')+'</div>';
     var _who=designerOf(p,d);
-    prodHtml+='<button class="dsg-by" onclick="pickDesigner(\''+d.id+'\','+pIdx+')" title="Change designer">'+(_who?'<span class="dsg-mini">'+initials(_who.name)+'</span>Designed by '+msgEsc(_who.name):'+ Add designer')+'</button>';
+    prodHtml+='<button class="dsg-by" onclick="pickDesigner(\''+d.id+'\','+pIdx+')" title="Change designer">'+(_who?'<span class="dsg-mini" style="background:'+adminColour(_who.name)+';">'+initials(_who.name)+'</span><span>by '+msgEsc(_who.name)+'</span>':'<span class="dsg-mini add">+</span><span>Add designer</span>')+'</button>';
     prodHtml+='<div class="detail-product-sub">'+[p.seasonCode, p.department].filter(Boolean).join(' &bull; ')+'</div>'+(p.pantone?'<div class="pt-tag">'+msgEsc(p.pantone)+'</div>':'');
     prodHtml+='</div>';
     prodHtml+='</div>';
@@ -4203,7 +4230,7 @@ function shareCardHtml(devId){
   if(!d) return '<div class="share-card na"><div class="share-img">&#128274;</div><div class="share-body"><div class="share-name">Development</div><div class="share-meta">You don’t have access to this one</div></div></div>';
   var prods=(d.products||[]).filter(function(p){return p&&p.description;});
   var img=(prods.find(function(p){return isImgSrc(p.image);})||{}).image||((d.files||[]).find(function(f){return f.isImage&&f.dataUrl;})||{}).dataUrl;
-  return '<div class="share-card" onclick="shareOpen(\''+devId+'\')"><div class="share-img">'+(img?'<img src="'+imgThumb(img,320)+'">':'&#128247;')+'</div>'
+  return '<div class="share-card" onclick="shareOpen(\''+devId+'\')"><div class="share-img">'+(img?'<img src="'+imgThumb(img,320)+'">':IMG_PH)+'</div>'
     +'<div class="share-body"><div class="share-name">'+msgEsc(d.description)+'</div><div class="share-meta">'+[canonBrand(d.brand),prods.length+' style'+(prods.length!==1?'s':'')].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div><div class="share-open">Open development &#8250;</div></div></div>';
 }
 function stylesCardHtml(refs, msgId){
@@ -4213,7 +4240,7 @@ function stylesCardHtml(refs, msgId){
     if(r.na) return '<div class="share-card na"><div class="share-img">&#128274;</div><div class="share-body"><div class="share-name">'+msgEsc(r.name||'Style')+'</div><div class="share-meta">You don’t have access to this one</div></div></div>';
     if(r.gone) return '<div class="share-card na"><div class="share-img">&#128465;</div><div class="share-body"><div class="share-name">'+msgEsc(r.name||'Style')+'</div><div class="share-meta">This style was removed</div></div></div>';
     var st=normStage(r.p.stage), img=styleImg(r);
-    return '<div class="share-card style" onclick="shareOpenStyle(\''+r.d.id+'\','+r.i+')"><div class="share-img lg">'+(img?'<img src="'+imgThumb(img,480)+'">':'&#128247;')+'</div>'
+    return '<div class="share-card style" onclick="shareOpenStyle(\''+r.d.id+'\','+r.i+')"><div class="share-img lg">'+(img?'<img src="'+imgThumb(img,480)+'">':IMG_PH)+'</div>'
       +'<div class="share-body"><div class="share-name">'+msgEsc(r.p.description)+'</div>'
       +'<div class="share-meta">'+[r.p.seasonCode||r.d.seasonCode, canonBrand(r.d.brand)].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div>'
       +'<span class="dsg-stage '+stageClass(st)+'">'+STAGE_LABELS[st]+'</span>'
@@ -4238,7 +4265,7 @@ function shareOpenMany(msgId){
     +rs.map(function(r){
       if(!r.p) return '<div class="share-tile na"><div class="st-img">'+(r.na?'&#128274;':'&#128465;')+'</div><div class="st-name">'+msgEsc(r.name||'Style')+'</div><div class="st-meta">'+(r.na?'No access':'Removed')+'</div></div>';
       var st=normStage(r.p.stage), img=styleImg(r);
-      return '<div class="share-tile" data-dev="'+r.d.id+'" data-i="'+r.i+'"><div class="st-img">'+(img?'<img src="'+imgThumb(img,320)+'">':'&#128247;')+'</div><div class="st-name">'+msgEsc(r.p.description)+'</div><div class="st-meta">'+msgEsc(r.d.description)+'</div><span class="dsg-stage '+stageClass(st)+'">'+STAGE_LABELS[st]+'</span></div>';
+      return '<div class="share-tile" data-dev="'+r.d.id+'" data-i="'+r.i+'"><div class="st-img">'+(img?'<img src="'+imgThumb(img,320)+'">':IMG_PH)+'</div><div class="st-name">'+msgEsc(r.p.description)+'</div><div class="st-meta">'+msgEsc(r.d.description)+'</div><span class="dsg-stage '+stageClass(st)+'">'+STAGE_LABELS[st]+'</span></div>';
     }).join('')+'</div><div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Close</button></div>');
   bg.querySelectorAll('.share-tile[data-dev]').forEach(function(t){ t.onclick=function(){ shareOpenStyle(t.dataset.dev,+t.dataset.i); }; });
 }
@@ -4250,7 +4277,7 @@ function shareDev(devId){
   var sel=idxs.slice();
   var bg=csSheet('<h3>Which styles?</h3><p class="sub">'+msgEsc(d.description)+'</p>'
     +'<div class="share-pick-top"><button class="lg-link" id="sp-all">Select all</button><button class="lg-link" id="sp-none">None</button><span id="sp-count"></span></div>'
-    +'<div class="share-grid pick">'+idxs.map(function(i){ var p=d.products[i]; return '<div class="share-tile" data-i="'+i+'"><span class="pick-tick">&#10003;</span><div class="st-img">'+(isImgSrc(p.image)?'<img src="'+imgThumb(p.image,320)+'">':'&#128247;')+'</div><div class="st-name">'+msgEsc(p.description)+'</div></div>'; }).join('')+'</div>'
+    +'<div class="share-grid pick">'+idxs.map(function(i){ var p=d.products[i]; return '<div class="share-tile" data-i="'+i+'"><span class="pick-tick">&#10003;</span><div class="st-img">'+(isImgSrc(p.image)?'<img src="'+imgThumb(p.image,320)+'">':IMG_PH)+'</div><div class="st-name">'+msgEsc(p.description)+'</div></div>'; }).join('')+'</div>'
     +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="sp-next">Next &#8594;</button></div>');
   function draw(){ bg.querySelectorAll('.share-tile').forEach(function(t){ t.classList.toggle('on', sel.indexOf(+t.dataset.i)>=0); }); bg.querySelector('#sp-count').textContent=sel.length+' selected'; bg.querySelector('#sp-next').disabled=!sel.length; }
   bg.querySelectorAll('.share-tile').forEach(function(t){ t.onclick=function(){ var i=+t.dataset.i, k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else sel.push(i); draw(); }; });
@@ -4272,7 +4299,7 @@ async function shareStyles(refStrs){
   var to=bg.querySelector('#sh-to'), list=bg.querySelector('#sh-people'), send=bg.querySelector('#sh-send'), th=bg.querySelector('#sh-thumbs');
   function drawThumbs(){
     th.innerHTML=refs.map(function(s,k){ var a=s.split('~'), rs=resolveStyle({devId:a[0],idx:+a[1],name:decodeURIComponent(a[2]||'')}), img=styleImg(rs);
-      return '<div class="sh-th" title="'+msgEsc(rs.p?rs.p.description:'')+'">'+(img?'<img src="'+imgThumb(img,160)+'">':'<span>&#128247;</span>')+'<div class="sh-th-n">'+msgEsc(rs.p?rs.p.description:'')+'</div>'+(refs.length>1?'<button data-k="'+k+'" aria-label="Remove">&#10005;</button>':'')+'</div>'; }).join('');
+      return '<div class="sh-th" title="'+msgEsc(rs.p?rs.p.description:'')+'">'+(img?'<img src="'+imgThumb(img,160)+'">':IMG_PH)+'<div class="sh-th-n">'+msgEsc(rs.p?rs.p.description:'')+'</div>'+(refs.length>1?'<button data-k="'+k+'" aria-label="Remove">&#10005;</button>':'')+'</div>'; }).join('');
     th.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick=function(){ refs.splice(+b.dataset.k,1); bg.querySelector('h3').textContent='Send '+(refs.length===1?'this style':refs.length+' styles'); drawThumbs(); }; });
   }
   function draw(){
@@ -4305,7 +4332,7 @@ function openMessages(){
   renderMsgSidebar();
   // Desktop re-opens the last chat; phones start on the chat list
   if(G_activeConvo && window.innerWidth>768) openConvo(G_activeConvo.id, G_activeConvo.name);
-  else { msgShowThread(false); if(!G_activeConvo) $('msg-thread').innerHTML='<div class="msg-empty"><span style="font-size:2rem;">&#128172;</span><span>Select a conversation</span></div>'; }
+  else { msgShowThread(false); if(!G_activeConvo) $('msg-thread').innerHTML='<div class="msg-empty"><span class="msg-empty-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg></span><span>Pick a chat, or tap the pencil to start one</span></div>'; }
 }
 function closeMessages(){ $('msg-overlay').classList.remove('open'); }
 function closeMsgIfBg(e){ if(e.target===$('msg-overlay')) closeMessages(); }
@@ -4334,7 +4361,7 @@ function renderMsgSidebar(){
   cs.forEach(function(c){
     var item=document.createElement('div');
     item.className='msg-user-item'+(G_activeConvo&&G_activeConvo.id===c.id?' active':'')+(c.unread?' unread':'');
-    item.innerHTML='<div class="msg-user-avatar">'+initials(c.name)+'</div>'+
+    item.innerHTML='<div class="msg-user-avatar" style="background:'+adminColour(c.name||'?')+';color:white;">'+initials(c.name)+'</div>'+
       '<div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:0.4rem;align-items:baseline;"><div class="msg-user-name">'+msgEsc(c.name)+'</div><span class="msg-user-time">'+msgWhen(c.last.created_at)+'</span></div>'+
       '<div style="display:flex;align-items:center;gap:0.4rem;"><div class="msg-user-preview" style="flex:1;">'+(c.last.from_user_id===u.id?'You: ':'')+msgEsc(msgPreviewText(c.last.message||''))+'</div>'+
       (c.unread>0?'<div class="msg-unread-dot"></div>':'')+'</div></div>';
