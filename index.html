@@ -4297,7 +4297,6 @@ function exportRangePDF(){
   openPdf({filename:'Range-Plan-'+(brandName?brandName.replace(/[^a-z0-9]+/gi,'-')+'-':'')+new Date().toISOString().slice(0,10)+'.pdf',
     kind:'Range Plan', title:(brandName?brandName+' ':'')+'Range Plan', metaLine:today+'  ·  Prepared by '+G.user.name,
     stats:[{label:'Styles',value:String(real.length)},{label:'Developments',value:String(nDev)},{label:seasons.length===1?'Season':'Seasons',value:seasons.length===1?seasons[0]:String(seasons.length||'—')},{label:'Departments',value:String(depts.length||'—')}],
-    stageCounts:pdfStageCounts(real.map(function(s){ return s.stage||'development'; })),
     intro:filterSummary.length?'Filtered by: '+filterSummary.join('  ·  ').replace(/<[^>]+>/g,''):'',
     footer:(brandName?brandName+' ':'')+'Range Plan  ·  '+today, cols:4,
     groups:deptGroupKeys(grouped).map(function(cat,_i,_ks){
@@ -4306,7 +4305,7 @@ function exportRangePDF(){
         items:items.map(function(st){ var dev=st._dev, w=designerOf(st,dev);
           var im=isImgSrc(st.image)?st.image:((dev.files||[]).find(function(f){return f.isImage&&f.dataUrl;})||{}).dataUrl;
           return {img:im||null,name:st.description,sub:dev.description,meta:[st.seasonCode||dev.seasonCode,st.department].filter(Boolean).join('  ·  '),
-            stage:normStage(st.stage||'development'),designer:w?'By '+w.name:'',pantone:st.pantone||'',pack:packSize(st),pantones:packPans(st)};
+            designer:w?'By '+w.name:'',pantone:st.pantone||'',pack:packSize(st),pantones:packPans(st)}; // no stage tag on the range plan
         })};
     })});
 }
