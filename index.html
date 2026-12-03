@@ -4035,14 +4035,27 @@ window.supplierBrief=supplierBrief;
   // Fingerprint of the app's own code: the inline scripts, as written in the page
   function codeOf(doc){ return Array.prototype.map.call(doc.querySelectorAll('script:not([src])'),function(x){ return x.textContent; }).join('\n/*--*/\n'); }
   function fp(t){ var h=0; for(var i=0;i<t.length;i++){ h=((h<<5)-h+t.charCodeAt(i))|0; } return h+':'+t.length; }
+  // Idle tracking: an update can apply itself when nobody is mid-task
+  var lastAct=Date.now();
+  ['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){ addEventListener(ev,function(){ lastAct=Date.now(); },{passive:true,capture:true}); });
+  function safeToReload(){
+    var a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value) return false;
+    if(document.querySelector('.form-overlay.open, #detail-overlay.open, .msg-overlay.open, .pdfv, .cs-sheet-bg, .ask-bg, .nu-overlay, .gs-sheet.on, .np, #rx-pop, .bs-menu.on')) return false;
+    if(window.G&&(G.selectMode||(G.view==='compshop'&&G.activeCompShop))) return false;
+    var ce=document.getElementById('cs-edit-overlay'); if(ce&&(ce.classList.contains('open')||ce.classList.contains('on')||getComputedStyle(ce).display!=='none')) return false;
+    return true;
+  }
+  function apply(){ location.replace(location.pathname+'?u='+Date.now()); }
+  function tryAuto(returning){ if(!shown) return; if((returning||document.hidden||Date.now()-lastAct>120000)&&safeToReload()) apply(); }
   function fetchPage(){ return fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():null; }).catch(function(){ return null; }); }
-  function check(){
+  function check(returning){
     if(shown) return;
+    if(document.hidden&&base!==null) return;
     fetchPage().then(function(t){
       if(!t) return;
       var f=fp(codeOf(new DOMParser().parseFromString(t,'text/html')));
       if(base===null) base=window._appCodeFp;
-      if(base&&f!==base) showBar();
+      if(base&&f!==base){ showBar(); tryAuto(!!returning); }
     });
   }
   function showBar(){
@@ -4051,14 +4064,16 @@ window.supplierBrief=supplierBrief;
     b.id='update-bar';
     b.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#0c0f14;color:white;border-radius:999px;padding:0.55rem 0.6rem 0.55rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:0.82rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-width:calc(100vw - 20px);';
     b.innerHTML='<span>Tenderable has been updated</span><button style="background:#6366f1;color:white;border:none;border-radius:999px;padding:0.4rem 0.9rem;font:inherit;font-weight:700;cursor:pointer;">Update</button>';
-    b.querySelector('button').onclick=function(){ location.replace(location.pathname+'?u='+Date.now()); };
+    b.querySelector('button').onclick=apply;
     document.body.appendChild(b);
+    setInterval(function(){ tryAuto(false); },15000);
   }
   // Fingerprint the code we're running once the page has loaded, then check the published copy
   function start(){ window._appCodeFp=fp(codeOf(document)); check(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else setTimeout(start,0);
-  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') check(); });
-  setInterval(check, 5*60*1000);
+  // Coming back to the app is the best moment to pick up a new version
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ if(shown) tryAuto(true); else check(true); } });
+  setInterval(check, 60*1000);
   // Tidy the ?u= / ?v= marker off the address after an update
   if(/[?&]u=\d+/.test(location.search)) try{ history.replaceState(null,'',location.pathname); }catch(e){}
 })();
