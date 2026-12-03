@@ -893,6 +893,39 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; disp
 .rxw-n { flex:1; min-width:0; font-size:0.86rem; font-weight:700; display:flex; flex-direction:column; }
 .rxw-n small { font-size:0.7rem; font-weight:500; color:var(--ink4); }
 .rxw-e { font-size:1.3rem; }
+
+/* ── New message pop-ups ── */
+.np-stack { position:fixed; top:68px; right:18px; z-index:650; display:flex; flex-direction:column; gap:0.6rem; width:360px; max-width:calc(100vw - 16px); pointer-events:none; }
+.np { pointer-events:auto; position:relative; display:flex; gap:0.7rem; background:white; border:1px solid var(--line); border-radius:16px; box-shadow:0 16px 44px rgba(15,23,42,0.22); padding:0.8rem 0.85rem 0.75rem; cursor:pointer; opacity:0; transform:translateY(-10px) scale(.98); transition:opacity .2s ease, transform .2s ease; }
+.np.in { opacity:1; transform:none; }
+.np.out { opacity:0; transform:translateY(-10px); }
+.np.sending { opacity:.75; }
+.np-av { width:36px !important; height:36px !important; flex-shrink:0; font-size:0.72rem; }
+.np-main { flex:1; min-width:0; }
+.np-top { display:flex; align-items:baseline; gap:0.4rem; padding-right:1.2rem; }
+.np-top b { font-size:0.86rem; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.np-top b span { font-weight:500; color:var(--ink4); }
+.np-top time { font-size:0.68rem; color:var(--ink4); margin-left:auto; flex-shrink:0; }
+.np-body { display:flex; gap:0.5rem; align-items:center; margin-top:0.2rem; }
+.np-body img { width:40px; height:40px; object-fit:contain; border:1px solid var(--line); border-radius:8px; background:white; flex-shrink:0; }
+.np-text { font-size:0.84rem; color:var(--ink2); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.np-text em { font-style:normal; font-weight:700; color:#4f46e5; }
+.np-reply { display:flex; align-items:center; gap:0.35rem; margin-top:0.55rem; background:#f3f4f6; border:1px solid transparent; border-radius:18px; padding:0.15rem 0.2rem 0.15rem 0.75rem; cursor:text; }
+.np-reply:focus-within { background:white; border-color:#a5b4fc; }
+.np-in { flex:1; min-width:0; border:none; background:none; outline:none; font:inherit; font-size:0.84rem; padding:0.35rem 0; color:var(--ink); }
+.np-send { width:30px; height:30px; border-radius:50%; border:none; background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+.np-send svg { width:15px; height:15px; }
+.np-open { background:none; border:none; padding:0; margin-top:0.45rem; color:#4f46e5; font:inherit; font-size:0.76rem; font-weight:700; cursor:pointer; }
+.np-x { position:absolute; top:8px; right:8px; width:24px; height:24px; border-radius:50%; border:none; background:none; color:var(--ink4); font-size:0.7rem; cursor:pointer; }
+.np-x:hover { background:var(--line2); color:var(--ink); }
+.np-sent { font-size:0.86rem; font-weight:700; color:#047857; padding:0.5rem 0; }
+.np-sw { margin-left:auto; width:32px; height:18px; border-radius:9px; background:#d1d5db; position:relative; transition:background .15s; flex-shrink:0; }
+.np-sw i { position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:white; transition:left .15s; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+.np-sw.on { background:#4f46e5; } .np-sw.on i { left:16px; }
+@media (max-width: 768px) {
+  .np-stack { top:calc(8px + env(safe-area-inset-top)); left:8px; right:8px; width:auto; }
+  .np-in { font-size:16px; }
+}
 /* ── Group chats ── */
 .grp-av { background:linear-gradient(135deg,#6366f1,#8b5cf6) !important; color:white !important; }
 .grp-av svg { width:18px; height:18px; }
@@ -1704,6 +1737,7 @@ body.read-only .style-send { display:inline-flex; }
       <button class="topbar-new hidden" id="new-dev-btn" onclick="openCreateDev()" title="New development">+ New</button>
       <div class="me-wrap"><button class="me-btn" id="me-btn" onclick="toggleMeMenu(event)" aria-label="Account" title="Account"></button>
         <div class="me-menu" id="me-menu"><div class="me-head"><div class="me-av" id="me-av2"></div><div><div class="me-name" id="me-name"></div><div class="me-sub" id="me-sub"></div></div></div>
+        <button class="me-item" id="np-toggle" onclick="npToggle(event)"></button>
         <button class="me-item danger" onclick="doLogout()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Sign out</button></div></div>
     </div>
   </nav>
@@ -2040,8 +2074,9 @@ window.doRegister = async function doRegister(){
   try{ localStorage.setItem('t_last',JSON.stringify({name:G.user.name,pinLen:pin.length})); }catch(e){}
   await loadData(); startApp();
 };
+function _npReset(){ _npSeen=null; clearInterval(_npFast); var st=$('np-stack'); if(st) st.remove(); }
 function doLogout(){
-  stopPolling();
+  stopPolling(); _npReset();
   G.activeBrand=null; try{ sessionStorage.removeItem('t_brand'); sessionStorage.removeItem('t_user'); }catch(e){}
   localStorage.removeItem('t_user');
   G.user=null;
@@ -2273,7 +2308,7 @@ function startApp(){
   var ini=String(u.name||'?').trim().split(/\s+/).map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
   $('me-btn').textContent=ini; $('me-av2').textContent=ini;
   $('me-name').textContent=u.name||''; $('me-sub').textContent=isSupplier(u)?((u.company||'Supplier')+' \u00b7 View only'):(u.company||'Internal');
-  buildTopbarNav(); gsInit();
+  buildTopbarNav(); gsInit(); npStartFast(); npSetMenu();
   $('msg-topbar-btn').classList.remove('hidden');
   document.body.classList.toggle('read-only', isSupplier(u));
   if(u.type==='buyer'||u.type==='stakeholder'||isSupplier(u)){
@@ -4435,6 +4470,83 @@ function renderBriefList(){
 function briefToggle(k){ var br=G._br; if(!br) return; if(br.off[k]) delete br.off[k]; else br.off[k]=1; renderBriefList(); }
 function briefToggleAll(){ var br=G._br; if(!br) return; var all=briefItems(br.keys), anyOff=all.some(function(it){ return br.off[it.key]; }); br.off={}; if(!anyOff) all.forEach(function(it){ br.off[it.key]=1; }); renderBriefList(); }
 function briefRemove(k){ briefToggle(k); }
+// ── NEW MESSAGE POP-UPS ──────────────────────────────────────────────────────
+// A banner for messages that arrive while you're in the app, with quick reply.
+var _npSeen=null, _npFast=null;
+function npOn(){ try{ return localStorage.getItem('t_np')!=='off'; }catch(e){ return true; } }
+function npSetMenu(){ var b=$('np-toggle'); if(b) b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Message pop-ups<span class="np-sw'+(npOn()?' on':'')+'"><i></i></span>'; }
+function npToggle(e){ if(e) e.stopPropagation(); try{ localStorage.setItem('t_np',npOn()?'off':'on'); }catch(x){} npSetMenu(); if(!npOn()) document.querySelectorAll('.np').forEach(function(el){ el.remove(); }); toast(npOn()?'Message pop-ups on':'Message pop-ups off','success'); }
+function npKey(m){ return m.group_id?'g:'+m.group_id:m.from_user_id; }
+function npCheck(){
+  if(!G.user) return;
+  if(!_npSeen){ _npSeen={}; G_msgs.forEach(function(m){ _npSeen[m.id]=1; }); return; }   // first load: nothing is "new"
+  var fresh=G_msgs.filter(function(m){ return !_npSeen[m.id]; });
+  fresh.forEach(function(m){ _npSeen[m.id]=1; });
+  if(!npOn()) return;
+  fresh.filter(function(m){ return m.from_user_id!==G.user.id && (Date.now()-new Date(m.created_at).getTime())<10*60*1000; })
+    .forEach(function(m){
+      var k=npKey(m), ov=$('msg-overlay');
+      if(ov&&ov.classList.contains('open')&&G_activeConvo&&String(G_activeConvo.id)===String(k)) return; // already looking at it
+      npShow(m);
+    });
+}
+function npShow(m){
+  var k=npKey(m), stack=$('np-stack');
+  if(!stack){ stack=document.createElement('div'); stack.id='np-stack'; stack.className='np-stack'; document.body.appendChild(stack); }
+  var g=m.group_id?grpById(m.group_id):null, name=m.from_user_name||'Someone';
+  var el=stack.querySelector('.np[data-k="'+CSS.escape(String(k))+'"]');
+  if(!el){
+    el=document.createElement('div'); el.className='np'; el.dataset.k=k; el._n=0;
+    stack.insertBefore(el,stack.firstChild);
+    var all=stack.querySelectorAll('.np'); for(var i=3;i<all.length;i++) all[i].remove();
+  }
+  el._n++; el._m=m;
+  var sh=shareParse(m.message), img=null;
+  if(sh&&sh.styles&&sh.styles.length){ var rs=resolveStyle(sh.styles[0]); img=styleImg(rs); }
+  var who=g?msgEsc(String(name).split(' ')[0])+' <span>in '+msgEsc(grpName(g))+'</span>':msgEsc(name);
+  var replyTo=g?grpName(g):String(name).split(' ')[0];
+  var keepTxt=el.querySelector('.np-in')?el.querySelector('.np-in').value:'';
+  el.innerHTML=(g?grpAvatar('np-av'):'<div class="msg-user-avatar np-av" style="background:'+adminColour(name)+';color:white;">'+initials(name)+'</div>')
+    +'<div class="np-main"><div class="np-top"><b>'+who+'</b><time>now</time></div>'
+    +'<div class="np-body">'+(img?'<img src="'+imgThumb(img,120)+'" alt="">':'')+'<div class="np-text">'+(el._n>1?'<em>'+el._n+' new messages · </em>':'')+msgEsc(msgPreviewText(m.message||''))+'</div></div>'
+    +'<div class="np-reply"><input class="np-in" placeholder="Reply to '+msgEsc(replyTo)+'…" maxlength="2000"><button class="np-send" aria-label="Send reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>'
+    +'<button class="np-open">Open chat</button></div>'
+    +'<button class="np-x" aria-label="Dismiss">&#10005;</button>';
+  var inp=el.querySelector('.np-in'); inp.value=keepTxt;
+  el.querySelector('.np-x').onclick=function(e){ e.stopPropagation(); npClose(el); };
+  el.querySelector('.np-open').onclick=function(e){ e.stopPropagation(); npClose(el,true); openMessages(); openConvo(k,g?grpName(g):name,true); };
+  var send=async function(){
+    var txt=inp.value.trim(); if(!txt) return;
+    inp.disabled=true; el.classList.add('sending');
+    var r=await api('POST','/direct-messages',g?{groupId:g.id,message:txt}:{toUserId:m.from_user_id,toUserName:name,message:txt});
+    if(r){
+      G_msgs.push({id:r.id,from_user_id:G.user.id,from_user_name:G.user.name,to_user_id:g?null:m.from_user_id,to_user_name:g?null:name,group_id:g?g.id:null,message:txt,created_at:new Date().toISOString(),read_at:null});
+      _npSeen[r.id]=1;
+      if(g){ g.lastReadAt=new Date().toISOString(); api('PUT','/direct-messages/read',{groupId:g.id}); }
+      else { api('PUT','/direct-messages/read',{fromUserId:m.from_user_id}); G_msgs.forEach(function(x){ if(x.from_user_id===m.from_user_id&&x.to_user_id===G.user.id&&!x.group_id) x.read_at=new Date().toISOString(); }); }
+      updateMsgBadge(); if($('msg-overlay').classList.contains('open')) renderMsgSidebar();
+      el.querySelector('.np-main').innerHTML='<div class="np-sent">&#10003; Reply sent to '+msgEsc(replyTo)+'</div>';
+      setTimeout(function(){ npClose(el); },1400);
+    } else { inp.disabled=false; el.classList.remove('sending'); toast('Reply didn’t send — try again','error'); }
+  };
+  el.querySelector('.np-send').onclick=function(e){ e.stopPropagation(); send(); };
+  inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } else if(e.key==='Escape') npClose(el); };
+  inp.onclick=function(e){ e.stopPropagation(); };
+  el.onclick=function(e){ if(e.target.closest('.np-reply')) return; el.querySelector('.np-open').click(); };
+  // Stay while hovered or replying; otherwise go after 6 seconds
+  var hold=function(){ return el.matches(':hover')||document.activeElement===inp||inp.value.trim(); };
+  clearTimeout(el._t);
+  var arm=function(){ clearTimeout(el._t); el._t=setTimeout(function(){ if(hold()) arm(); else npClose(el); },6000); };
+  arm(); el.onmouseleave=arm; inp.onblur=arm;
+  // Swipe up to dismiss (phones)
+  var y0=null; el.ontouchstart=function(e){ y0=e.touches[0].clientY; }; el.ontouchmove=function(e){ if(y0==null) return; var dy=e.touches[0].clientY-y0; if(dy<0) el.style.transform='translateY('+dy+'px)'; if(dy<-40){ y0=null; npClose(el); } }; el.ontouchend=function(){ y0=null; if(el.isConnected) el.style.transform=''; };
+  requestAnimationFrame(function(){ el.classList.add('in'); });
+}
+function npClose(el,fast){ clearTimeout(el._t); el.classList.remove('in'); el.classList.add('out'); setTimeout(function(){ el.remove(); },fast?0:220); }
+// Check for new messages every 10 seconds while the app is open (the full refresh is every 45)
+function npStartFast(){ clearInterval(_npFast); _npFast=setInterval(function(){ if(G.user&&!document.hidden) loadDirectMessages().catch(function(){}); },10000); }
+window.npToggle=npToggle;
+
 // ── STYLE REACTIONS ──────────────────────────────────────────────────────────
 // Anyone on the team can react to a style; counts show which designs are favourites.
 var REACTIONS=['🔥','😍','👍','💯','👀','🤔'];
@@ -4614,7 +4726,7 @@ async function loadDirectMessages(){
   var r = await api('GET', '/direct-messages');
   if(r&&r.messages){
     var sig=function(){ return G_msgs.length+'/'+G_groups.map(function(g){ return g.id+g.name+g.members.length; }).join(','); };
-    var beforeSig=sig(); G_msgs=r.messages; if(r.groups) G_groups=r.groups; updateMsgBadge();
+    var beforeSig=sig(); G_msgs=r.messages; if(r.groups) G_groups=r.groups; updateMsgBadge(); npCheck();
     // Messages window open: show new arrivals without losing what you're typing
     var ov=$('msg-overlay');
     if(ov&&ov.classList.contains('open')&&sig()!==beforeSig){
