@@ -1147,7 +1147,7 @@ body.pdfv-lock { overflow:hidden; }
   .msg-panel { width:min(1100px,100%) !important; height:min(820px,100%); border-radius:18px; overflow:hidden; box-shadow:0 30px 80px rgba(15,23,42,0.3); animation:msgPop .2s ease; }
   .msg-sidebar { width:320px; }
   .msg-user-preview { max-width:none; }
-  .msg-user-item { padding:0.9rem 1.1rem; }
+  .msg-user-item .msg-row-inner { padding:0.9rem 1.1rem; }
   .msg-thread-messages { padding:1.25rem 1.5rem; }
   .msg-bubble-wrap { max-width:62%; }
 }
@@ -1190,7 +1190,13 @@ body.pdfv-lock { overflow:hidden; }
 .msg-delchat:hover { background:#fef2f2; color:#dc2626; }
 .msg-delchat svg, .msg-row-del svg { width:17px; height:17px; }
 .grp-set + .msg-delchat { margin-left:0; }
-.msg-user-item { position:relative; }
+.msg-user-item { position:relative; overflow:hidden; padding:0 !important; display:block !important; }
+.msg-row-inner { position:relative; z-index:1; display:flex; align-items:center; gap:0.75rem; padding:0.85rem 1rem; background:white; transition:transform .22s cubic-bezier(.2,.8,.2,1); }
+.msg-user-item:hover .msg-row-inner { background:var(--line2); }
+.msg-user-item.active .msg-row-inner { background:#eef2ff; }
+.msg-swipe-del { position:absolute; top:0; right:0; bottom:0; width:92px; border:none; background:#dc2626; color:white; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.2rem; font-size:0.78rem; font-weight:700; cursor:pointer; font-family:inherit; }
+.msg-swipe-del svg { width:20px; height:20px; }
+@media (min-width:769px) { .msg-swipe-del { display:none; } }
 .msg-row-del { display:none; position:absolute; right:8px; top:50%; transform:translateY(-50%); width:32px; height:32px; border:1px solid var(--line); background:white; border-radius:9px; color:var(--ink3); cursor:pointer; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(15,23,42,0.08); }
 .msg-row-del:hover { color:#dc2626; border-color:#fecaca; background:#fef2f2; }
 @media (hover:hover) and (min-width:769px) { .msg-user-item:hover .msg-row-del { display:flex; } .msg-user-item:hover .msg-user-time, .msg-user-item:hover .msg-unread-dot { visibility:hidden; } }
@@ -1403,9 +1409,10 @@ body.read-only .style-send { display:inline-flex; }
   .msg-panel { width:100vw; height:100dvh; }
   .msg-panel-head { padding:0.9rem 1rem; }
   .msg-sidebar { width:100%; border-right:none; }
-  .msg-thread { display:none; }
+  .msg-thread, #msg-thread { display:none; }
   .msg-panel.show-thread .msg-sidebar { display:none; }
-  .msg-panel.show-thread .msg-thread { display:flex; }
+  .msg-panel.show-thread .msg-thread, .msg-panel.show-thread #msg-thread { display:flex; }
+  .msg-delchat { display:none; } /* phones: swipe a chat left in the list to delete */
   .msg-back { display:inline-block; }
   .msg-user-preview { max-width:none; }
   .msg-bubble-wrap { max-width:85%; }
@@ -5735,6 +5742,29 @@ async function deleteChat(key){
   renderMsgSidebar(); updateMsgBadge(); toast('Chat deleted','success');
 }
 window.deleteChat=deleteChat;
+// Swipe a chat left (phones) to reveal Delete — like Messages/WhatsApp. One open at a time; tap anywhere to close.
+var MSG_SWIPE_W=92;
+document.addEventListener('touchstart',function(e){ if(!e.target.closest('.msg-user-item.swiped')) msgSwipeClose(); },{passive:true});
+function msgSwipeClose(except){ document.querySelectorAll('.msg-user-item.swiped').forEach(function(el){ if(el===except) return; el.classList.remove('swiped'); var i=el.querySelector('.msg-row-inner'); if(i) i.style.transform=''; }); }
+function msgSwipeWire(item){
+  var inner=item.querySelector('.msg-row-inner'), x0=0, y0=0, dx=0, mode=null, base=0;
+  item.addEventListener('touchstart',function(e){ var t=e.touches[0]; x0=t.clientX; y0=t.clientY; dx=0; mode=null; base=item.classList.contains('swiped')?-MSG_SWIPE_W:0; inner.style.transition='none'; },{passive:true});
+  item.addEventListener('touchmove',function(e){
+    var t=e.touches[0], mx=t.clientX-x0, my=t.clientY-y0;
+    if(!mode){ if(Math.abs(mx)<8&&Math.abs(my)<8) return; mode=Math.abs(mx)>Math.abs(my)?'x':'y'; if(mode==='x') msgSwipeClose(item); }
+    if(mode!=='x') return;
+    e.preventDefault(); dx=Math.max(-MSG_SWIPE_W*1.4,Math.min(0,base+mx));
+    inner.style.transform='translateX('+dx+'px)';
+  },{passive:false});
+  item.addEventListener('touchend',function(){
+    inner.style.transition='';
+    if(mode!=='x') return;
+    var open=dx<-MSG_SWIPE_W/2;
+    item.classList.toggle('swiped',open); inner.style.transform=open?'translateX(-'+MSG_SWIPE_W+'px)':'';
+    item._justSwiped=true; setTimeout(function(){ item._justSwiped=false; },350);
+  });
+  item.addEventListener('click',function(e){ if(item._justSwiped){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+}
 
 function msgConvos(){
   var u=G.user, convos={};
@@ -5766,13 +5796,15 @@ function renderMsgSidebar(){
     var item=document.createElement('div');
     item.className='msg-user-item'+(G_activeConvo&&G_activeConvo.id===c.id?' active':'')+(c.unread?' unread':'');
     var who=c.last.from_user_id===u.id?'You: ':(c.group&&c.last.from_user_name?String(c.last.from_user_name).split(' ')[0]+': ':'');
-    item.innerHTML=(c.group?grpAvatar():'<div class="msg-user-avatar" style="background:'+adminColour(c.name||'?')+';color:white;">'+initials(c.name)+'</div>')+
+    item.innerHTML='<button class="msg-swipe-del" aria-label="Delete chat with '+msgEsc(c.name)+'">'+MSG_TRASH_IC+'<span>Delete</span></button><div class="msg-row-inner">'+(c.group?grpAvatar():'<div class="msg-user-avatar" style="background:'+adminColour(c.name||'?')+';color:white;">'+initials(c.name)+'</div>')+
       '<div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:0.4rem;align-items:baseline;"><div class="msg-user-name">'+msgEsc(c.name)+'</div><span class="msg-user-time">'+msgWhen(c.last.created_at)+'</span></div>'+
       '<div style="display:flex;align-items:center;gap:0.4rem;"><div class="msg-user-preview" style="flex:1;">'+msgEsc(who)+msgEsc(msgPreviewText(c.last.message||''))+'</div>'+
       (c.unread>0?'<div class="msg-unread-dot"></div>':'')+'</div></div>'+
-      '<button class="msg-row-del" title="Delete chat" aria-label="Delete chat with '+msgEsc(c.name)+'">'+MSG_TRASH_IC+'</button>';
+      '<button class="msg-row-del" title="Delete chat" aria-label="Delete chat with '+msgEsc(c.name)+'">'+MSG_TRASH_IC+'</button></div>';
     item.querySelector('.msg-row-del').onclick=function(e){ e.stopPropagation(); deleteChat(c.id); };
-    item.onclick=function(){ openConvo(c.id,c.name); };
+    item.querySelector('.msg-swipe-del').onclick=function(e){ e.stopPropagation(); msgSwipeClose(); deleteChat(c.id); };
+    item.onclick=function(){ if(item.classList.contains('swiped')||document.querySelector('.msg-user-item.swiped')){ msgSwipeClose(); return; } openConvo(c.id,c.name); };
+    msgSwipeWire(item);
     list.appendChild(item);
   });
 }
