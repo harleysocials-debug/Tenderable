@@ -431,7 +431,53 @@ input, select, textarea { font-family: inherit; }
 /* ── CREATE / EDIT FORM ──────────────────────────── */
 .form-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; display: none; overflow-y: auto; padding: 2rem 1rem; }
 .form-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
-.form-sheet { background: white; border-radius: 20px; width: 100%; max-width: 780px; overflow: hidden; }
+.form-sheet { background: white; border-radius: 20px; width: 100%; max-width: 780px; overflow: hidden; box-shadow:0 24px 60px rgba(15,23,42,0.25); }
+#form-sheet { max-width: 640px; display:flex; flex-direction:column; max-height:calc(100vh - 4rem); }
+#form-sheet .form-body { flex:1 1 auto; min-height:0; overflow-y:auto; }
+#form-sheet .form-head, #form-sheet .form-foot { flex-shrink:0; }
+.fsec-h { font-size:0.95rem; font-weight:800; color:var(--ink); margin:1.6rem 0 0.75rem; display:flex; align-items:center; gap:0.45rem; }
+.fsec-h:first-child { margin-top:0; }
+.fsec-n { font-size:0.7rem; font-weight:800; background:#eef2ff; color:#4f46e5; border-radius:10px; padding:0.1rem 0.5rem; }
+.fsec-n:empty { display:none; }
+.ph-drop { border-radius:14px; transition:background .15s; }
+.ph-drop.drag { background:#eef2ff; outline:2px dashed #6366f1; outline-offset:4px; }
+.ph-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:0.6rem; }
+.ph-tile { position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:white; }
+.ph-tile img { width:100%; height:100%; object-fit:contain; }
+.ph-x { position:absolute; top:5px; right:5px; width:26px; height:26px; border-radius:50%; border:none; background:rgba(12,15,20,0.6); color:white; font-size:0.72rem; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.ph-cover { position:absolute; left:5px; bottom:5px; background:#4f46e5; color:white; font-size:0.62rem; font-weight:800; padding:0.15rem 0.45rem; border-radius:8px; letter-spacing:0.02em; }
+.ph-star { position:absolute; left:5px; bottom:5px; width:26px; height:26px; border-radius:50%; border:none; background:rgba(255,255,255,0.92); color:var(--ink4); font-size:0.8rem; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.15); }
+.ph-star:hover { color:#f59e0b; }
+.ph-add { aspect-ratio:1; border-radius:12px; border:2px dashed #c7d2fe; background:#f8f9ff; color:#4f46e5; font-weight:700; font-size:0.78rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.25rem; cursor:pointer; font-family:inherit; }
+.ph-add:hover { background:#eef2ff; border-color:#6366f1; }
+.ph-add .pa-plus { font-size:1.5rem; line-height:1; font-weight:400; }
+.ph-hint { font-size:0.72rem; color:var(--ink4); margin-top:0.55rem; }
+.pr-card { background:white !important; border:1px solid var(--line); border-radius:14px !important; padding:0.85rem !important; flex-direction:column; gap:0.75rem !important; align-items:stretch !important; box-shadow:0 1px 2px rgba(15,23,42,0.04); }
+.pr-top { display:flex; align-items:center; gap:0.7rem; }
+.pr-img { width:56px !important; height:56px !important; border-radius:11px !important; border:1.5px dashed #c7d2fe !important; background:#f8f9ff !important; color:#6366f1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; cursor:pointer; overflow:hidden; flex-shrink:0; }
+.pr-img svg { width:20px; height:20px; } .pr-img span { font-size:0.6rem; font-weight:700; }
+.pr-img.has { border:1px solid var(--line) !important; background:white !important; }
+.pr-img.drag { border-color:#6366f1 !important; background:#eef2ff !important; }
+.pr-img img { width:100%; height:100%; object-fit:contain; }
+.pr-name { flex:1; min-width:0; }
+.pr-name .form-input { font-weight:700; font-size:0.92rem; padding:0.6rem 0.75rem; width:100%; box-sizing:border-box; }
+.pr-acts { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line2); margin:0 -0.85rem -0.85rem; padding:0.35rem 0.5rem; }
+.pr-aside { display:flex; gap:0.15rem; }
+.pr-ic { height:32px; border-radius:9px; border:none; background:none; color:var(--ink3); display:inline-flex; align-items:center; justify-content:center; gap:0.3rem; cursor:pointer; padding:0 0.55rem; font-size:0.76rem; font-weight:600; font-family:inherit; }
+.pr-ic svg { width:16px; height:16px; }
+.pr-ic:hover { background:var(--line2); color:var(--ink); }
+.pr-del:hover { background:#fef2f2; color:#dc2626; }
+.pr-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.55rem 0.6rem; }
+.pr-field { display:flex; flex-direction:column; gap:0.3rem; min-width:0; }
+.pr-field.full { grid-column:1 / -1; }
+.pr-field > span { font-size:0.72rem; font-weight:600; color:var(--ink3); }
+.pr-field .form-input { padding:0.55rem 0.7rem; font-size:0.85rem; width:100%; box-sizing:border-box; }
+.pr-field > div { position:relative; }
+.add-row-btn { margin-top:0.7rem; border-color:#c7d2fe !important; color:#4f46e5 !important; background:#f8f9ff !important; border-radius:12px !important; padding:0.8rem !important; font-size:0.88rem !important; }
+.ps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:0.5rem; }
+.ps-pick { aspect-ratio:1; border-radius:10px; border:2px solid var(--line); background:white; padding:0; overflow:hidden; cursor:pointer; }
+.ps-pick.on { border-color:#6366f1; box-shadow:0 0 0 2px #c7d2fe; }
+.ps-pick img { width:100%; height:100%; object-fit:contain; }
 .form-head { padding: 1.5rem 2rem; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
 .form-title { font-size: 1.2rem; font-weight: 800; }
 .form-close { background: var(--line2); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; color: var(--ink3); }
@@ -439,7 +485,7 @@ input, select, textarea { font-family: inherit; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
 .form-group { display: flex; flex-direction: column; gap: 0.45rem; }
 .form-group.full { grid-column: 1 / -1; }
-.form-label { font-size: 0.75rem; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: 0.06em; }
+.form-label { font-size: 0.8rem; font-weight: 600; color: var(--ink2); }
 .form-input {
   padding: 0.75rem 0.9rem; border: 1px solid var(--line); border-radius: 9px;
   font-size: 0.9rem; font-family: inherit; transition: border-color 0.15s;
@@ -1461,6 +1507,16 @@ body.read-only .style-send { display:inline-flex; }
   /* Forms and pop-ups fill the screen */
   .form-overlay { padding: 0.75rem 0.5rem; }
   .form-sheet { border-radius: 16px; }
+  /* Development form: full screen with the Save button always in reach */
+  #form-overlay { padding:0; }
+  #form-sheet { max-width:none; border-radius:0; height:100%; max-height:none; box-shadow:none; }
+  #form-sheet .form-head { padding:calc(0.8rem + env(safe-area-inset-top)) 1rem 0.8rem; }
+  #form-sheet .form-body { padding:1.1rem 1rem 1.5rem; }
+  #form-sheet .form-foot { padding:0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom)); display:grid; grid-template-columns:1fr 2fr; gap:0.6rem; }
+  #form-sheet .form-foot .btn { justify-content:center; padding:0.8rem; font-size:0.92rem; border-radius:12px; }
+  #form-sheet .form-foot #form-save-dev-btn { display:none !important; }
+  .ph-grid { grid-template-columns:repeat(3,1fr); }
+  .pr-ic { padding:0 0.45rem; }
   /* Bigger tap targets */
   .filter-chip, .facet-btn { padding: 0.45rem 0.85rem; }
 }
@@ -2918,9 +2974,9 @@ function renderFormBody(d){
     return '<input class="form-input" id="'+id+'"'+extra+' value="'+(val||'')+'" placeholder="'+ph+'">';
   }
 
-  var html = '<div class="form-grid">';
+  var html = '<div class="fsec-h">Details</div><div class="form-grid">';
   var simple = true; // New and Edit: description, brand, images, products only
-  html += '<div class="form-group'+(simple?' full':'')+'"><label class="form-label">Description</label>'+inp('f-desc',d?esc(d.description):'','e.g. License Tee Package')+'</div>';
+  html += '<div class="form-group'+(simple?' full':'')+'"><label class="form-label">Development name</label>'+inp('f-desc',d?esc(d.description):'','e.g. Graphic T-Shirt pack')+'</div>';
   html += '<div class="form-group'+(simple?' full':'')+'" style="position:relative;"><label class="form-label">Brand</label><input class="form-input" id="f-brand" autocomplete="off" value="'+(d?esc(d.brand||''):(G.activeBrand&&G.activeBrand!==NO_BRAND?esc(G.activeBrand):''))+'" placeholder="Start typing to pick a saved brand, or enter a new one"></div>';
   if(!simple) html += '<div class="form-group"><label class="form-label">Theme</label><input class="form-input" id="f-theme" value="'+(d?esc(d.theme||''):'')+'" placeholder="e.g. Japanese, Vintage Sport, Floral"></div>';
   // Category moved to style level
@@ -2945,19 +3001,22 @@ function renderFormBody(d){
   }
   if(!simple) html += '<div class="form-group full"><label class="form-label">Notes &amp; Requirements</label><textarea class="form-input" id="f-notes" rows="3" placeholder="Labelling, trim details etc.">'+(d?esc(d.labellingReqs||''):'')+' </textarea></div>';
   html += '</div>';
-  html += '<div class="form-section-head">Reference Images</div>';
-  html += '<div class="upload-zone" id="f-drop" ondragover="fDragOver(event)" ondragleave="fDragLeave(event)" ondrop="fDrop(event)" onclick="triggerFileInput()"><p>&#128247; <strong>Drop images here</strong> or click to browse &bull; Ctrl+V to paste</p></div>';
+  html += '<div class="fsec-h">Photos <span class="fsec-n" id="f-photo-n"></span></div>';
+  html += '<div class="ph-drop" id="f-drop" ondragover="fDragOver(event)" ondragleave="fDragLeave(event)" ondrop="fDrop(event)"><div class="ph-grid" id="f-previews"></div>'
+    +'<div class="ph-hint">The first photo is the cover. On a computer you can also drag photos in or paste with Ctrl+V.</div></div>';
   html += '<input type="file" id="f-file" multiple accept="image/*" style="display:none" onchange="fHandleFiles(event)">';
-  html += '<div class="file-previews" id="f-previews"></div>';
-  html += '<div class="form-section-head">Products / Colourways</div>';
+  html += '<div class="fsec-h">Styles <span class="fsec-n" id="f-style-n"></span></div>';
   html += '<div class="product-row-wrap" id="f-products"></div>';
-  html += '<button type="button" class="add-row-btn" onclick="addProductRow()">+ Add Product / Colourway</button>';
+  html += '<button type="button" class="add-row-btn" onclick="addProductRow();fStyleCount();var r=$(\'f-products\').lastElementChild;if(r){r.scrollIntoView({behavior:\'smooth\',block:\'center\'});var n=r.querySelector(\'.product-desc\');if(n)setTimeout(function(){n.focus();},250);}">+ Add a style</button>';
 
   fb.innerHTML = html;
   attachSuggestDropdown($('f-brand'), savedBrands, function(){});
   renderFormPreviews();
   renderFormProducts();
+  if(!d&&!$('f-products').children.length) addProductRow();
+  fStyleCount();
 }
+function fStyleCount(){ var n=$('f-products')?$('f-products').querySelectorAll('.product-row').length:0, el=$('f-style-n'); if(el) el.textContent=n||''; }
 function triggerFileInput(){ var fi=$('f-file'); if(fi) fi.click(); }
 
 
@@ -2966,7 +3025,7 @@ function esc(s){ return (s||'').replace(/"/g,'&quot;'); }
 function fDragOver(e){ e.preventDefault(); $('f-drop').classList.add('drag'); }
 function fDragLeave(){ $('f-drop').classList.remove('drag'); }
 function fDrop(e){ e.preventDefault(); $('f-drop').classList.remove('drag'); fProcessFiles(e.dataTransfer.files); }
-function fHandleFiles(e){ fProcessFiles(e.target.files); }
+function fHandleFiles(e){ fProcessFiles(e.target.files); e.target.value=''; }
 function fProcessFiles(files){
   for(var i=0;i<files.length;i++){
     if(!files[i].type.startsWith('image/')) continue;
@@ -2980,10 +3039,14 @@ function fProcessFiles(files){
 function renderFormPreviews(){
   var el=$('f-previews'); if(!el) return;
   el.innerHTML=G.uploadedFiles.map(function(f,i){
-    return '<div class="file-thumb"><img src="'+f.dataUrl+'"><button type="button" class="file-thumb-remove" onclick="removeUpload('+i+')">&#10005;</button></div>';
-  }).join('');
+    return '<div class="ph-tile"><img src="'+imgThumb(f.dataUrl,320)+'" alt="">'
+      +(i===0?'<span class="ph-cover">Cover</span>':'<button type="button" class="ph-star" title="Make this the cover photo" onclick="makeCover('+i+')">&#9733;</button>')
+      +'<button type="button" class="ph-x" title="Remove photo" aria-label="Remove photo" onclick="removeUpload('+i+')">&#10005;</button></div>';
+  }).join('')+'<button type="button" class="ph-add" onclick="triggerFileInput()"><span class="pa-plus">+</span><span>Add photos</span></button>';
+  var n=$('f-photo-n'); if(n) n.textContent=G.uploadedFiles.length||'';
 }
 function removeUpload(i){ G.uploadedFiles.splice(i,1); renderFormPreviews(); }
+function makeCover(i){ var f=G.uploadedFiles.splice(i,1)[0]; G.uploadedFiles.unshift(f); renderFormPreviews(); toast('Cover photo updated','success'); }
 
 // Paste handler
 document.addEventListener('paste',function(e){
@@ -3038,21 +3101,32 @@ function addProductRow(data){
 
   // Image thumbnail
   var imgWrap=document.createElement('div');
-  imgWrap.className='product-row-img';
-  imgWrap.style.cssText='width:56px;height:56px;flex-shrink:0;border-radius:8px;border:2px dashed var(--line);background:var(--line2);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;align-self:flex-start;margin-top:0.1rem;';
-  if(d.image){ imgWrap.innerHTML='<img src="'+d.image+'" style="width:100%;height:100%;object-fit:cover;">'; imgWrap.style.border='2px solid var(--approved)'; }
-  else imgWrap.innerHTML='<span style="font-size:1.2rem;color:var(--ink4);">&#128247;</span>';
-  imgWrap.setAttribute('data-imgurl',d.image||'');
+  imgWrap.className='product-row-img pr-img';
+  var PH_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 15.5l-4.5-4.5L8 19"/></svg><span>Photo</span>';
   var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.style.display='none';
+  function setImg(url){
+    imgWrap.innerHTML=url?'<img src="'+imgThumb(url,240)+'" alt="">':PH_ICON; imgWrap.classList.toggle('has',!!url);
+    imgWrap.setAttribute('data-imgurl',url||''); if(G.formProducts[pidx]) G.formProducts[pidx].image=url||null; imgWrap.appendChild(fi);
+  }
+  setImg(d.image||'');
   fi.addEventListener('change',function(){
     if(!this.files[0]) return;
-    var r=new FileReader(); var wrap=imgWrap; var idx=pidx;
-    r.onload=function(ev){wrap.innerHTML='<img src="'+ev.target.result+'" style="width:100%;height:100%;object-fit:cover;">'; wrap.style.border='2px solid var(--approved)'; wrap.setAttribute('data-imgurl',ev.target.result); G.formProducts[idx].image=ev.target.result;};
-    r.readAsDataURL(this.files[0]);
+    var r=new FileReader(); r.onload=function(ev){ setImg(ev.target.result); }; r.readAsDataURL(this.files[0]); this.value='';
   });
-  imgWrap.appendChild(fi);
-  imgWrap.addEventListener('click',function(){fi.click();});
-  imgWrap.addEventListener('dragover',function(e){e.preventDefault();this.style.borderColor='#6366f1';});
+  imgWrap.addEventListener('click',function(e){
+    if(e.target===fi) return;
+    var cur=imgWrap.getAttribute('data-imgurl');
+    if(!G.uploadedFiles.length&&!cur){ fi.click(); return; }
+    // Pick one of this development's photos, upload a new one, or remove
+    var bg=csSheet('<h3>Photo for this style</h3><p class="sub">'+(G.uploadedFiles.length?'Pick one of this development&rsquo;s photos or upload a new one.':'Upload a photo for this style.')+'</p>'
+      +(G.uploadedFiles.length?'<div class="ps-grid">'+G.uploadedFiles.map(function(f,i){ return '<button type="button" class="ps-pick'+(f.dataUrl===cur?' on':'')+'" data-i="'+i+'"><img src="'+imgThumb(f.dataUrl,240)+'" alt=""></button>'; }).join('')+'</div>':'')
+      +'<div class="row"><button class="btn btn-ghost" data-act="up">Upload new photo</button>'+(cur?'<button class="btn btn-ghost" data-act="rm" style="color:#dc2626;">Remove</button>':'')+'</div>');
+    bg.querySelectorAll('.ps-pick').forEach(function(b){ b.onclick=function(){ setImg(G.uploadedFiles[+b.dataset.i].dataUrl); csCloseSheet(); }; });
+    bg.querySelector('[data-act="up"]').onclick=function(){ csCloseSheet(); fi.click(); };
+    var rm=bg.querySelector('[data-act="rm"]'); if(rm) rm.onclick=function(){ setImg(''); csCloseSheet(); };
+  });
+  imgWrap.addEventListener('dragover',function(e){e.preventDefault();this.classList.add('drag');});
+  imgWrap.addEventListener('dragleave',function(){this.classList.remove('drag');});
   imgWrap.addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer.files[0]){fi.files=e.dataTransfer.files;fi.dispatchEvent(new Event('change'));}});
 
   // Fields: 2 rows inside a flex column
@@ -3081,7 +3155,7 @@ function addProductRow(data){
 
   // Style name input — full width top row
   row1.style.cssText='display:grid;grid-template-columns:1fr;gap:0.4rem;';
-  row1.appendChild(mkInput('product-desc','Style name','description',false));
+  row1.appendChild(mkInput('product-desc','Style name, e.g. TOKYO 89','description',false));
 
   // Second row: colour + season + grade
   var row1b=document.createElement('div');
@@ -3100,7 +3174,7 @@ function addProductRow(data){
   var seasonProd=document.createElement('select');
   seasonProd.className='form-input product-season';
   seasonProd.style.cssText='padding:0.5rem 0.5rem;font-size:0.82rem;';
-  seasonProd.innerHTML='<option value="">Season</option><option value="SS27">SS27</option><option value="AW27">AW27</option><option value="SS26">SS26</option><option value="AW26">AW26</option><option value="SS25">SS25</option><option value="AW25">AW25</option><option value="Flow">Flow</option>';
+  seasonProd.innerHTML='<option value="">Choose season</option><option value="SS27">SS27</option><option value="AW27">AW27</option><option value="SS26">SS26</option><option value="AW26">AW26</option><option value="SS25">SS25</option><option value="AW25">AW25</option><option value="Flow">Flow</option>';
   seasonProd.addEventListener('change',function(){G.formProducts[pidx].seasonCode=this.value;});
   row1b.appendChild(seasonProd);
 
@@ -3134,7 +3208,7 @@ function addProductRow(data){
   rowPantone.style.cssText='display:grid;grid-template-columns:1fr;gap:0.4rem;';
   var pantoneInp=document.createElement('input');
   pantoneInp.className='form-input product-pantone';
-  pantoneInp.placeholder='Pantone — start typing to pick a saved one, or enter a new one';
+  pantoneInp.placeholder='Start typing to pick a saved Pantone';
   pantoneInp.value=d.pantone||'';
   pantoneInp.style.cssText='padding:0.5rem 0.65rem;font-size:0.82rem;';
   pantoneInp.addEventListener('input',function(){G.formProducts[pidx].pantone=this.value;});
@@ -3159,7 +3233,7 @@ function addProductRow(data){
   var deptSel=document.createElement('select');
   deptSel.className='form-input product-dept';
   deptSel.style.cssText='padding:0.5rem 0.65rem;font-size:0.82rem;';
-  deptSel.innerHTML='<option value="">Dept</option><option value="Mens Accessories">Mens Accessories</option><option value="Mens Branded Stock Buy">Mens Branded Stock Buy</option><option value="Mens Golfwear">Mens Golfwear</option><option value="Mens Jackets">Mens Jackets</option><option value="Mens Jeans">Mens Jeans</option><option value="Mens Joggers">Mens Joggers</option><option value="Mens Knitwear">Mens Knitwear</option><option value="Mens Loungewear">Mens Loungewear</option><option value="Mens Marketing & Events">Mens Marketing & Events</option><option value="Mens Polo Shirts">Mens Polo Shirts</option><option value="Mens Shirts">Mens Shirts</option><option value="Mens Shorts">Mens Shorts</option><option value="Mens Smart/Formal Trousers">Mens Smart/Formal Trousers</option><option value="Mens Socks">Mens Socks</option><option value="Mens Sportswear">Mens Sportswear</option><option value="Mens Sweatshirts">Mens Sweatshirts</option><option value="Mens Swim Shorts">Mens Swim Shorts</option><option value="Mens Tailoring">Mens Tailoring</option><option value="Mens Trousers">Mens Trousers</option><option value="Mens T Shirts/Vests">Mens T Shirts/Vests</option><option value="Mens Underwear">Mens Underwear</option><option value="Mens Workwear">Mens Workwear</option><option value="SB Mens">SB Mens</option>';
+  deptSel.innerHTML='<option value="">Choose department</option><option value="Mens Accessories">Mens Accessories</option><option value="Mens Branded Stock Buy">Mens Branded Stock Buy</option><option value="Mens Golfwear">Mens Golfwear</option><option value="Mens Jackets">Mens Jackets</option><option value="Mens Jeans">Mens Jeans</option><option value="Mens Joggers">Mens Joggers</option><option value="Mens Knitwear">Mens Knitwear</option><option value="Mens Loungewear">Mens Loungewear</option><option value="Mens Marketing & Events">Mens Marketing & Events</option><option value="Mens Polo Shirts">Mens Polo Shirts</option><option value="Mens Shirts">Mens Shirts</option><option value="Mens Shorts">Mens Shorts</option><option value="Mens Smart/Formal Trousers">Mens Smart/Formal Trousers</option><option value="Mens Socks">Mens Socks</option><option value="Mens Sportswear">Mens Sportswear</option><option value="Mens Sweatshirts">Mens Sweatshirts</option><option value="Mens Swim Shorts">Mens Swim Shorts</option><option value="Mens Tailoring">Mens Tailoring</option><option value="Mens Trousers">Mens Trousers</option><option value="Mens T Shirts/Vests">Mens T Shirts/Vests</option><option value="Mens Underwear">Mens Underwear</option><option value="Mens Workwear">Mens Workwear</option><option value="SB Mens">SB Mens</option>';
   deptSel.addEventListener('change',function(){G.formProducts[pidx].department=this.value;});
   rowCatDept.appendChild(deptSel);
 
@@ -3191,7 +3265,8 @@ function addProductRow(data){
   var del=document.createElement('button');
   del.type='button'; del.className='product-row-del'; del.innerHTML='&#10005;';
   del.style.cssText='background:none;border:none;color:var(--ink4);font-size:1.1rem;padding:0.25rem;flex-shrink:0;align-self:flex-start;margin-top:0.15rem;';
-  del.onclick=function(){row.remove(); G.formProducts[pidx]={_deleted:true};};
+  del.title='Remove style'; del.setAttribute('aria-label','Remove style');
+  del.onclick=function(){ var nm=(row.querySelector('.product-desc')||{}).value; row.remove(); G.formProducts[pidx]={_deleted:true}; fStyleCount(); toast((nm?'“'+nm+'”':'Style')+' removed — not saved until you tap Save','success'); };
 
   // Up / Down move buttons
   var moveBtns=document.createElement('div');
@@ -3246,16 +3321,29 @@ function addProductRow(data){
     if(colSel) colSel.value='';
   };
 
-  // Wrap fields + dup button in a column
-  var fieldsWrap=document.createElement('div');
-  fieldsWrap.style.cssText='flex:1;display:flex;flex-direction:column;gap:0.4rem;min-width:0;';
-  // Move fields children into fieldsWrap
-  while(fields.firstChild) fieldsWrap.appendChild(fields.firstChild);
-  dupBtn.innerHTML='&#x2398; Duplicate style';
-  dupBtn.style.cssText='margin-top:0.15rem;align-self:flex-start;';
-  fieldsWrap.appendChild(dupBtn);
-
-  row.appendChild(moveBtns); row.appendChild(imgWrap); row.appendChild(fieldsWrap); row.appendChild(del);
+  // Card layout: photo + name + actions on top, labelled fields underneath
+  function lab(text,el){ var w=document.createElement('label'); w.className='pr-field'; w.innerHTML='<span>'+text+'</span>'; el.style.cssText=''; w.appendChild(el.parentNode&&el.parentNode!==w&&el.parentNode.style.position==='relative'?el.parentNode:el); return w; }
+  row.classList.add('pr-card');
+  var top=document.createElement('div'); top.className='pr-top';
+  var nameBox=document.createElement('div'); nameBox.className='pr-name';
+  var nameInp=row1.querySelector('.product-desc'); nameInp.style.cssText=''; nameBox.appendChild(nameInp);
+  var acts=document.createElement('div'); acts.className='pr-acts';
+  btnUp.className='pr-ic'; btnUp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+  btnDn.className='pr-ic'; btnDn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  dupBtn.className='pr-ic'; dupBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+  var dupOrig=dupBtn.onclick; dupBtn.onclick=function(){ dupOrig(); fStyleCount(); toast('Style duplicated','success'); };
+  del.className='pr-ic pr-del'; del.style.cssText=''; del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  btnUp.innerHTML+='<span>Up</span>'; btnDn.innerHTML+='<span>Down</span>'; dupBtn.innerHTML+='<span>Duplicate</span>'; del.innerHTML+='<span>Remove</span>';
+  var aL=document.createElement('div'); aL.className='pr-aside'; aL.appendChild(btnUp); aL.appendChild(btnDn);
+  var aR=document.createElement('div'); aR.className='pr-aside'; aR.appendChild(dupBtn); aR.appendChild(del);
+  acts.appendChild(aL); acts.appendChild(aR);
+  top.appendChild(imgWrap); top.appendChild(nameBox);
+  var grid=document.createElement('div'); grid.className='pr-grid';
+  grid.appendChild(lab('Season',seasonProd));
+  grid.appendChild(lab('Stage',stageSelect));
+  var fDept=lab('Department',deptSel); fDept.classList.add('full'); grid.appendChild(fDept);
+  var fPan=lab('Pantone',pantoneInp); fPan.classList.add('full'); grid.appendChild(fPan);
+  row.appendChild(top); row.appendChild(grid); row.appendChild(acts);
   $('f-products').appendChild(row);
 }
 // ── PANTONE DROPDOWN ─────────────────────────────────────────────
