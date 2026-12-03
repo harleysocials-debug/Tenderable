@@ -1223,6 +1223,54 @@ body.pdfv-lock { overflow:hidden; }
 .pt-tag { display:inline-block; margin-top:0.25rem; font-size:0.66rem; background:#fdf4ff; color:#7e22ce; padding:0.12rem 0.4rem; border-radius:5px; font-weight:600; line-height:1.35; }
 .style-send { width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:white; cursor:pointer; font-size:0.9rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; padding:0; }
 .style-send:hover { border-color:#10b981; background:#ecfdf5; }
+.style-vault { width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:white; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; color:var(--ink3); }
+.style-vault:hover { border-color:#a5b4fc; background:#f5f6ff; color:#4f46e5; }
+.style-vault .vt-ic { width:16px; height:16px; }
+.vt-ic { width:15px; height:15px; flex-shrink:0; vertical-align:-3px; }
+.dst-row { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; }
+.vt-all { display:inline-flex; align-items:center; gap:0.35rem; border:1px solid var(--line); background:white; border-radius:999px; padding:0.25rem 0.7rem; font-size:0.74rem; font-weight:600; color:var(--ink2); cursor:pointer; text-transform:none; letter-spacing:0; font-family:inherit; }
+.vt-all:hover { border-color:#a5b4fc; color:#4f46e5; background:#f5f6ff; }
+.vt-dev-note { display:flex; align-items:center; gap:0.5rem; width:100%; margin:0.25rem 0 1rem; padding:0.6rem 0.8rem; border:1px dashed #c7d2fe; background:#f8f9ff; border-radius:12px; color:#4f46e5; font-size:0.8rem; font-weight:600; cursor:pointer; font-family:inherit; text-align:left; }
+.vt-dev-note span { flex:1; }
+.vt-reasons { display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.25rem; }
+.vt-reason { border:1.5px solid var(--line); background:white; border-radius:999px; padding:0.55rem 0.95rem; font-size:0.85rem; font-weight:600; color:var(--ink); cursor:pointer; font-family:inherit; }
+.vt-reason:hover { border-color:#6366f1; background:#f5f6ff; color:#4f46e5; }
+.bs-acts .btn .vt-ic { margin-right:0.3rem; }
+.vt-toast { position:fixed; left:50%; bottom:calc(1.25rem + env(safe-area-inset-bottom)); transform:translate(-50%,20px); opacity:0; pointer-events:none; z-index:3100; display:flex; align-items:center; gap:0.6rem; background:#0c0f14; color:white; padding:0.65rem 0.7rem 0.65rem 1rem; border-radius:12px; font-size:0.85rem; font-weight:600; box-shadow:0 12px 32px rgba(0,0,0,0.28); transition:all .2s; max-width:calc(100vw - 2rem); }
+.vt-toast.on { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.vt-toast span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vt-toast button { border:none; background:#6366f1; color:white; border-radius:8px; padding:0.4rem 0.8rem; font-weight:700; cursor:pointer; font-family:inherit; flex-shrink:0; }
+.brief-bar .bb-vault { display:inline-flex; align-items:center; gap:0.3rem; }
+.gs-vlink { border:none; background:none; color:#4f46e5; font-weight:700; cursor:pointer; padding:0; font-size:inherit; font-family:inherit; text-decoration:underline; text-underline-offset:2px; }
+.vt-tools { flex-wrap:wrap; }
+.vt-who { height:38px; border:1px solid var(--line); border-radius:10px; background:white; padding:0 0.6rem; font-size:0.84rem; font-family:inherit; color:var(--ink); }
+.vt-rseg { display:flex; flex-wrap:wrap; gap:0.4rem; margin:0 0 0.9rem; }
+.vt-rseg b { font-weight:700; opacity:0.6; margin-left:0.15rem; }
+.vt-devchip { display:inline-flex; align-items:center; gap:0.4rem; background:#eef2ff; color:#4338ca; border-radius:999px; padding:0.3rem 0.4rem 0.3rem 0.8rem; font-size:0.8rem; font-weight:600; margin-bottom:0.9rem; }
+.vt-devchip button { border:none; background:white; border-radius:50%; width:22px; height:22px; cursor:pointer; color:#4338ca; font-size:0.7rem; }
+.vt-pill { display:inline-block; background:#f1f2f5; color:var(--ink2); border-radius:6px; font-size:0.66rem; font-weight:700; padding:0.12rem 0.45rem; }
+.vt-when { font-size:0.68rem; color:var(--ink4); margin-top:0.35rem; }
+.vt-tile .dsg-img img { filter:saturate(0.85); }
+.vt-tile { position:relative; }
+.vt-tile .br-tick { position:absolute; top:8px; right:8px; width:24px; height:24px; border-radius:50%; background:white; border:2px solid #d1d5db; display:flex; align-items:center; justify-content:center; color:transparent; }
+.vt-tile .br-tick svg { width:14px; height:14px; }
+.vt-tile.sel { outline:2.5px solid #6366f1; outline-offset:-2.5px; }
+.vt-tile.sel .br-tick { background:#6366f1; border-color:#6366f1; color:white; }
+.vt-tile .dsg-img { position:relative; }
+.vt-bar .ghost { color:#fca5a5; }
+.vts-top { display:flex; gap:0.9rem; align-items:flex-start; margin-bottom:0.5rem; }
+.vts-img { width:96px; height:120px; border-radius:12px; overflow:hidden; background:#f4f5f7; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.vts-img img { width:100%; height:100%; object-fit:cover; }
+.vts-meta { font-size:0.8rem; color:var(--ink3); line-height:1.6; margin:0.3rem 0 0.4rem; }
+.vts-meta .dsg-mini { margin-right:0.3rem; vertical-align:-3px; }
+.vtm-list { display:flex; flex-direction:column; gap:0.4rem; margin-top:0.75rem; max-height:55vh; overflow:auto; }
+.vtm-row { display:flex; align-items:center; gap:0.7rem; padding:0.5rem; border:1px solid var(--line); border-radius:12px; background:white; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink3); }
+.vtm-row:hover { border-color:#a5b4fc; background:#f8f9ff; }
+.vtm-img { width:42px; height:52px; border-radius:8px; overflow:hidden; background:#f4f5f7; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.vtm-img img { width:100%; height:100%; object-fit:cover; }
+.vtm-t { flex:1; min-width:0; display:flex; flex-direction:column; }
+.vtm-t b { color:var(--ink); font-size:0.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vtm-t small { font-size:0.74rem; color:var(--ink3); }
 body.read-only .style-send { display:inline-flex; }
 .prod-wrap.flash { animation:prodFlash 2.2s ease; }
 @keyframes prodFlash { 0%,60% { box-shadow:0 0 0 3px #6366f1; background:#eef2ff; } 100% { box-shadow:none; } }
@@ -1897,7 +1945,12 @@ const STAGES = ['development','sampling','samplereceived','ordersent','stocked']
 // Retired stages map onto the current four (agreed 2 Dec 2026)
 var STAGE_MAP={inspiration:'development',dropped:'development',rangeplan:'ordersent',signedoff:'ordersent'};
 function normStage(st){ st=st||'development'; return STAGE_MAP[st]||(STAGES.indexOf(st)>=0?st:'development'); }
-function normDevStages(d){ if(!d) return d; d.stage=normStage(d.stage); (d.products||[]).forEach(function(p){ if(p) p.stage=normStage(p.stage); }); return d; }
+function normDevStages(d){ if(!d) return d; d.stage=normStage(d.stage);
+  // Vaulted styles live in d._vault; everything else in the app only ever sees d.products (the live range)
+  var all=(d.products||[]).filter(function(p){ return p&&typeof p==='object'; });
+  all.forEach(function(p){ p.stage=normStage(p.stage); });
+  d._vault=all.filter(function(p){ return p.vault; }); d.products=all.filter(function(p){ return !p.vault; });
+  d._allVaulted=!d.products.length&&d._vault.length>0; return d; }
 const STAGE_LABELS = {inspiration:'Inspiration',development:'Development',sampling:'Sampling',samplereceived:'Sample Received',rangeplan:'Range Plan',signedoff:'Signed Off',ordersent:'Order Sent',stocked:'Stocked',dropped:'Not Placed'};
 const CATS = ['Outerwear','Tops','Bottoms','Underwear','Nightwear','Swimwear','Accessories','Footwear'];
 const BRANDS = ['BadRhino','Evans','Long Tall Sally','Pixie Girl','M&Co','Star x JM'];
@@ -2253,9 +2306,11 @@ function gsBanner(styles,pipe){
   if(!G.q) return '';
   var brands={}; (styles||[]).forEach(function(s){ if(s._dev) brands[canonBrand(s._dev.brand)]=1; });
   var n=(styles||[]).filter(function(s){ return !s._isPlaceholder; }).length, nb=Object.keys(brands).length;
-  return '<div class="gs-banner'+(pipe?' pipe':'')+'"><span class="gs-b-ic">'+GS_IC+'</span><div class="gs-b-t"><b>Results for “'+msgEsc(G.q)+'”</b><span>'+n+' style'+(n!==1?'s':'')+(nb>1?' across '+nb+' brands':nb===1?' · '+msgEsc(Object.keys(brands)[0]):'')+'</span></div><button class="gs-clear" onclick="gsClear()">Clear<span> search</span></button></div>';
+  var nv=vaultItems().filter(function(v){ return styleMatches(v.d,v.p); }).length;
+  return '<div class="gs-banner'+(pipe?' pipe':'')+'"><span class="gs-b-ic">'+GS_IC+'</span><div class="gs-b-t"><b>Results for “'+msgEsc(G.q)+'”</b><span>'+n+' style'+(n!==1?'s':'')+(nb>1?' across '+nb+' brands':nb===1?' · '+msgEsc(Object.keys(brands)[0]):'')
+    +(nv?' · <button class="gs-vlink" onclick="openVaultSearch()">+'+nv+' in the Vault</button>':'')+'</span></div><button class="gs-clear" onclick="gsClear()">Clear<span> search</span></button></div>';
 }
-function gsEmpty(){ return '<div class="empty-state" style="margin-top:2.5rem;"><div class="empty-state-icon bf-empty">'+GS_IC+'</div><h3>No styles match “'+msgEsc(G.q)+'”</h3><p>Try fewer words, part of a name, or clear any filters.</p></div>'; }
+function gsEmpty(){ var nv=vaultItems().filter(function(v){ return styleMatches(v.d,v.p); }).length; return '<div class="empty-state" style="margin-top:2.5rem;"><div class="empty-state-icon bf-empty">'+GS_IC+'</div><h3>No styles match “'+msgEsc(G.q)+'”</h3><p>Try fewer words, part of a name, or clear any filters.</p>'+(nv?'<button class="btn btn-ghost" style="margin-top:1rem;" onclick="openVaultSearch()">'+VAULT_IC+' '+nv+' match'+(nv!==1?'es':'')+' in the Vault</button>':'')+'</div>'; }
 // Desktop dropdown
 var _gsSel=-1;
 function gsOpenDrop(){ var i=$('gs-input'), d=$('gs-drop'); if(!i||!d) return; d.innerHTML=gsResultsHtml(i.value); d.classList.add('on'); _gsSel=-1; gsWire(d,i,function(){ gsCloseDrop(); i.blur(); }); $('tb-search').classList.toggle('has',!!i.value); }
@@ -2378,6 +2433,7 @@ function switchView(v){
   if(vp) vp.classList.toggle('active', v==='pipeline');
   var vs=$('view-select'); if(vs) vs.style.display=(v==='board')?'':'none';
   if(v!=='board' && G.selectMode) exitSelectMode(true);
+  if(v!=='designers'&&G.vt) G.vt.sel=null;
   if(v==='board'||v==='pipeline'){
     $('filter-bar').classList.remove('hidden');
   } else {
@@ -2482,7 +2538,7 @@ function filteredDevs(){
   var f=G.filters;
   function active(arr){ return Array.isArray(arr)&&arr.length>0; }
   return G.devs.filter(function(d){
-    if(d.description==='null') return false;
+    if(d.description==='null'||d._allVaulted) return false;
     if(!inActiveBrand(d)) return false;
     if(G.q&&!(d.products||[]).some(function(p){ return p&&p.description&&styleMatches(d,p); })) return false;
     // Dev-level filters — only apply when array has values
@@ -2545,7 +2601,7 @@ function brandSummaries(){
   var map={};
   savedBrands().forEach(function(b){ map[b]={key:b,devs:[],styles:0,stages:{},last:0,imgs:[]}; });
   (G.devs||[]).forEach(function(d){
-    if(d.description==='null') return;
+    if(d.description==='null'||d._allVaulted) return;
     var k=devBrandKey(d);
     var m=map[k]||(map[k]={key:k,devs:[],styles:0,stages:{},last:0,imgs:[]});
     m.devs.push(d);
@@ -2605,6 +2661,7 @@ function renderBrandHome(mc){
 }
 
 function renderMainContent(){
+  setTimeout(function(){ try{ vaultSelBar(); }catch(e){} },0);
   var mc=$('main-content');
   updateBrandSwitch();
   if(G.view==='brands') renderBrandHome(mc);
@@ -2649,9 +2706,10 @@ function isMine(s){ return G.user && (s.who.id===G.user.id || (!s.who.id && s.wh
 G.dsg={who:null, f:{season:'',brand:'',stage:'',dept:''}, q:'', group:'all'};
 // ── Briefs in Designers ──
 function dsgTabs(){
-  var n=(G.briefs||[]).length, t=G.dsg.tab||'people';
-  return '<div class="seg dsg-tabs"><button class="view-btn'+(t!=='briefs'?' active':'')+'" onclick="G.dsg.tab=\'people\';renderMainContent()">Designers</button>'
-    +'<button class="view-btn'+(t==='briefs'?' active':'')+'" onclick="G.dsg.tab=\'briefs\';renderMainContent()">Briefs'+(n?' <span class="tab-n">'+n+'</span>':'')+'</button></div>';
+  var n=(G.briefs||[]).length, t=G.dsg.tab||'people', nv=vaultItems().length;
+  return '<div class="seg dsg-tabs"><button class="view-btn'+(t!=='briefs'&&t!=='vault'?' active':'')+'" onclick="G.dsg.tab=\'people\';renderMainContent()">Designers</button>'
+    +'<button class="view-btn'+(t==='briefs'?' active':'')+'" onclick="G.dsg.tab=\'briefs\';renderMainContent()">Briefs'+(n?' <span class="tab-n">'+n+'</span>':'')+'</button>'
+    +'<button class="view-btn'+(t==='vault'?' active':'')+'" onclick="G.dsg.tab=\'vault\';renderMainContent()">Vault'+(nv?' <span class="tab-n">'+nv+'</span>':'')+'</button></div>';
 }
 var BRIEF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14.5l2 2 4-4.5"/></svg>';
 function shortDate(t){ var d=new Date(t); if(isNaN(d)) return ''; var n=new Date(); return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'}); }
@@ -2791,6 +2849,7 @@ function renderDesigners(mc){
   var people=Object.keys(by).map(function(k){ return by[k]; });
   people.sort(function(a,b){ var am=isMine(a.list[0])?0:1, bm=isMine(b.list[0])?0:1; return am-bm || a.who.name.localeCompare(b.who.name); });
   if(G.dsg.tab==='briefs') return renderBriefsPage(mc,null);
+  if(G.dsg.tab==='vault') return renderVaultPage(mc,null);
   var h='<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Every style the team has designed</p></div></div>'+dsgTabs();
   if(!people.length){ h+='<div class="empty-state" style="margin-top:3rem;"><div class="empty-state-icon">&#127912;</div><h3>No designs yet</h3><p>Styles appear here once a designer adds a development.</p></div></div>'; mc.innerHTML=h; return; }
   h+='<div class="dsg-people">';
@@ -2829,12 +2888,15 @@ function renderDesignerCollection(mc){
   var h='<div class="dsg-wrap"><div class="dsg-head"><button class="cs-back" onclick="G.dsg.who=null;renderMainContent()" title="All designers">&#8249;</button>'
     +(isAll?'<div class="dsg-av lg dsg-all-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.2 5 2.2 5 5.3"/></svg></div>':'<div class="dsg-av lg" style="background:'+adminColour(who.name)+';">'+initials(who.name)+'</div>')
     +'<div style="min-width:0;flex:1;"><h2 class="csl-title" style="font-size:1.2rem;">'+title+'</h2><div class="csl-sub">'+(isAll?'Everyone’s styles, newest first':msgEsc(who.name))+'</div></div>'
-    +(show.length&&G.dsg.ctab!=='briefs'?'<button class="btn btn-ghost btn-sm" onclick="dsgPdf()">&#128196; PDF</button>':'')+'</div>';
+    +(show.length&&G.dsg.ctab!=='briefs'&&G.dsg.ctab!=='vault'?'<button class="btn btn-ghost btn-sm" onclick="dsgPdf()">&#128196; PDF</button>':'')+'</div>';
   var bmap=briefMap(), nBriefed=base.filter(function(s){ return briefedFor(s.d.id,s.p.description,bmap).length; }).length;
   var nB=(G.briefs||[]).filter(function(b){ return isAll||String(b.createdById)===String(who.id)||b.createdByName===who.name||(b.sends||[]).some(function(x){ return x.sentByName===who.name; }); }).length;
-  h+='<div class="seg dsg-tabs"><button class="view-btn'+(G.dsg.ctab!=='briefs'?' active':'')+'" onclick="G.dsg.ctab=\'designs\';renderMainContent()">Designs <span class="tab-n">'+base.length+'</span></button>'
-    +'<button class="view-btn'+(G.dsg.ctab==='briefs'?' active':'')+'" onclick="G.dsg.ctab=\'briefs\';renderMainContent()">Briefs <span class="tab-n">'+nB+'</span></button></div>';
+  var nV=vaultItems(isAll?null:who).length;
+  h+='<div class="seg dsg-tabs"><button class="view-btn'+(G.dsg.ctab!=='briefs'&&G.dsg.ctab!=='vault'?' active':'')+'" onclick="G.dsg.ctab=\'designs\';renderMainContent()">Designs <span class="tab-n">'+base.length+'</span></button>'
+    +'<button class="view-btn'+(G.dsg.ctab==='briefs'?' active':'')+'" onclick="G.dsg.ctab=\'briefs\';renderMainContent()">Briefs <span class="tab-n">'+nB+'</span></button>'
+    +'<button class="view-btn'+(G.dsg.ctab==='vault'?' active':'')+'" onclick="G.dsg.ctab=\'vault\';renderMainContent()">Vault <span class="tab-n">'+nV+'</span></button></div>';
   if(G.dsg.ctab==='briefs'){ h+=renderBriefsPage(mc,isAll?null:who,true)+'</div>'; mc.innerHTML=h; wireBriefsPage(mc); return; }
+  if(G.dsg.ctab==='vault'){ h+=renderVaultPage(mc,isAll?null:who,true)+'</div>'; mc.innerHTML=h; wireVaultPage(mc); return; }
   if(mine){
     var latest=seasons[0]||'', week=Date.now()-7*864e5;
     var nNew=base.filter(function(s){ return s.at&&new Date(s.at).getTime()>week; }).length;
@@ -3202,6 +3264,7 @@ function openDetail(devId){
       +'<div class="prod-left">'
       +'<button class="prod-stage-btn" style="color:'+pStageCol+';" onclick="toggleProdStagePick(\''+d.id+'\','+pIdx+')">'+pStageLbl+' '+(pOpen?'&#9652;':'&#9662;')+'</button>'
       +(p.description?'<button class="style-send" onclick="shareOneStyle(\''+d.id+'\','+pIdx+')" title="Send this style" aria-label="Send this style">&#9992;&#65039;</button>':'')
+      +(p.sid&&canVault()?'<button class="style-vault" onclick="vaultAsk([{devId:\''+d.id+'\',sid:\''+p.sid+'\'}])" title="Move to the Vault" aria-label="Move to the Vault">'+VAULT_IC+'</button>':'')
       +'<span class="save-state" id="pss-'+pIdx+'"></span></div>';
     // Image
     if(p.image) prodHtml+='<img class="detail-product-img" src="'+imgThumb(p.image,160)+'" loading="lazy" onclick="openImgModal('+Math.max(0,allImgs.indexOf(p.image))+',\''+devId+'\')" style="cursor:zoom-in;">';
@@ -3252,7 +3315,8 @@ function openDetail(devId){
     '<div class="detail-head"><div class="detail-head-top"><div class="detail-title">'+d.description+'</div><button class="detail-close" onclick="closeDetail()">&#10005;</button></div>'+
     '<div class="detail-pills">'+(d.brand?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.brand+'</span>':'')+(d.seasonCode?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.seasonCode+'</span>':'')+'</div></div>'+
     '<div class="detail-body">'+stageBar+imgGrid+
-    ((d.products&&d.products.length>0)?'<div class="detail-section-title">Products ('+(d.products.length)+')</div>'+moveAll+prodHtml:'')+
+    ((d.products&&d.products.length>0)?'<div class="detail-section-title dst-row"><span>Products ('+(d.products.length)+')</span>'+(canVault()&&d.products.some(function(p){return p.sid;})?'<button class="vt-all" onclick="vaultDev(\''+d.id+'\')">'+VAULT_IC+'Vault '+(d.products.length>1?'all':'it')+'</button>':'')+'</div>'+moveAll+prodHtml:'')+
+    (d._vault&&d._vault.length?'<button class="vt-dev-note" onclick="openVault(null,\''+d.id+'\')">'+VAULT_IC+'<span>'+d._vault.length+' style'+(d._vault.length!==1?'s':'')+' from this development '+(d._vault.length!==1?'are':'is')+' in the Vault</span>&#8250;</button>':'')+
     '<div class="dsec"><button class="dsec-head" onclick="detailSecToggle(\'com\',\''+devId+'\')">Team comments <span id="cm-count">'+comments.length+'</span><i>'+(detailSecOpen('com')?'&#9652;':'&#9662;')+'</i></button>'+(detailSecOpen('com')?commHtml:'')+'</div>'+
     '</div>';
 
@@ -3556,6 +3620,7 @@ function addProductRow(data){
   var row=document.createElement('div');
   row.className='product-row';
   if(d.designerName){ row.dataset.designerId=d.designerId||''; row.dataset.designerName=d.designerName; }
+  if(d.sid) row.dataset.sid=d.sid;
   var pidx=G.formProducts.length;
   G.formProducts.push({description:d.description||'',colour:d.colour||'',qty:d.qty||'',targetCost:d.targetCost||d.price||'',retailPrice:d.retailPrice||'',storeGrade:d.storeGrade||'',intakeMonth:d.intakeMonth||'',category:d.category||'',department:d.department||'',seasonCode:d.seasonCode||'',image:d.image||null});
 
@@ -3902,6 +3967,7 @@ async function submitDev(){
     var pStage=row.querySelector('.product-stage'); var _dsg=row.dataset.designerName?{id:row.dataset.designerId||'',name:row.dataset.designerName}:(function(){ var ed=G.editId&&G.devs.find(function(x){return x.id===G.editId;}); var fb=ed&&designerOf(null,ed); if(fb) return fb; return canDesign(G.user)?{id:G.user.id,name:G.user.name}:null; })();
     products.push({description:name,pantone:pant?pant.value.trim():'',stage:pStage?pStage.value:'development',department:pd?pd.value:'',seasonCode:ps?ps.value:'',image:imgWrap?imgWrap.getAttribute('data-imgurl')||null:null});
     if(_dsg){ products[products.length-1].designerId=_dsg.id; products[products.length-1].designerName=_dsg.name; }
+    if(row.dataset.sid) products[products.length-1].sid=row.dataset.sid;
   });
   function fv(id){ var el=$(id); return el?el.value.trim():undefined; } // undefined = not on this form, not sent
   var body={
@@ -4454,7 +4520,8 @@ function updateBriefBar(){
   bar.innerHTML='<div class="bb-top"><div class="cnt">'+(n?n+' style'+(n!==1?'s':'')+' <span>from '+nd+' development'+(nd!==1?'s':'')+'</span>':'Tap styles to select them')+'</div>'
       +'<button class="bb-done" onclick="exitSelectMode()" title="Stop selecting">Done</button></div>'
     +'<div class="bb-links"><button class="bb-link" onclick="briefSelectAllShown()">Select all shown</button>'
-      +(n?'<button class="bb-link" onclick="G.briefSel=[];renderMainContent();updateBriefBar();">Clear</button>':'')+'</div>'
+      +(n?'<button class="bb-link" onclick="G.briefSel=[];renderMainContent();updateBriefBar();">Clear</button>':'')
+      +(n&&canVault()?'<button class="bb-link bb-vault" onclick="vaultSelected()">'+VAULT_IC+'Vault selected</button>':'')+'</div>'
     +'<div class="bb-actions"><button class="ghost" '+(n?'':'disabled ')+'onclick="shareFromBoard()">&#9992;&#65039; Send Message</button>'
       +'<button class="go" '+(n?'':'disabled ')+'onclick="openBriefReview()">Create brief &#8594;</button></div>';
   bar.classList.add('on');
@@ -4712,6 +4779,223 @@ function rxWho(devId,name,ev){
   draw('');
 }
 window.rxToggle=rxToggle; window.rxPick=rxPick; window.rxWho=rxWho;
+
+// ── VAULT ────────────────────────────────────────────────────────────────────
+// Styles that weren't placed are vaulted rather than deleted: off the Range Board,
+// kept (with reactions, briefs and designer) in their designer's Vault, and
+// restorable any time. Deleting forever only happens from the Vault.
+var VAULT_IC='<svg class="vt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>';
+var VAULT_REASONS=['Not placed','Cost','Duplicate','Maybe next season'];
+G.vt={q:'',r:'',who:'',dev:'',sel:null};
+function canVault(){ return !!G.user&&!isSupplier(G.user); }
+function vaultItems(who){
+  var out=[];
+  (G.devs||[]).forEach(function(d){ if(d.description==='null') return; (d._vault||[]).forEach(function(p){
+    var w=designerOf(p,d);
+    if(who&&!(w&&((who.id&&w.id===who.id)||String(w.name).toLowerCase()===String(who.name||'').toLowerCase()))) return;
+    out.push({d:d,p:p,who:w,key:w?dsgKey(w):'__none',at:(p.vault&&p.vault.at)||''});
+  }); });
+  return out.sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); });
+}
+function vaultFind(devId,sid){
+  var d=G.devs.find(function(x){ return x.id===devId; }); if(!d) return null;
+  var p=(d.products||[]).find(function(x){ return x.sid===sid; })||(d._vault||[]).find(function(x){ return x.sid===sid; });
+  return p?{d:d,p:p}:null;
+}
+function canDeleteVaulted(d,p){
+  if(isAdminUser(G.user)) return true;
+  var w=designerOf(p,d); return !!w&&((w.id&&w.id===G.user.id)||String(w.name).toLowerCase()===String(G.user.name).toLowerCase());
+}
+// Move styles between the range and the vault locally (the server call follows)
+function vaultLocal(items,on,stamp){
+  items.forEach(function(it){
+    var d=G.devs.find(function(x){ return x.id===it.devId; }); if(!d) return; d._vault=d._vault||[];
+    var from=on?d.products:d._vault, to=on?d._vault:d.products;
+    var i=from.findIndex(function(p){ return p.sid===it.sid; }); if(i<0) return;
+    var p=from.splice(i,1)[0];
+    if(on) p.vault=stamp||p.vault||{at:new Date().toISOString(),byName:G.user.name}; else delete p.vault;
+    to.push(p);
+    d._allVaulted=!d.products.length&&d._vault.length>0;
+  });
+}
+function vaultAfter(){
+  if(G.selectMode){ G.briefSel=[]; exitSelectMode(true); }
+  var ov=$('detail-overlay');
+  if(ov&&ov.classList.contains('open')&&G._detailId){
+    var d=G.devs.find(function(x){ return x.id===G._detailId; });
+    if(d&&d.products.length) keepScroll(function(){ openDetail(G._detailId); }); else closeDetail();
+  }
+  renderMainContent();
+}
+function vtToast(msg,undo){
+  var el=$('vt-toast'); if(!el){ el=document.createElement('div'); el.id='vt-toast'; el.className='vt-toast'; document.body.appendChild(el); }
+  el.innerHTML=VAULT_IC+'<span>'+msg+'</span>'+(undo?'<button>Undo</button>':'');
+  if(undo) el.querySelector('button').onclick=function(){ el.classList.remove('on'); undo(); };
+  var bar=document.querySelector('.brief-bar.on'); el.style.bottom=bar?(window.innerHeight-bar.getBoundingClientRect().top+10)+'px':'';
+  el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },6500);
+}
+function vaultName(items){ var f=items.length===1&&vaultFind(items[0].devId,items[0].sid); return f?'“'+f.p.description+'”':items.length+' styles'; }
+// Ask why (optional) and vault. items: [{devId,sid}]
+function vaultAsk(items){
+  items=(items||[]).filter(function(it){ return it&&it.sid; });
+  if(!items.length){ toast('Nothing to vault','error'); return; }
+  var whos={}; items.forEach(function(it){ var f=vaultFind(it.devId,it.sid); var w=f&&designerOf(f.p,f.d); whos[w?w.name:'Unassigned']=1; });
+  var wn=Object.keys(whos), where=wn.length===1?(wn[0]==='Unassigned'?'the Unassigned Vault':(wn[0]===G.user.name?'your Vault':wn[0].split(' ')[0]+'’s Vault')):'each designer’s Vault';
+  var n=items.length;
+  var bg=csSheet('<h3>Vault '+msgEsc(vaultName(items))+'?</h3><p class="sub">Takes '+(n===1?'it':'them')+' off the Range Board and into '+msgEsc(where)+'. Nothing is deleted — restore any time.</p>'
+    +'<div class="lbl">Why? (optional)</div><div class="vt-reasons">'+VAULT_REASONS.map(function(r){ return '<button class="vt-reason" data-r="'+r+'">'+r+'</button>'; }).join('')+'</div>'
+    +'<div class="bs-acts"><button class="btn btn-primary" data-r="">'+VAULT_IC+' Vault without a reason</button></div>');
+  bg.querySelectorAll('[data-r]').forEach(function(b){ b.onclick=function(){ csCloseSheet(); vaultDo(items,b.dataset.r); }; });
+}
+async function vaultDo(items,reason){
+  var stamp={at:new Date().toISOString(),byId:G.user.id,byName:G.user.name,reason:reason||''}, label=vaultName(items);
+  vaultLocal(items,true,stamp); vaultAfter();
+  vtToast(label+' moved to the Vault',function(){ vaultRestore(items,true); });
+  var r=await api('POST','/styles/vault',{items:items,vault:true,reason:reason||''});
+  if(!r){ toast('Couldn’t vault — please try again','error'); await loadData(); vaultAfter(); }
+}
+async function vaultRestore(items,quiet){
+  var reasons=items.map(function(it){ var f=vaultFind(it.devId,it.sid); return f&&f.p.vault?f.p.vault.reason:''; }), label=vaultName(items);
+  vaultLocal(items,false); if(G.vt.sel) items.forEach(function(it){ delete G.vt.sel[it.devId+'|'+it.sid]; }); vaultAfter();
+  if(quiet) toast('Back on the Range Board','success');
+  else vtToast(label+' back on the Range Board',function(){ vaultDo(items,reasons[0]||''); });
+  var r=await api('POST','/styles/vault',{items:items,vault:false});
+  if(!r){ toast('Couldn’t restore — please try again','error'); await loadData(); vaultAfter(); }
+}
+async function vaultDelete(items){
+  var ok=items.filter(function(it){ var f=vaultFind(it.devId,it.sid); return f&&f.p.vault&&canDeleteVaulted(f.d,f.p); });
+  if(!ok.length){ toast('Only admins or the style’s designer can delete it forever','error'); return; }
+  var skip=items.length-ok.length;
+  if(!(await askConfirm({title:'Delete '+vaultName(ok)+' forever?',body:'This removes '+(ok.length===1?'it':'them')+' from the Vault for good. It can’t be undone.'+(skip?' '+skip+' you can’t delete will stay in the Vault.':''),ok:'Delete forever'}))) return;
+  var r=await api('POST','/styles/delete',{items:ok});
+  if(!r){ toast('Couldn’t delete — please try again','error'); return; }
+  if(G.vt.sel) ok.forEach(function(it){ delete G.vt.sel[it.devId+'|'+it.sid]; });
+  await loadData(); vaultAfter();
+  toast((r.deleted||0)+' style'+(r.deleted!==1?'s':'')+' deleted forever'+(r.refused?' · '+r.refused+' kept':''),'success');
+}
+function vaultDev(devId){
+  var d=G.devs.find(function(x){ return x.id===devId; }); if(!d) return;
+  vaultAsk(d.products.filter(function(p){ return p.sid; }).map(function(p){ return {devId:d.id,sid:p.sid}; }));
+}
+function vaultSelected(){
+  vaultAsk(briefItems().filter(function(it){ return it.p.sid; }).map(function(it){ return {devId:it.dev.id,sid:it.p.sid}; }));
+}
+// One vaulted style: restore, restore elsewhere, or delete
+function vaultStyleSheet(devId,sid){
+  var f=vaultFind(devId,sid); if(!f) return; var d=f.d, p=f.p, v=p.vault||{}, w=designerOf(p,d);
+  var bg=csSheet('<div class="vts-top"><div class="vts-img">'+(isImgSrc(p.image)?'<img src="'+imgThumb(p.image,400)+'" alt="">':IMG_PH)+'</div><div style="min-width:0;">'
+    +'<h3>'+msgEsc(p.description)+'</h3><p class="sub">'+msgEsc([d.description,canonBrand(d.brand),p.seasonCode||d.seasonCode].filter(Boolean).join(' · '))+'</p>'
+    +'<div class="vts-meta">'+(w?'<span class="dsg-mini" style="background:'+adminColour(w.name)+';">'+initials(w.name)+'</span>by '+msgEsc(w.name)+'<br>':'')
+    +'Vaulted '+shortDate(v.at)+(v.byName?' by '+msgEsc(v.byName):'')+'</div>'+(v.reason?'<span class="vt-pill">'+msgEsc(v.reason)+'</span>':'')+'</div></div>'
+    +'<div class="bs-acts"><button class="btn btn-primary" data-a="restore">Restore to “'+msgEsc(d.description)+'”</button>'
+    +'<button class="btn btn-ghost" data-a="move">Restore into another development</button>'
+    +(canDeleteVaulted(d,p)?'<button class="btn btn-ghost bfs-del" data-a="del">Delete forever</button>':'')+'</div>');
+  bg.querySelector('[data-a="restore"]').onclick=function(){ csCloseSheet(); vaultRestore([{devId:devId,sid:sid}]); };
+  bg.querySelector('[data-a="move"]').onclick=function(){ vaultMoveSheet(devId,sid); };
+  var del=bg.querySelector('[data-a="del"]'); if(del) del.onclick=function(){ csCloseSheet(); vaultDelete([{devId:devId,sid:sid}]); };
+}
+function vaultMoveSheet(devId,sid){
+  var f=vaultFind(devId,sid); if(!f) return; var brand=canonBrand(f.d.brand);
+  var devs=G.devs.filter(function(d){ return d.id!==devId&&d.description&&d.description!=='null'&&brandAllowed(canonBrand(d.brand)); })
+    .sort(function(a,b){ var sa=canonBrand(a.brand)===brand?0:1, sb=canonBrand(b.brand)===brand?0:1; return sa-sb||String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
+  var bg=csSheet('<h3>Restore into…</h3><p class="sub">“'+msgEsc(f.p.description)+'” joins the development you pick, back at the Development stage.</p>'
+    +'<input class="form-input" id="vtm-q" placeholder="Search developments" autocomplete="off"><div class="vtm-list" id="vtm-list"></div>');
+  function draw(q){
+    q=(q||'').trim().toLowerCase();
+    var list=devs.filter(function(d){ return !q||[d.description,d.brand,d.seasonCode].join(' ').toLowerCase().indexOf(q)>=0; }).slice(0,60);
+    bg.querySelector('#vtm-list').innerHTML=list.length?list.map(function(d){
+      var img=(d.products.find(function(p){ return isImgSrc(p.image); })||{}).image;
+      var se=[]; d.products.forEach(function(p){ var s2=p.seasonCode||d.seasonCode; if(s2&&se.indexOf(s2)<0) se.push(s2); });
+      return '<button class="vtm-row" data-id="'+d.id+'"><span class="vtm-img">'+(img?'<img src="'+imgThumb(img,120)+'" alt="">':IMG_PH)+'</span><span class="vtm-t"><b>'+msgEsc(d.description)+'</b><small>'+msgEsc([canonBrand(d.brand),se.join('/'),d.products.length+' style'+(d.products.length!==1?'s':'')].filter(Boolean).join(' · '))+'</small></span>&#8250;</button>';
+    }).join(''):'<div class="bfs-none">No developments match.</div>';
+    bg.querySelectorAll('.vtm-row').forEach(function(b){ b.onclick=async function(){
+      var to=G.devs.find(function(x){ return x.id===b.dataset.id; }); csCloseSheet();
+      var r=await api('POST','/styles/move',{devId:devId,sid:sid,toDevId:b.dataset.id});
+      if(!r){ toast('Couldn’t restore — please try again','error'); return; }
+      await loadData(); vaultAfter(); toast('Restored into “'+(to?to.description:'development')+'”','success');
+    }; });
+  }
+  draw(''); var qi=bg.querySelector('#vtm-q'); qi.oninput=function(){ draw(qi.value); };
+}
+function openVault(whoKey,devId){
+  closeDetail(); G.dsg.who=null; G.dsg.tab='vault'; G.vt={q:'',r:'',who:whoKey||'',dev:devId||'',sel:null};
+  switchView('designers'); window.scrollTo(0,0);
+}
+function openVaultSearch(){ var q=G.q; gsClear(); openVault(); G.vt.q=q||''; renderMainContent(); }
+// The Vault page: everyone's (who=null) or one designer's
+function renderVaultPage(mc,who,embedded){
+  var vt=G.vt, base=vaultItems(who);
+  var list=base.filter(function(it){
+    if(!who&&vt.who&&it.key!==vt.who) return false;
+    if(vt.dev&&it.d.id!==vt.dev) return false;
+    var r=(it.p.vault&&it.p.vault.reason)||'';
+    if(vt.r&&(vt.r==='__none'?r:r!==vt.r)) return false;
+    var q=vt.q.trim().toLowerCase();
+    if(q&&[it.p.description,it.d.description,canonBrand(it.d.brand),it.p.seasonCode||it.d.seasonCode,it.p.pantone,it.p.department,it.who&&it.who.name,r].join(' ').toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  G._vtShown=list;
+  var h=embedded?'':'<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Vaulted styles — off the Range Board, kept for later</p></div></div>'+dsgTabs();
+  var rc={}; base.forEach(function(it){ var r=(it.p.vault&&it.p.vault.reason)||'__none'; rc[r]=(rc[r]||0)+1; });
+  var people={}; if(!who) base.forEach(function(it){ var k=it.key; (people[k]=people[k]||{n:0,name:it.who?it.who.name:'Unassigned'}).n++; });
+  var pk=Object.keys(people).sort(function(a,b){ return a==='__none'?1:b==='__none'?-1:people[a].name.localeCompare(people[b].name); });
+  h+='<div class="dsg-tools vt-tools"><input class="cs-search" id="vt-q" placeholder="Search the Vault" value="'+msgEsc(vt.q)+'">'
+    +(pk.length>1?'<select class="vt-who" id="vt-who"><option value="">All designers</option>'+pk.map(function(k){ return '<option value="'+msgEsc(k)+'"'+(vt.who===k?' selected':'')+'>'+msgEsc(people[k].name)+' ('+people[k].n+')</option>'; }).join('')+'</select>':'')
+    +(base.length?'<button class="cs-fbtn'+(vt.sel?' on':'')+'" id="vt-selbtn">'+(vt.sel?'Done':'Select')+'</button>':'')+'</div>';
+  var reasons=[['','All']].concat(VAULT_REASONS.filter(function(r){ return rc[r]; }).map(function(r){ return [r,r]; })).concat(rc.__none&&Object.keys(rc).length>1?[['__none','No reason']]:[]);
+  if(reasons.length>2) h+='<div class="vt-rseg">'+reasons.map(function(o){ return '<button class="filter-chip'+(vt.r===o[0]?' active':'')+'" data-vr="'+msgEsc(o[0])+'">'+msgEsc(o[1])+(o[0]?' <b>'+rc[o[0]]+'</b>':'')+'</button>'; }).join('')+'</div>';
+  if(vt.dev){ var dd=G.devs.find(function(x){ return x.id===vt.dev; }); h+='<div class="vt-devchip">From “'+msgEsc(dd?dd.description:'development')+'” <button onclick="G.vt.dev=\'\';renderMainContent()" aria-label="Show all">&#10005;</button></div>'; }
+  if(!base.length) h+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+VAULT_IC+'</div><h3>The Vault is empty</h3><p>Styles that aren’t placed can be vaulted from a development (the box icon next to each style) or with <b>Select</b> on the Range Board. They come off the board but are kept here to restore any time.</p></div>';
+  else if(!list.length) h+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+VAULT_IC+'</div><h3>Nothing matches</h3><p>Try a different search or filter.</p></div>';
+  else h+='<div class="dsg-count">'+(list.length===base.length?list.length+' vaulted style'+(list.length!==1?'s':''):'Showing '+list.length+' of '+base.length)+'</div>';
+  var groups=[], by={};
+  list.forEach(function(it){ if(!by[it.d.id]){ by[it.d.id]={d:it.d,items:[]}; groups.push(by[it.d.id]); } by[it.d.id].items.push(it); });
+  groups.forEach(function(g){
+    var se=[]; g.items.forEach(function(it){ var s2=it.p.seasonCode||g.d.seasonCode; if(s2&&se.indexOf(s2)<0) se.push(s2); });
+    h+='<div class="csl-group">'+msgEsc(g.d.description)+' <span>'+msgEsc([canonBrand(g.d.brand),se.join('/')].filter(Boolean).join(' · '))+' · '+g.items.length+'</span></div>';
+    h+='<div class="dsg-grid">'+g.items.map(function(it){
+      var v=it.p.vault||{}, k=it.d.id+'|'+it.p.sid, on=vt.sel&&vt.sel[k];
+      return '<div class="dsg-tile vt-tile'+(vt.sel?' selecting':'')+(on?' sel':'')+'" data-dev="'+it.d.id+'" data-sid="'+msgEsc(it.p.sid)+'">'
+        +'<div class="dsg-img">'+(isImgSrc(it.p.image)?'<img src="'+imgThumb(it.p.image,480)+'" loading="lazy">':IMG_PH)
+        +(!who&&it.who?'<span class="dsg-badge" title="'+msgEsc(it.who.name)+'">'+initials(it.who.name)+'</span>':'')
+        +(vt.sel?'<span class="br-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':'')+'</div>'
+        +'<div class="dsg-tile-body"><div class="dsg-tile-name">'+msgEsc(it.p.description)+'</div>'
+        +'<div class="dsg-tile-meta">'+[it.p.seasonCode||it.d.seasonCode,it.p.pantone].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div>'
+        +'<div class="dsg-tile-tags">'+(v.reason?'<span class="vt-pill">'+msgEsc(v.reason)+'</span>':'')+rxSummary(it.d.id,it.p.description,'sm')+'</div>'
+        +'<div class="vt-when">Vaulted '+shortDate(v.at)+(v.byName?' · '+msgEsc(v.byName.split(' ')[0]):'')+'</div></div></div>';
+    }).join('')+'</div>';
+  });
+  if(!embedded) h+='</div>';
+  vaultSelBar();
+  if(embedded) return h;
+  mc.innerHTML=h; wireVaultPage(mc);
+}
+function wireVaultPage(mc){
+  mc.querySelectorAll('.vt-tile').forEach(function(el){ el.onclick=function(e){
+    if(e.target.closest('.rx-sum')) return;
+    var k=el.dataset.dev+'|'+el.dataset.sid;
+    if(G.vt.sel){ if(G.vt.sel[k]) delete G.vt.sel[k]; else G.vt.sel[k]=1; el.classList.toggle('sel',!!G.vt.sel[k]); vaultSelBar(); return; }
+    vaultStyleSheet(el.dataset.dev,el.dataset.sid);
+  }; });
+  mc.querySelectorAll('[data-vr]').forEach(function(b){ b.onclick=function(){ G.vt.r=b.dataset.vr; renderMainContent(); }; });
+  var w=$('vt-who'); if(w) w.onchange=function(){ G.vt.who=w.value; renderMainContent(); };
+  var sb=$('vt-selbtn'); if(sb) sb.onclick=function(){ G.vt.sel=G.vt.sel?null:{}; renderMainContent(); };
+  var qi=$('vt-q'); if(qi) qi.addEventListener('input',function(){ G.vt.q=this.value; var pos=this.selectionStart; renderMainContent(); var n=$('vt-q'); if(n){ n.focus(); n.setSelectionRange(pos,pos); } });
+}
+function vaultSelBar(){
+  var bar=$('vt-bar'); if(!bar){ bar=document.createElement('div'); bar.id='vt-bar'; bar.className='brief-bar vt-bar'; document.body.appendChild(bar); }
+  var on=G.vt.sel&&G.view==='designers'&&(G.dsg.tab==='vault'||G.dsg.ctab==='vault');
+  if(!on){ bar.classList.remove('on'); return; }
+  var keys=Object.keys(G.vt.sel), n=keys.length;
+  var items=keys.map(function(k){ var i=k.indexOf('|'); return {devId:k.slice(0,i),sid:k.slice(i+1)}; });
+  bar.innerHTML='<div class="bb-top"><div class="cnt">'+(n?n+' selected':'Tap styles to select')+'</div><button class="bb-link" id="vtb-all">Select all shown</button></div>'
+    +'<div class="bb-actions"><button class="ghost" '+(n?'':'disabled ')+'id="vtb-del">Delete forever</button><button class="go" '+(n?'':'disabled ')+'id="vtb-res">Restore</button></div>';
+  bar.classList.add('on');
+  $('vtb-all').onclick=function(){ (G._vtShown||[]).forEach(function(it){ G.vt.sel[it.d.id+'|'+it.p.sid]=1; }); renderMainContent(); };
+  $('vtb-res').onclick=function(){ G.vt.sel=null; vaultRestore(items); };
+  $('vtb-del').onclick=async function(){ await vaultDelete(items); if(!Object.keys(G.vt.sel||{}).length){ G.vt.sel=null; renderMainContent(); } };
+}
+window.vaultAsk=vaultAsk; window.vaultDev=vaultDev; window.vaultSelected=vaultSelected; window.openVault=openVault; window.openVaultSearch=openVaultSearch; window.vaultStyleSheet=vaultStyleSheet;
 
 // ── SAVED BRIEFS ─────────────────────────────────────────────────────────────
 // Every brief is saved as a snapshot (so it can be re-opened exactly as sent) and each
