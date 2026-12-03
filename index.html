@@ -1992,7 +1992,20 @@ var G = {
 function $(id){ return document.getElementById(id); }
 function toast(msg, type){ var t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); setTimeout(function(){ t.className='toast'; },2800); }
 function loading(on){ var b=$('loading-bar'); b.className='loading-bar '+(on?'loading':'done'); if(!on) setTimeout(function(){ b.className='loading-bar'; },600); }
+// Background refreshes must never undo a change you just made. Every change to briefs or
+// developments bumps a counter; a refresh that started before the change throws its copy away.
+// Deleted ids are remembered so a stale copy can't bring them back.
+G._chg={briefs:0,devs:0}; G._gone={};
+function apiNoteChange(method,path){
+  if(method==='GET') return;
+  var p=String(path).split('?')[0];
+  if(p.indexOf('/briefs')===0) G._chg.briefs++;
+  if(p.indexOf('/developments')===0||p.indexOf('/styles')===0) G._chg.devs++;
+  var m=method==='DELETE'&&p.match(/^\/(briefs|developments)\/([^\/]+)$/); if(m) G._gone[m[2]]=1;
+}
+function apiNotGone(x){ return !(x&&G._gone[x.id]); }
 async function api(method, path, body){
+  apiNoteChange(method,path);
   try {
     var opts = { method: method, headers: {'Content-Type':'application/json'} };
     if (body) opts.body = JSON.stringify(body);
@@ -2183,20 +2196,21 @@ async function loadData(){
   var cats=encodeURIComponent((u.categories||[]).join(','));
   var dParams='?role='+role+'&company='+co;
   var tParams='?role='+role+'&company='+co+'&categories='+cats+'&supplierCompany='+co;
+  var chg0={briefs:G._chg.briefs,devs:G._chg.devs};
   var [dRes,tRes,bRes,mRes] = await Promise.all([
     api('GET','/developments'+dParams),
     api('GET','/tenders'+tParams),
     api('GET','/bids?role='+role+'&company='+co),
     api('GET','/messages')
   ]);
-  if(dRes&&dRes.developments&&dRes.developments.length>=0) G.devs=dRes.developments.map(normDevStages);
+  if(dRes&&dRes.developments&&dRes.developments.length>=0&&G._chg.devs===chg0.devs) G.devs=dRes.developments.filter(apiNotGone).map(normDevStages);
   // These don't depend on each other, so fetch them at the same time
   await Promise.all([
     (async function(){ try { await loadDirectMessages(); } catch(e) { console.warn('Messages not loaded:', e.message); } })(),
     (async function(){ try { var pr=await api('GET','/admin/users'); G.people=(pr&&pr.users)||[]; var me=G.people.find(function(x){return x.id===G.user.id;}); if(me){ G.user.brands=isAdminUser(G.user)?null:(Array.isArray(me.brands)?me.brands:null); try{ var k=localStorage.getItem('t_user')?localStorage:sessionStorage; k.setItem('t_user',JSON.stringify(G.user)); }catch(e){} } } catch(e){ G.people=G.people||[]; } })(),
     (async function(){ try { var ptRes=await api('GET','/pantones'); G.pantones=(ptRes&&ptRes.pantones)||[]; } catch(e){ G.pantones=[]; } })(),
     (async function(){ try { var csRes=await api('GET','/comp-shops'); if(csRes&&csRes.shops) G.compShops=csRes.shops; } catch(e){} })(),
-    (async function(){ try { var bRes=await api('GET','/briefs'); if(bRes&&bRes.briefs) G.briefs=bRes.briefs; } catch(e){} })(),
+    (async function(){ try { var bRes=await api('GET','/briefs'); if(bRes&&bRes.briefs&&G._chg.briefs===chg0.briefs){ var before=briefsSig(); G.briefs=bRes.briefs.filter(apiNotGone); if(briefsSig()!==before) setTimeout(briefsRefreshIfShown,0); } } catch(e){} })(),
     (async function(){ try { var rRes=await api('GET','/reactions'); if(rRes&&rRes.reactions) G.reactions=rRes.reactions; } catch(e){} })()
   ]);
   if(dRes&&dRes.devComments) G.devComments=dRes.devComments;
@@ -5304,6 +5318,14 @@ function briefAfterView(b,o){
   bg.querySelector('[data-a="copy"]').onclick=function(){ csCloseSheet(); };
 }
 // Badges and lists depend on briefs: refresh whatever is on screen
+function briefsSig(){ return (G.briefs||[]).map(function(b){ return b.id+':'+(b.sends||[]).length; }).join(','); }
+// A refresh found brief changes (e.g. from a colleague): redraw the Briefs list if it's on screen and you're not typing
+function briefsRefreshIfShown(){
+  if(G.view!=='designers'||!(G.dsg.tab==='briefs'||G.dsg.ctab==='briefs')) return;
+  var a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  if(document.querySelector('.cs-sheet-bg,.ask-bg')) return;
+  renderMainContent();
+}
 function refreshBriefViews(){
   try{
     if($('detail-overlay')&&$('detail-overlay').classList.contains('open')&&G._detailId) keepScroll(function(){ openDetail(G._detailId); });
