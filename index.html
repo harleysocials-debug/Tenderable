@@ -415,6 +415,28 @@ input, select, textarea { font-family: inherit; }
 .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.78rem; border-radius: 7px; }
 
 /* Comments */
+.cm-thread { display:flex; flex-direction:column; gap:0.95rem; margin-top:0.4rem; }
+.cm-empty { font-size:0.84rem; color:var(--ink4); padding:0.6rem 0; }
+.cm-item { display:flex; gap:0.65rem; transition:opacity .2s; }
+.cm-item.sending { opacity:0.55; }
+.cm-item.failed .cm-meta span { color:#dc2626; }
+.cm-av { width:32px; height:32px; border-radius:50%; color:white; font-size:0.7rem; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.cm-main { flex:1; min-width:0; }
+.cm-meta { display:flex; align-items:center; gap:0.45rem; font-size:0.78rem; }
+.cm-meta b { font-weight:700; color:var(--ink); }
+.cm-meta span { color:var(--ink4); font-size:0.74rem; }
+.cm-del { margin-left:auto; width:28px; height:28px; border-radius:8px; border:none; background:none; color:var(--ink4); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; opacity:0.55; }
+.cm-del svg { width:15px; height:15px; }
+.cm-item:hover .cm-del { opacity:1; }
+.cm-del:hover { background:#fef2f2; color:#dc2626; }
+.cm-text { font-size:0.88rem; color:var(--ink2); line-height:1.5; margin-top:0.15rem; overflow-wrap:anywhere; }
+.cm-retry { background:none; border:none; padding:0; margin-top:0.25rem; color:#dc2626; font-weight:700; font-size:0.78rem; cursor:pointer; font-family:inherit; }
+.cm-compose { display:flex !important; align-items:flex-end; gap:0.4rem; margin-top:1rem; background:#f8f9fb; border:1px solid var(--line); border-radius:22px; padding:0.3rem 0.3rem 0.3rem 0.95rem; transition:border-color .15s, background .15s; }
+.cm-compose:focus-within { border-color:#a5b4fc; background:white; box-shadow:0 0 0 3px rgba(99,102,241,0.12); }
+.cm-compose textarea { flex:1; border:none; background:none; resize:none; font:inherit; font-size:0.9rem; line-height:1.4; padding:0.45rem 0; max-height:140px; outline:none; color:var(--ink); }
+.cm-send { width:36px; height:36px; border-radius:50%; border:none; background:#e5e7eb; color:white; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:background .15s; }
+.cm-send.on { background:linear-gradient(135deg,#6366f1,#4f46e5); }
+.cm-send svg { width:18px; height:18px; }
 .comment-thread { margin-top: 1.25rem; }
 .comment-item { display: flex; gap: 0.75rem; margin-bottom: 0.85rem; }
 .comment-avatar { width: 30px; height: 30px; border-radius: 50%; background: #e0e7ff; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; color: #6366f1; flex-shrink: 0; }
@@ -2824,14 +2846,10 @@ function openDetail(devId){
   }
 
   // Comments
-  var commHtml='<div class="comment-thread">';
-  comments.forEach(function(c,cIdx){
-    var canDel=isBuyer||(c.userName===u.name);
-    commHtml+='<div class="comment-item"><div class="comment-avatar">'+initials(c.userName)+'</div><div class="comment-bubble"><div class="comment-meta"><span class="comment-author">'+( c.userName||'')+'</span><span class="comment-time">'+new Date(c.createdAt).toLocaleString()+'</span>'+(canDel?'<button style="background:none;border:none;color:var(--ink4);font-size:0.75rem;cursor:pointer;margin-left:auto;padding:0 0.25rem;" data-devid="'+devId+'" data-cid="'+(c.id||'')+' " data-cidx="'+cIdx+'" onclick="window.delComment(this)" title="Delete">&#128465;</button>':'')+'</div><div class="comment-text">'+( c.comment||'')+'</div></div></div>';
-  });
-  commHtml+='</div>';
+  var commHtml='<div class="cm-thread" id="cm-thread">'+(comments.length?comments.map(function(c){ return commentHtml(c,devId); }).join(''):'<div class="cm-empty">No comments yet. Start the conversation with your team.</div>')+'</div>';
   if(isBuyer||u.type==='stakeholder'){
-    commHtml+='<div class="comment-input-row"><input class="comment-input" id="detail-comment" placeholder="Add a comment..."  onkeydown="if(event.key===\'Enter\')postComment(\''+devId+'\')"><button class="comment-post" onclick="postComment(\''+devId+'\')">Post</button></div>';
+    commHtml+='<div class="cm-compose comment-input-row"><textarea id="detail-comment" rows="1" placeholder="Write a comment…" oninput="cmGrow(this)" onkeydown="cmKey(event,\''+devId+'\')"></textarea>'
+      +'<button class="cm-send" id="cm-send" onclick="postComment(\''+devId+'\')" aria-label="Post comment" title="Post comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>';
   }
 
   var agreedSection=d.status==='agreed_offline'?'<div style="background:var(--approved-bg);border:1px solid rgba(16,185,129,0.25);border-radius:10px;padding:1rem;margin-bottom:1rem;"><div style="font-size:0.72rem;font-weight:700;color:var(--ink4);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.4rem;">Agreed Offline</div><div style="font-size:1.1rem;font-weight:800;color:var(--agreed);">&pound;'+parseFloat(d.agreedPrice||0).toFixed(2)+(d.agreedSupplier?' &bull; '+d.agreedSupplier:'')+'</div></div>':'';
@@ -2841,7 +2859,7 @@ function openDetail(devId){
     '<div class="detail-pills">'+(d.brand?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.brand+'</span>':'')+(d.seasonCode?'<span class="detail-pill" style="background:var(--line2);color:var(--ink2);">'+d.seasonCode+'</span>':'')+'</div></div>'+
     '<div class="detail-body">'+stageBar+imgGrid+
     ((d.products&&d.products.length>0)?'<div class="detail-section-title">Products ('+(d.products.length)+')</div>'+moveAll+prodHtml:'')+
-    '<div class="dsec"><button class="dsec-head" onclick="detailSecToggle(\'com\',\''+devId+'\')">Team comments <span>'+comments.length+'</span><i>'+(detailSecOpen('com')?'&#9652;':'&#9662;')+'</i></button>'+(detailSecOpen('com')?commHtml:'')+'</div>'+
+    '<div class="dsec"><button class="dsec-head" onclick="detailSecToggle(\'com\',\''+devId+'\')">Team comments <span id="cm-count">'+comments.length+'</span><i>'+(detailSecOpen('com')?'&#9652;':'&#9662;')+'</i></button>'+(detailSecOpen('com')?commHtml:'')+'</div>'+
     '</div>';
 
   var actions='<div class="detail-actions">';
@@ -2867,17 +2885,46 @@ function closeDetail(){ $('detail-overlay').classList.remove('open'); }
 window.openDetail=openDetail;
 function closeDetailIfBg(e){ if(e.target===$('detail-overlay')) closeDetail(); }
 
-async function postComment(devId){
-  var inp=$('detail-comment'); if(!inp) return;
-  var txt=inp.value.trim(); if(!txt) return;
-  inp.value='';
+// ── Comments: posted and deleted in place (no panel rebuild) ──
+function relTime(t){
+  var d=new Date(t); if(isNaN(d)) return ''; var s=(Date.now()-d)/1000;
+  if(s<60) return 'Just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<6*3600) return Math.floor(s/3600)+'h ago';
+  var hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}), today=new Date(), y=new Date(); y.setDate(y.getDate()-1);
+  if(d.toDateString()===today.toDateString()) return 'Today '+hm; if(d.toDateString()===y.toDateString()) return 'Yesterday '+hm;
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.getFullYear()===today.getFullYear()?undefined:'numeric'})+', '+hm;
+}
+function commentHtml(c,devId,state){
+  var u=G.user||{}, mine=c.userName===u.name, canDel=(!isSupplier(u))&&(isBuyerUser(u)||mine)&&c.id;
+  var full=new Date(c.createdAt); full=isNaN(full)?'':full.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+  return '<div class="cm-item'+(state?' '+state:'')+'"'+(c.id?' data-cid="'+msgEsc(c.id)+'"':'')+'>'
+    +'<div class="cm-av" style="background:'+adminColour(c.userName||'?')+';">'+msgEsc(initials(c.userName||'?'))+'</div>'
+    +'<div class="cm-main"><div class="cm-meta"><b>'+msgEsc(mine?'You':(c.userName||'Someone'))+'</b><span title="'+msgEsc(full)+'">'+(state==='sending'?'Sending…':state==='failed'?'Not sent':relTime(c.createdAt))+'</span>'
+    +(canDel?'<button class="cm-del" onclick="deleteComment(\''+devId+'\',\''+msgEsc(c.id)+'\')" aria-label="Delete comment" title="Delete comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>':'')
+    +'</div><div class="cm-text">'+msgEsc(c.comment||'').replace(/\n/g,'<br>')+'</div>'
+    +(state==='failed'?'<button class="cm-retry" onclick="cmRetry(this,\''+devId+'\')">Tap to try again</button>':'')+'</div></div>';
+}
+function isBuyerUser(u){ return u&&(u.type==='buyer'||u.type==='stakeholder'||isAdminUser(u)); }
+function cmGrow(t){ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,140)+'px'; var b=$('cm-send'); if(b) b.classList.toggle('on',!!t.value.trim()); }
+function cmKey(e,devId){ if(e.key==='Enter'&&!e.shiftKey&&!window.matchMedia('(pointer:coarse)').matches){ e.preventDefault(); postComment(devId); } }
+function cmCount(devId){ var c=$('cm-count'); if(c) c.textContent=(G.devComments[devId]||[]).length; }
+async function postComment(devId,retryText,retryEl){
+  var inp=$('detail-comment'), txt=retryText||(inp?inp.value.trim():''); if(!txt) return;
+  if(!retryText&&inp){ inp.value=''; cmGrow(inp); }
+  var th=$('cm-thread'); if(!th) return; var em=th.querySelector('.cm-empty'); if(em) em.remove();
+  var tmp={userName:G.user.name,comment:txt,createdAt:new Date().toISOString()};
+  var wrap=document.createElement('div'); wrap.innerHTML=commentHtml(tmp,devId,'sending'); var el=wrap.firstChild;
+  if(retryEl) retryEl.replaceWith(el); else th.appendChild(el);
+  el.scrollIntoView({block:'nearest',behavior:'smooth'});
   var r=await api('POST','/developments/'+devId+'/comments',{comment:txt});
-  if(r){
-    if(!G.devComments[devId]) G.devComments[devId]=[];
-    G.devComments[devId].push({userName:G.user.name,comment:txt,createdAt:new Date().toISOString()});
-    openDetail(devId);
+  if(r&&r.comment){
+    var c={id:r.comment.id,userName:r.comment.userName||G.user.name,comment:r.comment.comment||txt,createdAt:r.comment.createdAt||tmp.createdAt};
+    if(!G.devComments[devId]) G.devComments[devId]=[]; G.devComments[devId].push(c);
+    wrap.innerHTML=commentHtml(c,devId); var done=wrap.firstChild; el.replaceWith(done); cmCount(devId);
+  } else {
+    wrap.innerHTML=commentHtml(tmp,devId,'failed'); var f=wrap.firstChild; f.dataset.text=txt; el.replaceWith(f);
   }
 }
+function cmRetry(btn,devId){ var it=btn.closest('.cm-item'); postComment(devId,it.dataset.text,it); }
 
 function showSaveState(id, state){
   var el=$(id); if(!el) return;
@@ -3533,18 +3580,18 @@ function tcf(btn){ toggleConfirmField(btn.dataset.devid, parseInt(btn.dataset.pi
 window.tcf=tcf;
 
 
-async function deleteComment(devId, commentId, cidx){
+async function deleteComment(devId, commentId){
   if(!(await askConfirm({title:'Delete this comment?',body:'It will be removed for everyone on this development.'}))) return;
+  var el=document.querySelector('.cm-item[data-cid="'+CSS.escape(commentId)+'"]'); if(el) el.classList.add('sending');
   var r = await api('DELETE','/developments/'+devId+'/comments/'+commentId);
   if(r){
-    if(G.devComments[devId]) G.devComments[devId].splice(cidx,1);
-    openDetail(devId);
-    toast('Comment deleted');
-  } else toast('Delete failed','error');
+    G.devComments[devId]=(G.devComments[devId]||[]).filter(function(c){ return c.id!==commentId; });
+    if(el) el.remove(); cmCount(devId);
+    var th=$('cm-thread'); if(th&&!th.querySelector('.cm-item')) th.innerHTML='<div class="cm-empty">No comments yet. Start the conversation with your team.</div>';
+    toast('Comment deleted','success');
+  } else { if(el) el.classList.remove('sending'); toast('Delete failed','error'); }
 }
-function delComment(btn){
-  deleteComment(btn.dataset.devid.trim(), btn.dataset.cid.trim(), parseInt(btn.dataset.cidx));
-}
+function delComment(btn){ deleteComment(btn.dataset.devid.trim(), btn.dataset.cid.trim()); }
 window.delComment=delComment;
 
 
