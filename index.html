@@ -3259,13 +3259,16 @@ window.pickDesigner=pickDesigner; window.dsgPdf=dsgPdf; window.renderDesigners=r
 // No grouping unless 2+ depts are selected in the Dept filter; then group by those depts.
 // The board is sectioned by department (how a range is built and reviewed); no department -> "No department", last
 function styleDept(s){ return (s._isPlaceholder?s._dev.department:(s.department||s._dev.department))||'__other'; }
-// Within each department, the furthest-ahead season comes first (SS28 → AW27 → SS27 → no season);
+// Within each department, the furthest-ahead season comes first (SS28 → AW27 → SS27 → no season), then by stage (earliest first);
 // same season keeps its usual order. "Most loved first" overrides this when it's switched on.
+// Then, within a season, newest work first: Inspiration → Development → Sampling → … → Order Sent → Stocked
+var STAGE_FLOW=['inspiration','development','sampling','samplereceived','rangeplan','signedoff','ordersent','stocked','dropped'];
+function styleStageRank(s){ var i=STAGE_FLOW.indexOf(normStage((s._isPlaceholder?s._dev.stage:s.stage)||'development')); return i<0?1:i; }
 function styleSeason(s){ return s._isPlaceholder?s._dev.seasonCode:(s.seasonCode||s._dev.seasonCode); }
 function groupByDept(styles){
   var g={}; styles.forEach(function(s){ var k=styleDept(s); (g[k]=g[k]||[]).push(s); });
   if((G.filters&&G.filters.loved||[]).indexOf('top')<0) Object.keys(g).forEach(function(k){
-    g[k]=g[k].map(function(x,i){ return [x,i]; }).sort(function(a,b){ return seasonRank(styleSeason(b[0]))-seasonRank(styleSeason(a[0]))||a[1]-b[1]; }).map(function(x){ return x[0]; });
+    g[k]=g[k].map(function(x,i){ return [x,i]; }).sort(function(a,b){ return seasonRank(styleSeason(b[0]))-seasonRank(styleSeason(a[0]))||styleStageRank(a[0])-styleStageRank(b[0])||a[1]-b[1]; }).map(function(x){ return x[0]; });
   });
   return g;
 }
