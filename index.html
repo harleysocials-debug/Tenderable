@@ -1784,6 +1784,113 @@ body.read-only .style-send { display:inline-flex; }
 .dsg-count { font-size:0.75rem; color:var(--ink3); margin:0.3rem 0 0.7rem; }
 .csl-group span { font-weight:600; color:var(--ink4); margin-left:0.3rem; }
 .dsg-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:0.75rem; }
+/* ── Edits ── */
+.ed-ic { width:15px; height:15px; flex-shrink:0; vertical-align:-3px; }
+.ed-wrap { max-width:1300px; width:100%; box-sizing:border-box; margin:0 auto; padding:1.25rem 1.5rem 4rem; }
+.ed-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:1rem; }
+.ed-tile { background:white; border:1px solid var(--line); border-radius:16px; overflow:hidden; cursor:pointer; transition:box-shadow .15s, transform .15s; }
+.ed-tile:hover { box-shadow:0 10px 28px rgba(15,23,42,0.1); transform:translateY(-2px); }
+.ed-tile-body { padding:0.75rem 0.9rem 0.85rem; }
+.ed-tile-name { font-weight:800; font-size:0.95rem; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ed-tile-meta { font-size:0.76rem; color:var(--ink3); margin-top:0.15rem; }
+.ed-tile-share { font-size:0.72rem; color:#6366f1; font-weight:600; margin-top:0.3rem; }
+.ed-mosaic { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2px; aspect-ratio:4/3; background:var(--line2); overflow:hidden; }
+.ed-mosaic div { overflow:hidden; background:#f4f5f7; }
+.ed-mosaic img { width:100%; height:100%; object-fit:cover; display:block; }
+.ed-mosaic.n1 div { grid-column:1 / span 2; grid-row:1 / span 2; }
+.ed-mosaic.n2 div { grid-row:1 / span 2; }
+.ed-mosaic.n3 div:first-child { grid-row:1 / span 2; }
+.ed-mosaic-empty { grid-column:1 / span 2; grid-row:1 / span 2; display:flex; align-items:center; justify-content:center; color:#a5b4fc; background:#f5f6ff !important; }
+.ed-mosaic-empty .ed-ic { width:34px; height:34px; }
+.ed-back { border:none; background:none; color:var(--ink3); font-weight:600; font-size:0.85rem; cursor:pointer; padding:0.2rem 0; margin-bottom:0.6rem; font-family:inherit; }
+.ed-back:hover { color:#4f46e5; }
+.ed-head { margin-bottom:1rem; }
+.ed-title-row { display:flex; align-items:center; gap:0.4rem; }
+.ed-title { font-size:1.6rem; font-weight:800; letter-spacing:-0.02em; margin:0; color:var(--ink); word-break:break-word; }
+.ed-pen { border:none; background:none; color:var(--ink4); font-size:1rem; cursor:pointer; width:32px; height:32px; border-radius:8px; flex-shrink:0; }
+.ed-pen:hover { background:var(--line2); color:var(--ink); }
+.ed-desc { margin-top:0.4rem; font-size:0.92rem; color:var(--ink2); line-height:1.5; max-width:760px; }
+.ed-desc.can { cursor:text; border-radius:8px; }
+.ed-desc.can:hover { background:#f8f9fb; }
+.ed-adddesc { margin-top:0.35rem; border:none; background:none; color:#6366f1; font-weight:600; font-size:0.85rem; cursor:pointer; padding:0; font-family:inherit; }
+.ed-meta { font-size:0.78rem; color:var(--ink4); margin-top:0.5rem; }
+.ed-tools { display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; padding:0.75rem 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-bottom:1.25rem; }
+.ed-sp { flex:1; }
+.ed-toggle { display:inline-flex; align-items:center; gap:0.4rem; height:34px; padding:0 0.8rem; border:1px solid var(--line); border-radius:10px; background:white; font-size:0.8rem; font-weight:600; color:var(--ink2); cursor:pointer; font-family:inherit; }
+.ed-toggle b { font-size:0.68rem; letter-spacing:0.05em; color:var(--ink4); }
+.ed-toggle.on { background:#eef2ff; border-color:#c7d2fe; color:#4338ca; }
+.ed-toggle.on b { color:#6366f1; }
+.ed-seg .view-btn { height:30px; font-size:0.78rem; }
+.ed-dots { font-size:1.1rem; line-height:1; }
+.ed-hidden { background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:10px; padding:0.55rem 0.8rem; font-size:0.8rem; margin-bottom:1rem; }
+.ed-gh { margin-top:0.5rem; }
+.ed-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem; margin-bottom:1.25rem; }
+.ed-card { background:white; border:1px solid var(--line); border-radius:14px; overflow:hidden; cursor:pointer; position:relative; transition:box-shadow .15s, opacity .15s; }
+.ed-card:hover { box-shadow:0 8px 24px rgba(15,23,42,0.09); }
+.ed-card[draggable] { cursor:grab; }
+.ed-card.dragging { opacity:0.4; }
+.ed-card.drop-before { box-shadow:-4px 0 0 0 #6366f1; }
+.ed-card.drop-after { box-shadow:4px 0 0 0 #6366f1; }
+.ed-card.st-removed, .ed-card.st-vault { opacity:0.75; }
+.ed-img { position:relative; aspect-ratio:4/5; background:#f4f5f7; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.ed-img img { width:100%; height:100%; object-fit:cover; display:block; }
+.ed-gone { font-size:2rem; opacity:0.4; }
+.ed-num { position:absolute; top:8px; left:8px; min-width:30px; height:30px; padding:0 0.4rem; border-radius:10px; background:#0c0f14; color:white; font-weight:800; font-size:0.9rem; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.25); }
+.ed-badge { position:absolute; left:8px; right:8px; bottom:8px; display:flex; align-items:center; justify-content:center; gap:0.3rem; background:rgba(255,255,255,0.92); color:var(--ink2); border-radius:8px; font-size:0.7rem; font-weight:700; padding:0.3rem; }
+.ed-badge.rm { color:#b91c1c; }
+.ed-more { position:absolute; top:8px; right:8px; width:32px; height:32px; border-radius:50%; border:none; background:rgba(255,255,255,0.92); color:var(--ink2); font-size:1.05rem; cursor:pointer; box-shadow:0 2px 8px rgba(15,23,42,0.15); line-height:1; }
+.ed-more:hover { background:white; color:var(--ink); }
+.ed-body { padding:0.65rem 0.75rem 0.75rem; }
+.ed-name { font-weight:800; font-size:0.86rem; color:var(--ink); line-height:1.3; }
+.ed-m { font-size:0.72rem; color:var(--ink3); margin-top:0.2rem; }
+.ed-pan { font-size:0.7rem; color:#7e22ce; font-weight:600; margin-top:0.25rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ed-rx:empty { display:none; }
+.ed-rx { margin-top:0.3rem; }
+.ed-note { margin-top:0.5rem; font-size:0.76rem; color:var(--ink2); background:#fffbeb; border-left:3px solid #f59e0b; border-radius:6px; padding:0.35rem 0.5rem; line-height:1.4; }
+.ed-note.can:hover { background:#fef3c7; }
+.ed-addnote { margin-top:0.45rem; border:1px dashed var(--line); background:none; color:var(--ink4); border-radius:8px; font-size:0.72rem; font-weight:600; padding:0.25rem 0.55rem; cursor:pointer; font-family:inherit; }
+.ed-addnote:hover { border-color:#f59e0b; color:#b45309; }
+.ed-menu { display:flex; flex-direction:column; margin-top:0.4rem; }
+.ed-menu button { display:flex; flex-direction:column; align-items:flex-start; gap:0.1rem; text-align:left; border:none; border-top:1px solid var(--line2); background:none; padding:0.8rem 0.2rem; font-size:0.95rem; font-weight:600; color:var(--ink); cursor:pointer; font-family:inherit; }
+.ed-menu button small { font-size:0.75rem; font-weight:500; color:var(--ink3); }
+.ed-menu button:hover { color:#4f46e5; }
+.ed-menu button.danger { color:#dc2626; }
+.ed-menu-hint { font-size:0.8rem; color:var(--ink3); padding:0.6rem 0.2rem; border-top:1px solid var(--line2); }
+.ed-all { display:flex; align-items:center; gap:0.6rem; border:1px solid var(--line); border-radius:12px; padding:0.6rem 0.7rem; margin:0.5rem 0 0.9rem; cursor:pointer; }
+.ed-all input { width:18px; height:18px; accent-color:#6366f1; }
+.ed-all span { flex:1; display:flex; flex-direction:column; font-size:0.88rem; }
+.ed-all small { font-size:0.74rem; color:var(--ink3); }
+.ed-all select, .eds-row select { height:32px; border:1px solid var(--line); border-radius:8px; background:white; font-size:0.78rem; font-family:inherit; padding:0 0.3rem; }
+.eds-row { display:flex; align-items:center; gap:0.6rem; padding:0.4rem 0; }
+.eds-row .msg-user-avatar { width:30px; height:30px; font-size:0.7rem; }
+.eds-row span { flex:1; font-size:0.88rem; font-weight:600; }
+.eds-row button { border:none; background:none; color:var(--ink4); cursor:pointer; width:28px; height:28px; border-radius:8px; }
+.eds-row button:hover { background:#fef2f2; color:#dc2626; }
+#eds-q { margin-top:0.5rem; }
+.ed-newrow { display:flex; align-items:center; gap:0.7rem; width:100%; border:1.5px dashed #c7d2fe; background:#f8f9ff; border-radius:12px; padding:0.65rem 0.7rem; cursor:pointer; font-size:0.92rem; color:#4338ca; font-family:inherit; margin:0.4rem 0 0.6rem; }
+.ed-plus { width:36px; height:36px; border-radius:10px; background:#6366f1; color:white; display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:700; }
+.ed-pickl { display:flex; flex-direction:column; gap:0.4rem; max-height:50vh; overflow:auto; }
+.ed-pickrow { display:flex; align-items:center; gap:0.7rem; padding:0.45rem; border:1px solid var(--line); border-radius:12px; background:white; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink3); }
+.ed-pickrow:hover { border-color:#a5b4fc; background:#f8f9ff; }
+.ed-pickrow .ed-mosaic { width:52px; height:52px; aspect-ratio:auto; border-radius:8px; flex-shrink:0; }
+.ed-pr-t { flex:1; min-width:0; display:flex; flex-direction:column; }
+.ed-pr-t b { color:var(--ink); font-size:0.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ed-pr-t small { font-size:0.74rem; }
+.style-ed .ed-ic { width:16px; height:16px; }
+.style-ed:hover { color:#4f46e5; }
+.share-card.ed-share .ed-mosaic { border-radius:10px; height:150px; aspect-ratio:auto; }
+.share-kicker { display:flex; align-items:center; gap:0.3rem; font-size:0.66rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#6366f1; margin-bottom:0.15rem; }
+@media (max-width:768px){
+  .ed-wrap { padding:1rem 0.9rem 5rem; }
+  .ed-grid { grid-template-columns:1fr 1fr; gap:0.65rem; }
+  .ed-cards { grid-template-columns:1fr 1fr; gap:0.65rem; }
+  .ed-title { font-size:1.3rem; }
+  .ed-tools { gap:0.4rem; }
+  .ed-seg { order:5; width:100%; }
+  .ed-seg .view-btn { flex:1; }
+  .ed-tools .btn-sm { padding:0 0.7rem; }
+  .ed-tile-name { font-size:0.86rem; }
+}
 .dsg-tile { background:white; border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; transition:all 0.15s; }
 .dsg-tile:hover { border-color:#6366f1; box-shadow:var(--shadow-lg); }
 .dsg-img { position:relative; padding-top:110%; background:var(--line2); }
@@ -2099,8 +2206,9 @@ function apiNoteChange(method,path){
   if(method==='GET') return;
   var p=String(path).split('?')[0];
   if(p.indexOf('/briefs')===0) G._chg.briefs++;
+  if(p.indexOf('/edits')===0) G._chg.edits=(G._chg.edits||0)+1;
   if(p.indexOf('/developments')===0||p.indexOf('/styles')===0) G._chg.devs++;
-  var m=method==='DELETE'&&p.match(/^\/(briefs|developments)\/([^\/]+)$/); if(m) G._gone[m[2]]=1;
+  var m=method==='DELETE'&&p.match(/^\/(briefs|developments|edits)\/([^\/]+)$/); if(m) G._gone[m[2]]=1;
 }
 function apiNotGone(x){ return !(x&&G._gone[x.id]); }
 async function api(method, path, body){
@@ -2277,7 +2385,7 @@ window.doRegister = async function doRegister(){
   try{ localStorage.setItem('t_last',JSON.stringify({name:G.user.name,pinLen:pin.length})); }catch(e){}
   await loadData(); startApp();
 };
-function _npReset(){ _npSeen=null; _dmPending=[]; G_cleared={}; clearInterval(_npFast); var st=$('np-stack'); if(st) st.remove(); }
+function _npReset(){ G.edOpen=null; G.edits=[]; _npSeen=null; _dmPending=[]; G_cleared={}; clearInterval(_npFast); var st=$('np-stack'); if(st) st.remove(); }
 function doLogout(){
   stopPolling(); _npReset();
   G.activeBrand=null; try{ sessionStorage.removeItem('t_brand'); sessionStorage.removeItem('t_user'); }catch(e){}
@@ -2295,7 +2403,7 @@ async function loadData(){
   var cats=encodeURIComponent((u.categories||[]).join(','));
   var dParams='?role='+role+'&company='+co;
   var tParams='?role='+role+'&company='+co+'&categories='+cats+'&supplierCompany='+co;
-  var chg0={briefs:G._chg.briefs,devs:G._chg.devs};
+  var chg0={briefs:G._chg.briefs,devs:G._chg.devs,edits:G._chg.edits||0};
   var [dRes,tRes,bRes,mRes] = await Promise.all([
     api('GET','/developments'+dParams),
     api('GET','/tenders'+tParams),
@@ -2309,6 +2417,7 @@ async function loadData(){
     (async function(){ try { var pr=await api('GET','/admin/users'); G.people=(pr&&pr.users)||[]; var me=G.people.find(function(x){return x.id===G.user.id;}); if(me){ G.user.brands=isAdminUser(G.user)?null:(Array.isArray(me.brands)?me.brands:null); try{ var k=localStorage.getItem('t_user')?localStorage:sessionStorage; k.setItem('t_user',JSON.stringify(G.user)); }catch(e){} } } catch(e){ G.people=G.people||[]; } })(),
     (async function(){ try { var ptRes=await api('GET','/pantones'); G.pantones=(ptRes&&ptRes.pantones)||[]; } catch(e){ G.pantones=[]; } })(),
     (async function(){ try { var csRes=await api('GET','/comp-shops'); if(csRes&&csRes.shops) G.compShops=csRes.shops; } catch(e){} })(),
+    (async function(){ try { var eRes=await api('GET','/edits'); if(eRes&&eRes.edits&&(G._chg.edits||0)===chg0.edits){ var es0=JSON.stringify(G.edits||[]); G.edits=eRes.edits.filter(apiNotGone); if(JSON.stringify(G.edits)!==es0) setTimeout(editsRefreshIfShown,0); } } catch(e){} })(),
     (async function(){ try { var bRes=await api('GET','/briefs'); if(bRes&&bRes.briefs&&G._chg.briefs===chg0.briefs){ var before=briefsSig(); G.briefs=bRes.briefs.filter(apiNotGone); if(briefsSig()!==before) setTimeout(briefsRefreshIfShown,0); } } catch(e){} })(),
     (async function(){ try { var rRes=await api('GET','/reactions'); if(rRes&&rRes.reactions) G.reactions=rRes.reactions; } catch(e){} })()
   ]);
@@ -2558,7 +2667,7 @@ function isAdminUser(u){ return !!u && ADMIN_NAMES.indexOf(String(u.name||'').tr
 function buildTopbarNav(){
   var u=G.user; var nav=$('topbar-nav'); nav.innerHTML='';
   var tabs = isSupplier(u) ? [{id:'board',label:'Range Board'}]
-    : [{id:'board',label:'Range Board'},{id:'compshop',label:'Comp Shop'},{id:'designers',label:'Designers'},{id:'admin',label:'Admin',admin:true}];
+    : [{id:'board',label:'Range Board'},{id:'edits',label:'Edits'},{id:'compshop',label:'Comp Shop'},{id:'designers',label:'Designers'},{id:'admin',label:'Admin',admin:true}];
   tabs.forEach(function(t){
     if(t.admin && !isAdminUser(u)) return;
     var b=document.createElement('button');
@@ -2824,6 +2933,7 @@ function renderMainContent(){
   else if(G.view==='compshop') renderCompShopPage(mc);
   else if(G.view==='admin') renderAdmin(mc);
   else if(G.view==='designers') renderDesigners(mc);
+  else if(G.view==='edits') renderEdits(mc);
 }
 
 // ── DESIGNERS: who designed each style, and everyone's collection ───────────
@@ -3462,6 +3572,7 @@ function openDetail(devId){
       +'<div class="prod-left">'
       +'<button class="prod-stage-btn" style="color:'+pStageCol+';" onclick="toggleProdStagePick(\''+d.id+'\','+pIdx+')">'+pStageLbl+' '+(pOpen?'&#9652;':'&#9662;')+'</button>'
       +(p.description?'<button class="style-send" onclick="shareOneStyle(\''+d.id+'\','+pIdx+')" title="Send this style" aria-label="Send this style">&#9992;&#65039;</button>':'')
+      +(p.sid&&canVault()?'<button class="style-vault style-ed" onclick="edAddSheet([{devId:\''+d.id+'\',sid:\''+p.sid+'\'}])" title="Add to an Edit" aria-label="Add to an Edit">'+ED_IC+'</button>':'')
       +(p.sid&&canVault()?'<button class="style-vault" onclick="vaultAsk([{devId:\''+d.id+'\',sid:\''+p.sid+'\'}])" title="Move to the Vault" aria-label="Move to the Vault">'+VAULT_IC+'</button>':'')
       +'<span class="save-state" id="pss-'+pIdx+'"></span></div>';
     // Image
@@ -4752,7 +4863,7 @@ function updateBriefBar(){
       +'<button class="bb-done" onclick="exitSelectMode()" title="Stop selecting">Done</button></div>'
     +'<div class="bb-links"><button class="bb-link" onclick="briefSelectAllShown()">Select all shown</button>'
       +(n?'<button class="bb-link" onclick="G.briefSel=[];renderMainContent();updateBriefBar();">Clear</button>':'')
-      +(n&&canVault()?'<button class="bb-link bb-vault" onclick="vaultSelected()">'+VAULT_IC+'Vault selected</button>':'')+'</div>'
+      +(n&&canVault()?'<button class="bb-link bb-vault" onclick="edAddSelected()">'+ED_IC+'Add to Edit</button><button class="bb-link bb-vault" onclick="vaultSelected()">'+VAULT_IC+'Vault selected</button>':'')+'</div>'
     +'<div class="bb-actions"><button class="ghost" '+(n?'':'disabled ')+'onclick="shareFromBoard()">&#9992;&#65039; Send Message</button>'
       +'<button class="go" '+(n?'':'disabled ')+'onclick="openBriefReview()">Create brief &#8594;</button></div>';
   bar.classList.add('on');
@@ -5258,6 +5369,316 @@ function vaultSelBar(){
 }
 window.vaultAsk=vaultAsk; window.vaultDev=vaultDev; window.vaultSelected=vaultSelected; window.openVault=openVault; window.openVaultSearch=openVaultSearch; window.vaultStyleSheet=vaultStyleSheet;
 
+// ── EDITS ────────────────────────────────────────────────────────────────────
+// A named, hand-picked set of styles from anywhere (any brand / department / season):
+// a workspace you can order, number, annotate, export and share. Private until shared;
+// people it's shared with can edit (unless the owner makes them view-only).
+// Items are live links to styles (by their permanent id), so photo/Pantone/stage changes flow through.
+var ED_IC='<svg class="ed-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>';
+G.edits=G.edits||[]; G.edOpen=null;
+function edById(id){ return (G.edits||[]).find(function(e){ return e.id===id; }); }
+function edCanEdit(e){ return !!e&&(e.myRole==='owner'||e.myRole==='edit'); }
+function edKey(it){ return it.devId+'|'+it.sid; }
+// The live style behind an item (or why it can't be shown)
+function edResolve(it){
+  var d=(G.devs||[]).find(function(x){ return x.id===it.devId; });
+  var p=d&&((d.products||[]).find(function(x){ return x.sid===it.sid; })||(d._vault||[]).find(function(x){ return x.sid===it.sid; }));
+  if(p) return {d:d,p:p,status:p.vault?'vault':'ok'};
+  return {d:d,status:it.status==='noaccess'||(!d&&it.status!=='removed')?'noaccess':'removed'};
+}
+function edMosaic(e,n){
+  var imgs=[]; (e.items||[]).some(function(it){ var r=edResolve(it); if(r.p&&isImgSrc(r.p.image)) imgs.push(r.p.image); return imgs.length>=(n||4); });
+  var k=Math.max(1,Math.min(4,imgs.length));
+  return '<div class="ed-mosaic n'+k+'">'+(imgs.length?imgs.slice(0,4).map(function(im){ return '<div><img src="'+imgThumb(im,320)+'" loading="lazy"></div>'; }).join(''):'<div class="ed-mosaic-empty">'+ED_IC+'</div>')+'</div>';
+}
+function edWhen(t){ if(!t) return ''; var m=Math.round((Date.now()-new Date(t).getTime())/60000); if(m<1) return 'just now'; if(m<60) return m+'m ago'; var h=Math.round(m/60); if(h<24) return h+'h ago'; return shortDate(t); }
+function edSharedLabel(e){
+  if(e.shareAll) return 'Shared with everyone';
+  var n=(e.shares||[]).length; if(!n) return 'Private';
+  return 'Shared with '+(n<=2?e.shares.map(function(s){ return String(s.name).split(' ')[0]; }).join(' & '):n+' people');
+}
+function edReplace(e){ if(!e) return; var i=G.edits.findIndex(function(x){ return x.id===e.id; }); if(i>=0) G.edits[i]=e; else G.edits.unshift(e); }
+function edRerender(){ if(G.view==='edits') renderMainContent(); }
+// A refresh found changes (e.g. a colleague edited): redraw if you're looking and not mid-typing
+function editsRefreshIfShown(){
+  if(G.view!=='edits') return;
+  var a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  if(document.querySelector('.cs-sheet-bg,.ask-bg')||G._edDragging) return;
+  renderMainContent();
+}
+// ── Page: list of Edits, or one Edit's workspace ──
+function renderEdits(mc){
+  if(G.edOpen){ var e=edById(G.edOpen); if(e) return renderEditWorkspace(mc,e); G.edOpen=null; }
+  var mine=G.edits.filter(function(e){ return e.myRole==='owner'; }), shared=G.edits.filter(function(e){ return e.myRole!=='owner'; });
+  var tile=function(e){ var n=(e.items||[]).length;
+    return '<div class="ed-tile" data-ed="'+e.id+'">'+edMosaic(e)+'<div class="ed-tile-body"><div class="ed-tile-name">'+msgEsc(e.name)+'</div>'
+      +'<div class="ed-tile-meta">'+n+' style'+(n!==1?'s':'')+' · '+edWhen(e.updatedAt)+'</div>'
+      +'<div class="ed-tile-share">'+(e.myRole==='owner'?msgEsc(edSharedLabel(e)):'From '+msgEsc(String(e.ownerName||'').split(' ')[0])+(e.myRole==='view'?' · View only':''))+'</div></div></div>'; };
+  var h='<div class="ed-wrap"><div class="csl-head"><div><h2 class="csl-title">Edits</h2><p class="csl-sub">Hand-picked styles from any brand or department — best sellers, stories, meeting picks…</p></div>'
+    +(canVault()?'<button class="btn btn-primary" onclick="edNew()">+ New Edit</button>':'')+'</div>';
+  if(!G.edits.length) h+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+ED_IC+'</div><h3>No Edits yet</h3><p>Make one with <b>+ New Edit</b>, or on the Range Board tap <b>Select</b>, pick styles and choose <b>Add to Edit</b>. You can also tap the bookmark next to any style in a development.</p></div>';
+  if(mine.length) h+='<div class="csl-group">My Edits <span>'+mine.length+'</span></div><div class="ed-grid">'+mine.map(tile).join('')+'</div>';
+  if(shared.length) h+='<div class="csl-group">Shared with me <span>'+shared.length+'</span></div><div class="ed-grid">'+shared.map(tile).join('')+'</div>';
+  h+='</div>';
+  mc.innerHTML=h;
+  mc.querySelectorAll('[data-ed]').forEach(function(el){ el.onclick=function(){ edOpen(el.dataset.ed); }; });
+}
+function edOpen(id){ G.edOpen=id; if(G.view!=='edits') switchView('edits'); else renderMainContent(); window.scrollTo(0,0); }
+function edClose(){ G.edOpen=null; renderMainContent(); window.scrollTo(0,0); }
+function edGroupsOf(e,list){
+  if(e.groupBy==='dept'||e.groupBy==='brand'){
+    var keys=[], by={};
+    list.forEach(function(x){ var k=e.groupBy==='brand'?(x.r.d?canonBrand(x.r.d.brand):'')||'Other':(x.r.p?(x.r.p.department||x.r.d.department):'')||'No department';
+      if(!by[k]){ by[k]=[]; keys.push(k); } by[k].push(x); });
+    return keys.sort(function(a,b){ return /^(Other|No department)$/.test(a)?1:/^(Other|No department)$/.test(b)?-1:a.localeCompare(b); }).map(function(k){ return {name:k,items:by[k]}; });
+  }
+  return [{name:null,items:list}];
+}
+function renderEditWorkspace(mc,e){
+  var can=edCanEdit(e), list=(e.items||[]).map(function(it,i){ return {it:it,r:edResolve(it),n:i+1}; });
+  var hidden=list.filter(function(x){ return x.r.status==='noaccess'; }).length;
+  var shown=list.filter(function(x){ return x.r.status!=='noaccess'; });
+  var h='<div class="ed-wrap"><button class="ed-back" onclick="edClose()">&#8249; All Edits</button>'
+    +'<div class="ed-head"><div class="ed-title-row"><h2 class="ed-title">'+msgEsc(e.name)+'</h2>'+(can?'<button class="ed-pen" onclick="edRename()" title="Rename" aria-label="Rename">&#9998;</button>':'')+'</div>'
+    +(e.description?'<div class="ed-desc'+(can?' can':'')+'"'+(can?' onclick="edDescribe()"':'')+'>'+msgEsc(e.description).replace(/\n/g,'<br>')+'</div>':(can?'<button class="ed-adddesc" onclick="edDescribe()">+ Add a description</button>':''))
+    +'<div class="ed-meta">'+[(e.myRole==='owner'?'Yours':'By '+msgEsc(e.ownerName||'')),msgEsc(edSharedLabel(e))+(e.myRole==='view'?' · you can view':''),list.length+' style'+(list.length!==1?'s':''),'Updated '+edWhen(e.updatedAt)+(e.updatedByName&&e.updatedByName!==G.user.name?' by '+msgEsc(String(e.updatedByName).split(' ')[0]):'')].join(' · ')+'</div></div>';
+  h+='<div class="ed-tools">'
+    +(can?'<button class="ed-toggle'+(e.numbered?' on':'')+'" onclick="edSet({numbered:'+(!e.numbered)+'})" title="Number the styles (e.g. a Top 10)"><b>1 2 3</b> Numbered</button>':'')
+    +(can?'<div class="seg ed-seg">'+[['none','Your order'],['dept','Department'],['brand','Brand']].map(function(o){ return '<button class="view-btn'+(e.groupBy===o[0]?' active':'')+'" onclick="edSet({groupBy:\''+o[0]+'\'})">'+o[1]+'</button>'; }).join('')+'</div>':'')
+    +'<span class="ed-sp"></span>'
+    +(e.myRole==='owner'?'<button class="btn btn-ghost btn-sm" onclick="edShare()">Share</button>':'')
+    +(can&&shown.length?'<button class="btn btn-ghost btn-sm" onclick="edSend()">&#9992;&#65039; Send</button>':'')
+    +(shown.length?'<button class="btn btn-ghost btn-sm" onclick="edExport()">Export</button>':'')
+    +'<button class="btn btn-ghost btn-sm ed-dots" onclick="edMenu()" aria-label="More">&#8943;</button></div>';
+  if(!list.length) h+='<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon bf-empty">'+ED_IC+'</div><h3>Nothing in this Edit yet</h3><p>On the Range Board tap <b>Select</b>, pick styles from any department and choose <b>Add to Edit</b>. Or tap the bookmark next to a style in any development.</p>'
+    +'<button class="btn btn-primary" style="margin-top:1rem;" onclick="switchView(G.activeBrand?\'board\':\'brands\')">Go to the Range Board</button></div>';
+  if(hidden) h+='<div class="ed-hidden">'+hidden+' style'+(hidden!==1?'s are':' is')+' hidden — '+(hidden!==1?'they’re':'it’s')+' from a brand you don’t have access to.</div>';
+  var dragOk=can&&e.groupBy==='none'&&!matchMedia('(hover:none)').matches;
+  edGroupsOf(e,shown).forEach(function(g){
+    if(g.name) h+='<div class="section-header ed-gh"><span class="section-title">'+msgEsc(g.name)+'</span><span class="section-count">'+g.items.length+'</span></div>';
+    h+='<div class="ed-cards">'+g.items.map(function(x){ return edCardHtml(e,x,can,dragOk); }).join('')+'</div>';
+  });
+  h+='</div>';
+  mc.innerHTML=h;
+  edWireCards(mc,e,dragOk);
+}
+function edCardHtml(e,x,can,dragOk){
+  var r=x.r, it=x.it, p=r.p, d=r.d, k=edKey(it);
+  var img=p&&isImgSrc(p.image)?'<img src="'+imgThumb(p.image,480)+'" loading="lazy">':(r.status==='removed'?'<span class="ed-gone">&#128465;</span>':IMG_PH);
+  var meta=p?[canonBrand(d.brand),p.department||d.department,p.seasonCode||d.seasonCode].filter(Boolean).map(msgEsc).join(' &bull; '):'';
+  var pan=p?(packSize(p)>1?packLabel(p)+' · '+packPans(p).filter(Boolean).length+' colours':(p.pantone||'')):'';
+  return '<div class="ed-card'+(r.status!=='ok'?' st-'+r.status:'')+'" data-k="'+msgEsc(k)+'"'+(dragOk?' draggable="true"':'')+'>'
+    +'<div class="ed-img">'+img+(e.numbered?'<span class="ed-num">'+x.n+'</span>':'')+(p?packBadge(p):'')
+    +(r.status==='vault'?'<span class="ed-badge">'+VAULT_IC+'In the Vault</span>':'')+(r.status==='removed'?'<span class="ed-badge rm">Removed</span>':'')
+    +(can?'<button class="ed-more" data-more="'+msgEsc(k)+'" aria-label="Options">&#8943;</button>':'')+'</div>'
+    +'<div class="ed-body"><div class="ed-name">'+msgEsc(p?p.description:'Style no longer exists')+'</div>'
+    +(meta?'<div class="ed-m">'+meta+'</div>':'')+(pan?'<div class="ed-pan">'+msgEsc(pan)+'</div>':'')
+    +(p?'<div class="ed-rx">'+rxSummary(d.id,p.description,'sm')+'</div>':'')
+    +(it.note?'<div class="ed-note'+(can?' can':'')+'" data-note="'+msgEsc(k)+'">'+msgEsc(it.note)+'</div>':(can&&p?'<button class="ed-addnote" data-note="'+msgEsc(k)+'">+ Note</button>':''))
+    +'</div></div>';
+}
+function edWireCards(mc,e,dragOk){
+  mc.querySelectorAll('.ed-card').forEach(function(card){
+    var k=card.dataset.k;
+    card.onclick=function(ev){
+      if(ev.target.closest('.rx-sum')) return;
+      var m=ev.target.closest('[data-more]'); if(m){ ev.stopPropagation(); edItemMenu(k); return; }
+      var n=ev.target.closest('[data-note]'); if(n){ ev.stopPropagation(); edNote(k); return; }
+      edOpenStyle(k);
+    };
+  });
+  if(!dragOk) return;
+  var dragK=null;
+  mc.querySelectorAll('.ed-card[draggable]').forEach(function(card){
+    card.addEventListener('dragstart',function(ev){ dragK=card.dataset.k; G._edDragging=true; card.classList.add('dragging'); ev.dataTransfer.effectAllowed='move'; try{ ev.dataTransfer.setData('text/plain',dragK); }catch(x){} });
+    card.addEventListener('dragend',function(){ G._edDragging=false; card.classList.remove('dragging'); mc.querySelectorAll('.drop-before,.drop-after').forEach(function(c){ c.classList.remove('drop-before','drop-after'); }); });
+    card.addEventListener('dragover',function(ev){ if(!dragK||dragK===card.dataset.k) return; ev.preventDefault();
+      var r=card.getBoundingClientRect(), after=ev.clientX>r.left+r.width/2;
+      mc.querySelectorAll('.drop-before,.drop-after').forEach(function(c){ if(c!==card) c.classList.remove('drop-before','drop-after'); });
+      card.classList.toggle('drop-after',after); card.classList.toggle('drop-before',!after); });
+    card.addEventListener('drop',function(ev){ ev.preventDefault(); if(!dragK||dragK===card.dataset.k) return;
+      var after=card.classList.contains('drop-after'), keys=e.items.map(edKey).filter(function(x){ return x!==dragK; });
+      var at=keys.indexOf(card.dataset.k)+(after?1:0); keys.splice(at,0,dragK); dragK=null; G._edDragging=false; edOrder(keys); });
+  });
+}
+function edOpenStyle(k){
+  var e=edById(G.edOpen); var it=e&&e.items.find(function(x){ return edKey(x)===k; }); if(!it) return;
+  var r=edResolve(it);
+  if(r.status==='vault') return vaultStyleSheet(it.devId,it.sid);
+  if(r.status!=='ok'){ toast(r.status==='removed'?'This style was deleted':'You don’t have access to this brand','error'); return; }
+  var i=r.d.products.indexOf(r.p); shareOpenStyle(r.d.id,i);
+}
+// ── Changes ──
+async function edCall(method,path,body,okMsg){
+  var r=await api(method,path,body);
+  if(!r||!r.edit){ toast('Couldn’t save that — please try again','error'); var all=await api('GET','/edits'); if(all&&all.edits) G.edits=all.edits; edRerender(); return null; }
+  edReplace(r.edit); edRerender(); if(okMsg) toast(okMsg,'success'); return r;
+}
+function edSet(patch){ var e=edById(G.edOpen); if(!e) return; Object.assign(e,patch); edRerender(); return edCall('PUT','/edits/'+e.id,patch); }
+function edOrder(keys){
+  var e=edById(G.edOpen); if(!e) return;
+  var by={}; e.items.forEach(function(it){ by[edKey(it)]=it; }); e.items=keys.map(function(k){ return by[k]; }).filter(Boolean); edRerender();
+  return edCall('POST','/edits/'+e.id+'/op',{op:'order',keys:keys});
+}
+function edItemMenu(k){
+  var e=edById(G.edOpen); if(!e) return; var keys=e.items.map(edKey), i=keys.indexOf(k), it=e.items[i], r=edResolve(it), n=keys.length;
+  var move=e.groupBy==='none';
+  var bg=csSheet('<h3>'+msgEsc(r.p?r.p.description:'Style')+'</h3><p class="sub">'+(e.numbered?'#'+(i+1)+' · ':'')+msgEsc(r.d?r.d.description:'')+'</p><div class="ed-menu">'
+    +(move&&i>0?'<button data-a="top">&#8607; Move to top</button><button data-a="up">&#8593; Move up</button>':'')
+    +(move&&i<n-1?'<button data-a="down">&#8595; Move down</button><button data-a="bottom">&#8609; Move to bottom</button>':'')
+    +(!move?'<div class="ed-menu-hint">Switch to <b>Your order</b> to move styles around.</div>':'')
+    +(r.p?'<button data-a="note">&#9998; '+(it.note?'Edit note':'Add a note')+'</button><button data-a="open">&#8599; Open in its development</button>':'')
+    +'<button data-a="rm" class="danger">&#10005; Remove from this Edit</button></div>');
+  var go=function(a){ csCloseSheet();
+    if(a==='note') return edNote(k); if(a==='open') return edOpenStyle(k);
+    if(a==='rm') return edRemove([k]);
+    var ks=keys.slice(); ks.splice(i,1);
+    var to=a==='top'?0:a==='bottom'?ks.length:a==='up'?i-1:i+1; ks.splice(to,0,k); edOrder(ks); };
+  bg.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ go(b.dataset.a); }; });
+}
+function edRemove(ks){
+  var e=edById(G.edOpen); if(!e) return; var removed=e.items.filter(function(it){ return ks.indexOf(edKey(it))>=0; });
+  e.items=e.items.filter(function(it){ return ks.indexOf(edKey(it))<0; }); edRerender();
+  vtToast('Removed from “'+msgEsc(e.name)+'”',function(){ api('POST','/edits/'+e.id+'/items',{items:removed}).then(function(r){ if(r&&r.edit){ var keys=r.edit.items.map(edKey); edReplace(r.edit); edRerender(); } }); });
+  return edCall('POST','/edits/'+e.id+'/op',{op:'remove',keys:ks});
+}
+function edNote(k){
+  var e=edById(G.edOpen); if(!e) return; var it=e.items.find(function(x){ return edKey(x)===k; }); if(!it) return; var r=edResolve(it);
+  var bg=csSheet('<h3>Note</h3><p class="sub">'+msgEsc(r.p?r.p.description:'')+'</p><textarea class="form-input" id="ed-note-t" rows="3" maxlength="300" placeholder="e.g. 12k units sold · re-colour for SS28">'+msgEsc(it.note||'')+'</textarea>'
+    +'<div class="row">'+(it.note?'<button class="btn btn-ghost" data-a="clear">Remove note</button>':'<button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button>')+'<button class="btn btn-primary" data-a="save">Save note</button></div>');
+  var t=bg.querySelector('#ed-note-t'); setTimeout(function(){ t.focus(); },60);
+  var save=function(v){ csCloseSheet(); it.note=v; edRerender(); edCall('POST','/edits/'+e.id+'/op',{op:'note',key:k,note:v}); };
+  bg.querySelector('[data-a="save"]').onclick=function(){ save(t.value.trim()); };
+  var c=bg.querySelector('[data-a="clear"]'); if(c) c.onclick=function(){ save(''); };
+}
+function edAsk(title,label,val,ok,multi,ph){
+  return new Promise(function(res){
+    var bg=csSheet('<h3>'+title+'</h3><div class="lbl">'+label+'</div>'+(multi?'<textarea class="form-input" id="ed-ask" rows="3" maxlength="1000" placeholder="'+(ph||'')+'">'+msgEsc(val||'')+'</textarea>':'<input class="form-input" id="ed-ask" maxlength="120" value="'+msgEsc(val||'')+'" placeholder="'+(ph||'')+'">')
+      +'<div class="row"><button class="btn btn-ghost" data-a="x">Cancel</button><button class="btn btn-primary" data-a="ok">'+ok+'</button></div>');
+    var i=bg.querySelector('#ed-ask'); setTimeout(function(){ i.focus(); if(i.select&&!multi) i.select(); },60);
+    var done=function(v){ csCloseSheet(); res(v); };
+    bg.querySelector('[data-a="x"]').onclick=function(){ done(null); };
+    bg.querySelector('[data-a="ok"]').onclick=function(){ done(i.value.trim()); };
+    if(!multi) i.onkeydown=function(ev){ if(ev.key==='Enter') done(i.value.trim()); };
+  });
+}
+async function edNew(items,after){
+  var name=await edAsk('New Edit','Name','', 'Create', false,'e.g. Top 10 Best Sellers AW27'); if(!name) return null;
+  var r=await api('POST','/edits',{name:name,items:items||[]});
+  if(!r||!r.edit){ toast('Couldn’t create the Edit — try again','error'); return null; }
+  edReplace(r.edit);
+  if(after) after(r.edit); else edOpen(r.edit.id);
+  return r.edit;
+}
+async function edRename(){ var e=edById(G.edOpen); var v=await edAsk('Rename Edit','Name',e.name,'Save'); if(v&&v!==e.name) edSet({name:v}); }
+async function edDescribe(){ var e=edById(G.edOpen); var v=await edAsk('Description','What’s this Edit for?',e.description,'Save',true,'e.g. Our top 10 sellers across every department, for Monday’s team meeting'); if(v!==null&&v!==e.description) edSet({description:v}); }
+function edMenu(){
+  var e=edById(G.edOpen); if(!e) return; var own=e.myRole==='owner';
+  var bg=csSheet('<h3>'+msgEsc(e.name)+'</h3><div class="ed-menu">'
+    +(edCanEdit(e)?'<button data-a="ren">&#9998; Rename</button><button data-a="desc">&#9776; '+(e.description?'Edit description':'Add a description')+'</button>':'')
+    +'<button data-a="dup">&#10697; Duplicate</button>'
+    +(own?'<button data-a="del" class="danger">&#128465; Delete Edit</button>':'')
+    +(!own&&(e.shares||[]).some(function(s){ return String(s.id)===String(G.user.id); })?'<button data-a="leave" class="danger">Leave this Edit</button>':'')+'</div>');
+  bg.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=async function(){ csCloseSheet(); var a=b.dataset.a;
+    if(a==='ren') edRename(); else if(a==='desc') edDescribe();
+    else if(a==='dup'){ var r=await api('POST','/edits',{name:'Copy of '+e.name,items:e.items.map(function(it){ return {devId:it.devId,sid:it.sid,note:it.note}; })});
+      if(r&&r.edit){ await api('PUT','/edits/'+r.edit.id,{description:e.description,numbered:e.numbered,groupBy:e.groupBy}).then(function(x){ edReplace((x&&x.edit)||r.edit); }); edOpen(r.edit.id); toast('Duplicated — this copy is yours','success'); } else toast('Couldn’t duplicate','error'); }
+    else if(a==='del'){ if(!(await askConfirm({title:'Delete “'+e.name+'”?',body:'The Edit is removed for everyone it’s shared with. The styles themselves aren’t affected. This can’t be undone.',ok:'Delete Edit',danger:true}))) return;
+      var r2=await api('DELETE','/edits/'+e.id); if(!r2){ toast('Couldn’t delete','error'); return; } G.edits=G.edits.filter(function(x){ return x.id!==e.id; }); G.edOpen=null; edRerender(); toast('Edit deleted','success'); }
+    else if(a==='leave'){ if(!(await askConfirm({title:'Leave “'+e.name+'”?',body:'It disappears from your Edits. '+String(e.ownerName||'The owner').split(' ')[0]+' can share it with you again.',ok:'Leave'}))) return;
+      var r3=await api('POST','/edits/'+e.id+'/leave'); if(!r3){ toast('Couldn’t leave','error'); return; } G.edits=G.edits.filter(function(x){ return x.id!==e.id; }); G.edOpen=null; edRerender(); }
+  }; });
+}
+// ── Sharing (owner) ──
+async function edShare(){
+  var e=edById(G.edOpen); if(!e) return;
+  var people=((await msgLoadPeople())||[]).filter(function(p){ return String(p.id)!==String(G.user.id); });
+  var sh=(e.shares||[]).map(function(x){ return {id:x.id,name:x.name,role:x.role}; }), all=!!e.shareAll, allRole=e.shareAllRole||'edit';
+  var bg=csSheet('<h3>Share “'+msgEsc(e.name)+'”</h3><p class="sub">Only you can see it until you share it. People you share with can edit by default.</p>'
+    +'<label class="ed-all"><input type="checkbox" id="eds-all"'+(all?' checked':'')+'><span><b>Everyone in the team</b><small>All Tenderable users can open it</small></span><select id="eds-allrole"><option value="edit"'+(allRole==='edit'?' selected':'')+'>Can edit</option><option value="view"'+(allRole==='view'?' selected':'')+'>Can view</option></select></label>'
+    +'<div class="lbl">People</div><div id="eds-list"></div><input class="form-input" id="eds-q" placeholder="Add someone by name" autocomplete="off"><div class="share-people" id="eds-pick"></div>'
+    +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="eds-save">Save</button></div>');
+  var q=bg.querySelector('#eds-q');
+  function draw(){
+    bg.querySelector('#eds-list').innerHTML=sh.length?sh.map(function(x,i){ return '<div class="eds-row"><div class="msg-user-avatar" style="background:'+adminColour(x.name||'?')+';color:white;">'+initials(x.name)+'</div><span>'+msgEsc(x.name)+'</span><select data-i="'+i+'"><option value="edit"'+(x.role!=='view'?' selected':'')+'>Can edit</option><option value="view"'+(x.role==='view'?' selected':'')+'>Can view</option></select><button data-rm="'+i+'" aria-label="Remove">&#10005;</button></div>'; }).join(''):'<div class="bfs-none">Not shared with anyone yet.</div>';
+    bg.querySelectorAll('#eds-list select').forEach(function(s){ s.onchange=function(){ sh[+s.dataset.i].role=s.value; }; });
+    bg.querySelectorAll('#eds-list [data-rm]').forEach(function(b){ b.onclick=function(){ sh.splice(+b.dataset.rm,1); draw(); }; });
+    var t=q.value.trim().toLowerCase(), have=sh.map(function(x){ return String(x.id); });
+    var opts=t?people.filter(function(p){ return have.indexOf(String(p.id))<0&&p.name.toLowerCase().split(/\s+/).some(function(w){ return w.indexOf(t)===0; }); }).slice(0,6):[];
+    bg.querySelector('#eds-pick').innerHTML=opts.map(function(p){ return '<div class="msg-person" data-id="'+p.id+'"><div class="msg-user-avatar" style="background:'+adminColour(p.name||'?')+';color:white;">'+initials(p.name)+'</div><div class="msg-person-name">'+msgEsc(p.name)+'</div></div>'; }).join('');
+    bg.querySelectorAll('#eds-pick .msg-person').forEach(function(el){ el.onclick=function(){ var p=people.find(function(x){ return String(x.id)===el.dataset.id; }); if(p) sh.push({id:p.id,name:p.name,role:'edit'}); q.value=''; draw(); q.focus(); }; });
+  }
+  q.oninput=draw; draw();
+  bg.querySelector('#eds-save').onclick=async function(){ this.disabled=true; csCloseSheet();
+    await edCall('PUT','/edits/'+e.id+'/share',{shareAll:bg.querySelector('#eds-all').checked,shareAllRole:bg.querySelector('#eds-allrole').value,people:sh},'Sharing updated'); };
+}
+// ── Send in Messages (recipients get access, can edit) ──
+function edSend(){
+  var e=edById(G.edOpen); if(!e) return;
+  var refs=e.items.map(edResolve).filter(function(r){ return r.p&&r.status==='ok'; }).slice(0,12).map(function(r){ return styleRef(r.d.id,r.d.products.indexOf(r.p)); });
+  shareStyles(refs,{edit:e});
+}
+function editCardHtml(ref){
+  var e=edById(ref.id);
+  if(!e) return '<div class="share-card na"><div class="share-img">'+ED_IC+'</div><div class="share-body"><div class="share-name">'+msgEsc(ref.name||'Edit')+'</div><div class="share-meta">You don’t have access to this Edit</div></div></div>';
+  var n=e.items.length;
+  return '<div class="share-card multi ed-share" onclick="closeMessages();edOpen(\''+e.id+'\')">'+edMosaic(e)
+    +'<div class="share-body"><div class="share-kicker">'+ED_IC+'Edit</div><div class="share-name">'+msgEsc(e.name)+'</div><div class="share-meta">'+n+' style'+(n!==1?'s':'')+(e.description?' · '+msgEsc(e.description.slice(0,60)):'')+'</div><div class="share-open">Open Edit &#8250;</div></div></div>';
+}
+// ── Export: PDF, Buyer brief (Excel), Supplier brief (PDF) ──
+function edExport(){
+  var e=edById(G.edOpen); if(!e) return;
+  var bg=csSheet('<h3>Export “'+msgEsc(e.name)+'”</h3><div class="ed-menu">'
+    +'<button data-a="pdf">&#128196; PDF of this Edit<small>Your order, numbering and notes</small></button>'
+    +(isBuyerUser(G.user)?'<button data-a="buyer">&#128200; Buyer brief (Excel)<small>Fabric, lead time, MOQ, FOB columns to fill in</small></button>':'')
+    +'<button data-a="supplier">&#9993; Supplier brief (PDF)<small>To send to a supplier</small></button></div>');
+  bg.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ csCloseSheet(); var a=b.dataset.a; if(a==='pdf') edPdf(); else edBrief(a); }; });
+}
+function edLive(e){ return e.items.map(function(it,i){ return {it:it,r:edResolve(it),n:i+1}; }).filter(function(x){ return x.r.p&&x.r.status==='ok'; }); }
+function edBrief(kind){
+  var e=edById(G.edOpen), live=edLive(e); if(!live.length){ toast('No styles to brief','error'); return; }
+  openBriefReview(live.map(function(x){ return x.r.d.id+'|'+x.r.d.products.indexOf(x.r.p); }),null,kind);
+  var t=$('br-title'); if(t) t.value=e.name;
+}
+function edPdf(){
+  var e=edById(G.edOpen); if(!e) return;
+  var live=e.items.map(function(it,i){ return {it:it,r:edResolve(it),n:i+1}; }).filter(function(x){ return x.r.p&&x.r.status!=='noaccess'&&x.r.status!=='removed'; });
+  var today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  var uniq=function(f){ var a=[]; live.forEach(function(x){ var v=f(x); if(v&&a.indexOf(v)<0) a.push(v); }); return a; };
+  var brands=uniq(function(x){ return canonBrand(x.r.d.brand); }), depts=uniq(function(x){ return x.r.p.department||x.r.d.department; }), seasons=uniq(function(x){ return x.r.p.seasonCode||x.r.d.seasonCode; });
+  openPdf({filename:(e.name+' '+today).replace(/[^a-z0-9]+/gi,'-')+'.pdf', kind:'Edit', title:e.name,
+    metaLine:today+'  ·  '+live.length+' style'+(live.length!==1?'s':'')+'  ·  By '+(e.ownerName||''),
+    note:e.description||'', noteBy:e.description?String(e.ownerName||'').split(' ')[0]:'',
+    stats:[{label:'Styles',value:String(live.length)},{label:'Brands',value:brands.length===1?brands[0]:String(brands.length||'—')},{label:'Departments',value:String(depts.length||'—')},{label:'Seasons',value:seasons.length===1?seasons[0]:String(seasons.length||'—')}],
+    groups:edGroupsOf(e,live).map(function(g){ return {name:g.name,items:g.items.map(function(x){ var p=x.r.p, d=x.r.d, w=designerOf(p,d);
+      return {img:isImgSrc(p.image)?p.image:null,name:(e.numbered?x.n+'.  ':'')+p.description,sub:canonBrand(d.brand)+'  ·  '+d.description,meta:[p.seasonCode||d.seasonCode,p.department||d.department].filter(Boolean).join('  ·  '),
+        designer:w?'By '+w.name:'',pantone:p.pantone||'',pack:packSize(p),pantones:packPans(p),notes:x.it.note||''}; })}; })
+  });
+}
+// ── Add to an Edit (from Select on the Range Board, or a style in a development) ──
+function edAddSheet(items){
+  items=(items||[]).filter(function(x){ return x&&x.sid; });
+  if(!items.length){ toast('Nothing to add','error'); return; }
+  var mine=G.edits.filter(edCanEdit), n=items.length;
+  var bg=csSheet('<h3>Add '+(n===1?'this style':n+' styles')+' to an Edit</h3><p class="sub">Edits can mix any brand, department or season.</p>'
+    +'<button class="ed-newrow" data-new="1"><span class="ed-plus">+</span><b>New Edit</b></button>'
+    +'<div class="ed-pickl">'+mine.map(function(e){ var have=items.filter(function(x){ return e.items.some(function(it){ return edKey(it)===x.devId+'|'+x.sid; }); }).length;
+      return '<button class="ed-pickrow" data-id="'+e.id+'">'+edMosaic(e)+'<span class="ed-pr-t"><b>'+msgEsc(e.name)+'</b><small>'+e.items.length+' style'+(e.items.length!==1?'s':'')+(e.myRole!=='owner'?' · from '+msgEsc(String(e.ownerName||'').split(' ')[0]):'')+(have?' · '+(have===n?'already added':have+' already in it'):'')+'</small></span>&#8250;</button>'; }).join('')+'</div>');
+  var done=function(e,added){
+    if(G.selectMode){ G.briefSel=[]; exitSelectMode(true); renderMainContent(); }
+    var el=$('vt-toast'); vtToast((added?added+' added to':'Already in')+' “'+msgEsc(e.name)+'”',null);
+    el=$('vt-toast'); if(el){ el.querySelector('.vt-ic').outerHTML=ED_IC; var b=document.createElement('button'); b.textContent='Open'; b.onclick=function(){ el.classList.remove('on'); edOpen(e.id); }; el.appendChild(b); }
+  };
+  bg.querySelector('[data-new]').onclick=function(){ csCloseSheet(); edNew(items.map(function(x){ return {devId:x.devId,sid:x.sid}; }),function(e){ done(e,e.items.length); }); };
+  bg.querySelectorAll('[data-id]').forEach(function(b){ b.onclick=async function(){ csCloseSheet();
+    var r=await api('POST','/edits/'+b.dataset.id+'/items',{items:items});
+    if(!r||!r.edit){ toast('Couldn’t add — try again','error'); return; }
+    edReplace(r.edit); edRerender(); done(r.edit,r.added||0); }; });
+}
+function edAddSelected(){ edAddSheet(briefItems().filter(function(it){ return it.p.sid; }).map(function(it){ return {devId:it.dev.id,sid:it.p.sid}; })); }
+window.edNew=edNew; window.edOpen=edOpen; window.edClose=edClose; window.edSet=edSet; window.edRename=edRename; window.edDescribe=edDescribe; window.edMenu=edMenu;
+window.edShare=edShare; window.edSend=edSend; window.edExport=edExport; window.edAddSheet=edAddSheet; window.edAddSelected=edAddSelected;
+
 // ── SAVED BRIEFS ─────────────────────────────────────────────────────────────
 // Every brief is saved as a snapshot (so it can be re-opened exactly as sent) and each
 // send to a supplier is recorded against it. Designers send briefs; buyers see the results.
@@ -5562,8 +5983,9 @@ function msgWhen(d){
 // ── Sharing styles in a message ──
 // New format: "[[styles:devId~idx~name,devId~idx~name]]\nnote". Old "[[dev:id]]" messages still work.
 function shareParse(t){
-  var m=/^\[\[(dev|styles):([^\]]+)\]\]\n?([\s\S]*)$/.exec(t||''); if(!m) return null;
+  var m=/^\[\[(dev|styles|edit):([^\]]+)\]\]\n?([\s\S]*)$/.exec(t||''); if(!m) return null;
   if(m[1]==='dev') return {devId:m[2], text:m[3]};
+  if(m[1]==='edit'){ var ea=m[2].split('~'); return {edit:{id:ea[0],name:decodeURIComponent(ea[1]||'')}, text:m[3]}; }
   return {styles:m[2].split(',').map(function(r){ var a=r.split('~'); return {devId:a[0], idx:+a[1], name:decodeURIComponent(a[2]||'')}; }), text:m[3]};
 }
 function styleRef(devId, idx){ var d=(G.devs||[]).find(function(x){return x.id===devId;}); var p=d&&d.products[idx]; return devId+'~'+idx+'~'+encodeURIComponent(p?p.description:''); }
@@ -5579,7 +6001,8 @@ function styleImg(r){ return r&&r.p&&isImgSrc(r.p.image)?r.p.image:null; }
 function msgPreviewText(t){
   var sh=shareParse(t); if(!sh) return t||'';
   var lbl;
-  if(sh.devId){ var d=(G.devs||[]).find(function(x){return x.id===sh.devId;}); lbl=d?d.description:'Development'; }
+  if(sh.edit){ lbl='Edit: '+sh.edit.name; }
+  else if(sh.devId){ var d=(G.devs||[]).find(function(x){return x.id===sh.devId;}); lbl=d?d.description:'Development'; }
   else lbl=sh.styles.length===1?(sh.styles[0].name||'1 style'):sh.styles.length+' styles';
   return '📎 '+lbl+(sh.text?' · '+sh.text:'');
 }
@@ -5645,12 +6068,12 @@ function shareDev(devId){
   draw();
 }
 // Step 2: who + note (also used from a single style's arrow and from Range Board select mode)
-async function shareStyles(refStrs){
-  var refs=refStrs.slice();
+async function shareStyles(refStrs,opt){
+  var refs=refStrs.slice(), ed=opt&&opt.edit;
   var people=(await msgLoadPeople())||[];
   var recent=msgConvos().map(function(c){return c.id;});
   var sels=[], mode='separate';
-  var bg=csSheet('<h3>Send '+(refs.length===1?'this style':refs.length+' styles')+'</h3><div class="share-thumbs" id="sh-thumbs"></div>'
+  var bg=csSheet('<h3>'+(ed?'Send “'+msgEsc(ed.name)+'”':'Send '+(refs.length===1?'this style':refs.length+' styles'))+'</h3>'+(ed?'<p class="sub">An Edit with '+ed.items.length+' style'+(ed.items.length!==1?'s':'')+'. Everyone you send it to can open and edit it.</p>':'')+'<div class="share-thumbs" id="sh-thumbs"></div>'
     +'<div class="lbl">To</div><div class="sh-chips" id="sh-chips"></div><input class="form-input" id="sh-to" placeholder="Type a name or group" autocomplete="off"><div class="share-people" id="sh-people"></div>'
     +'<div class="sh-mode" id="sh-mode"></div>'
     +'<div class="lbl">Message <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div><textarea class="form-input" id="sh-text" rows="3" placeholder="e.g. Love these designs mate 😍"></textarea>'
@@ -5658,7 +6081,7 @@ async function shareStyles(refStrs){
   var to=bg.querySelector('#sh-to'), list=bg.querySelector('#sh-people'), send=bg.querySelector('#sh-send'), th=bg.querySelector('#sh-thumbs');
   function drawThumbs(){
     th.innerHTML=refs.map(function(s,k){ var a=s.split('~'), rs=resolveStyle({devId:a[0],idx:+a[1],name:decodeURIComponent(a[2]||'')}), img=styleImg(rs);
-      return '<div class="sh-th" title="'+msgEsc(rs.p?rs.p.description:'')+'">'+(img?'<img src="'+imgThumb(img,160)+'">':IMG_PH)+'<div class="sh-th-n">'+msgEsc(rs.p?rs.p.description:'')+'</div>'+(refs.length>1?'<button data-k="'+k+'" aria-label="Remove">&#10005;</button>':'')+'</div>'; }).join('');
+      return '<div class="sh-th" title="'+msgEsc(rs.p?rs.p.description:'')+'">'+(img?'<img src="'+imgThumb(img,160)+'">':IMG_PH)+'<div class="sh-th-n">'+msgEsc(rs.p?rs.p.description:'')+'</div>'+(refs.length>1&&!ed?'<button data-k="'+k+'" aria-label="Remove">&#10005;</button>':'')+'</div>'; }).join('');
     th.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick=function(){ refs.splice(+b.dataset.k,1); bg.querySelector('h3').textContent='Send '+(refs.length===1?'this style':refs.length+' styles'); drawThumbs(); draw(); }; });
   }
   var groups=G_groups.map(function(g){ return {id:'g:'+g.id,name:grpName(g),group:g}; });
@@ -5689,7 +6112,11 @@ async function shareStyles(refStrs){
   if(window.innerWidth>768) setTimeout(function(){ to.focus(); },50);
   send.onclick=async function(){
     if(!sels.length||!refs.length) return; send.disabled=true; send.textContent='Sending…';
-    var note=bg.querySelector('#sh-text').value.trim(), msg='[[styles:'+refs.join(',')+']]'+(note?'\n'+note:'');
+    var note=bg.querySelector('#sh-text').value.trim(), msg=(ed?'[[edit:'+ed.id+'~'+encodeURIComponent(ed.name)+']]':'[[styles:'+refs.join(',')+']]')+(note?'\n'+note:'');
+    if(ed){ // give everyone it's going to access first, so the card opens for them
+      var ppl0=[]; sels.forEach(function(x){ if(x.group) (x.group.members||[]).forEach(function(m){ ppl0.push({id:m.id,name:m.name}); }); else ppl0.push({id:x.id,name:x.name}); });
+      var sa=await api('POST','/edits/'+ed.id+'/share-add',{people:ppl0}); if(sa&&sa.edit){ edReplace(sa.edit); }
+    }
     var targets=sels.slice(), ppl=targets.filter(function(x){ return !x.group; });
     if(ppl.length>1&&mode==='group'){
       var gr=await api('POST','/chat-groups',{name:((bg.querySelector('#sh-gname')||{}).value||'').trim(),memberIds:ppl.map(function(x){ return x.id; })});
@@ -5859,7 +6286,7 @@ function renderConvo(userId, userName){
       // React / Reply buttons sit right against the bubble (or the shared card when there's no text)
       var acts=m._pending?'':'<div class="msg-acts"><button data-act="react" title="React" aria-label="React">'+DM_RX_IC+'</button><button data-act="reply" title="Reply" aria-label="Reply">'+DM_REPLY_IC+'</button>'+(isMine?'<button data-act="del" title="Delete" aria-label="Delete">&#10005;</button>':'')+'</div>';
       var hasBub=!sh||sh.text||q;
-      wrap.innerHTML=(sh?'<div class="msg-card-hold">'+(sh.styles?stylesCardHtml(sh.styles,m.id):shareCardHtml(sh.devId))+(hasBub?'':acts)+'</div>':'')
+      wrap.innerHTML=(sh?'<div class="msg-card-hold">'+(sh.edit?editCardHtml(sh.edit):sh.styles?stylesCardHtml(sh.styles,m.id):shareCardHtml(sh.devId))+(hasBub?'':acts)+'</div>':'')
         +(hasBub?'<div class="msg-bubble">'+q+((!sh||sh.text)?msgEsc(sh?sh.text:m.message).replace(/\n/g,'<br>'):'')+acts+'</div>':'')
         +dmRxHtml(m)
         +'<div class="msg-meta">'+(m._pending?'Sending…':new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+
