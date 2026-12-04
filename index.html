@@ -2996,6 +2996,10 @@ function briefedLabel(list){
   if(sups.length>1) return 'Briefed · '+sups.length+' suppliers';
   return 'Briefed'+(sups[0]?' · '+sups[0]:'')+' · '+shortDate(list[0].x.sentAt);
 }
+// Once the sample has arrived the brief has done its job, so tiles stop showing the "Briefed" badge
+// (the history is still in Designers → Briefs and in the development panel)
+var BRIEF_DONE_FROM=['samplereceived','rangeplan','signedoff','ordersent','stocked'];
+function briefDone(stage){ return BRIEF_DONE_FROM.indexOf(normStage(stage||'development'))>=0; }
 function briefBadge(devId,name,map,cls){
   var l=briefedFor(devId,name,map); if(!l.length) return '';
   var onlyBuyer=!l.some(function(e){ return e.b.kind!=='buyer'; });
@@ -3195,7 +3199,7 @@ function renderDesignerCollection(mc){
         +(isAll?'<span class="dsg-badge" title="'+msgEsc(s.who.name)+'">'+initials(s.who.name)+'</span>':'')+'</div>'
         +'<div class="dsg-tile-body"><div class="dsg-tile-name">'+msgEsc(s.p.description)+'</div>'
         +'<div class="dsg-tile-meta">'+[s.season,s.brand].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div>'
-        +'<div class="dsg-tile-tags"><span class="dsg-stage '+stageClass(s.stage)+'">'+STAGE_LABELS[s.stage]+'</span>'+rxSummary(s.d.id,s.p.description,'sm')+'</div>'+briefBadge(s.d.id,s.p.description,bmap,'sm')+'</div></div>';
+        +'<div class="dsg-tile-tags"><span class="dsg-stage '+stageClass(s.stage)+'">'+STAGE_LABELS[s.stage]+'</span>'+rxSummary(s.d.id,s.p.description,'sm')+'</div>'+(briefDone(s.stage)?'':briefBadge(s.d.id,s.p.description,bmap,'sm'))+'</div></div>';
     }).join('')+'</div>';
   });
   h+='</div>';
@@ -3418,7 +3422,7 @@ function styleCard(s,_si,_allStyles){
     '<div class="card-name">'+s.description+'</div>'+
     '<div class="card-sub">'+(G.q?'<b class="card-brand">'+msgEsc(canonBrand(dev.brand)||'')+'</b> ':'')+[s.seasonCode||dev.seasonCode, s.department||dev.department].filter(Boolean).join(' &bull; ')+'</div>'+
     '<div class="card-meta" style="display:flex;flex-wrap:wrap;gap:0.3rem 0.6rem;align-items:center;margin-top:0.35rem;">'+stageChip+rxSummary(dev.id,s.description)+'</div>'+
-    briefBadge(dev.id,s.description,briefMap(),'card')+
+    (briefDone(s.stage)?'':briefBadge(dev.id,s.description,briefMap(),'card'))+
     '</div></div>';
 }
 
@@ -3517,7 +3521,7 @@ function renderPipeline(mc){
       if(imgSrc) html+='<img class="kb-card-img" src="'+imgThumb(imgSrc,480)+'">';
       else html+='<div class="kb-card-img-ph">&#127912;</div>';
       html+='<div class="kb-card-body">';
-      html+='<div class="kb-card-name">'+(item._isPlaceholder?dev.description:item.description)+(!item._isPlaceholder?rxSummary(dev.id,item.description,'xs'):'')+(!item._isPlaceholder&&briefedFor(dev.id,item.description,briefMap()).length?'<span class="bf-dot" title="'+msgEsc(briefedLabel(briefedFor(dev.id,item.description,briefMap())))+'">'+BRIEF_IC+'</span>':'')+'</div>';
+      html+='<div class="kb-card-name">'+(item._isPlaceholder?dev.description:item.description)+(!item._isPlaceholder?rxSummary(dev.id,item.description,'xs'):'')+(!item._isPlaceholder&&!briefDone(item.stage)&&briefedFor(dev.id,item.description,briefMap()).length?'<span class="bf-dot" title="'+msgEsc(briefedLabel(briefedFor(dev.id,item.description,briefMap())))+'">'+BRIEF_IC+'</span>':'')+'</div>';
       html+='<div class="kb-card-sub">'+[item.seasonCode||dev.seasonCode, item._isPlaceholder?'':item.department].filter(Boolean).join(' &bull; ')+'</div>';
       html+='</div></div>';
     });
