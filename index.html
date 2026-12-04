@@ -3618,7 +3618,7 @@ function openDetail(devId){
   // Comments
   var commHtml='<div class="cm-thread" id="cm-thread">'+(comments.length?comments.map(function(c){ return commentHtml(c,devId); }).join(''):'<div class="cm-empty">No comments yet. Start the conversation with your team.</div>')+'</div>';
   if(isBuyer||u.type==='stakeholder'){
-    commHtml+='<div class="cm-compose comment-input-row"><textarea id="detail-comment" rows="1" placeholder="Write a comment…" oninput="cmGrow(this)" onkeydown="cmKey(event,\''+devId+'\')"></textarea>'
+    commHtml+='<div class="cm-compose comment-input-row"><textarea id="detail-comment" rows="1" enterkeyhint="send" placeholder="Write a comment…" oninput="cmGrow(this)" onkeydown="cmKey(event,\''+devId+'\')"></textarea>'
       +'<button class="cm-send" id="cm-send" onclick="postComment(\''+devId+'\')" aria-label="Post comment" title="Post comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>';
   }
 
@@ -3676,7 +3676,7 @@ function commentHtml(c,devId,state){
 }
 function isBuyerUser(u){ return u&&(u.type==='buyer'||u.type==='stakeholder'||isAdminUser(u)); }
 function cmGrow(t){ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,140)+'px'; var b=$('cm-send'); if(b) b.classList.toggle('on',!!t.value.trim()); }
-function cmKey(e,devId){ if(e.key==='Enter'&&!e.shiftKey&&!window.matchMedia('(pointer:coarse)').matches){ e.preventDefault(); postComment(devId); } }
+function cmKey(e,devId){ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); postComment(devId); } }
 function cmCount(devId){ var c=$('cm-count'); if(c) c.textContent=(G.devComments[devId]||[]).length; }
 async function postComment(devId,retryText,retryEl){
   var inp=$('detail-comment'), txt=retryText||(inp?inp.value.trim():''); if(!txt) return;
@@ -6080,7 +6080,7 @@ async function shareStyles(refStrs,opt){
   var bg=csSheet('<h3>'+(ed?'Send “'+msgEsc(ed.name)+'”':'Send '+(refs.length===1?'this style':refs.length+' styles'))+'</h3>'+(ed?'<p class="sub">An Edit with '+ed.items.length+' style'+(ed.items.length!==1?'s':'')+'. Everyone you send it to can open and edit it.</p>':'')+'<div class="share-thumbs" id="sh-thumbs"></div>'
     +'<div class="lbl">To</div><div class="sh-chips" id="sh-chips"></div><input class="form-input" id="sh-to" placeholder="Type a name or group" autocomplete="off"><div class="share-people" id="sh-people"></div>'
     +'<div class="sh-mode" id="sh-mode"></div>'
-    +'<div class="lbl">Message <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div><textarea class="form-input" id="sh-text" rows="3" placeholder="e.g. Love these designs mate 😍"></textarea>'
+    +'<div class="lbl">Message <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div><textarea class="form-input" id="sh-text" enterkeyhint="send" rows="3" placeholder="e.g. Love these designs mate 😍"></textarea>'
     +'<div class="row"><button class="btn btn-ghost" onclick="csCloseSheet()">Cancel</button><button class="btn btn-primary" id="sh-send" disabled>&#9992;&#65039; Send Message</button></div>');
   var to=bg.querySelector('#sh-to'), list=bg.querySelector('#sh-people'), send=bg.querySelector('#sh-send'), th=bg.querySelector('#sh-thumbs');
   function drawThumbs(){
@@ -6113,6 +6113,7 @@ async function shareStyles(refStrs,opt){
     send.innerHTML='&#9992;&#65039; '+(sels.length>1&&!(mode==='group'&&ppl.length===sels.length)?'Send to '+sels.length:'Send Message');
   }
   to.oninput=draw; drawThumbs(); draw();
+  bg.querySelector('#sh-text').addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); if(!send.disabled) send.click(); } });
   if(window.innerWidth>768) setTimeout(function(){ to.focus(); },50);
   send.onclick=async function(){
     if(!sels.length||!refs.length) return; send.disabled=true; send.textContent='Sending…';
@@ -6308,11 +6309,11 @@ function renderConvo(userId, userName){
     thread.appendChild(rb);
   }
   var compose=document.createElement('div'); compose.className='msg-compose';
-  var inp=document.createElement('textarea'); inp.className='msg-compose-input'; inp.placeholder='Message '+(grp?userName:userName.split(' ')[0])+'…'; inp.rows=1;
+  var inp=document.createElement('textarea'); inp.className='msg-compose-input'; inp.placeholder='Message '+(grp?userName:userName.split(' ')[0])+'…'; inp.rows=1; inp.setAttribute('enterkeyhint','send');
   var btn=document.createElement('button'); btn.className='msg-send-btn'; btn.textContent='Send'; btn.disabled=true;
   var grow=function(){ inp.style.height='auto'; inp.style.height=Math.min(inp.scrollHeight,140)+'px'; btn.disabled=!inp.value.trim(); };
   inp.addEventListener('input',grow);
-  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>768){e.preventDefault();sendDM(userId,userName,inp);} });
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); if(inp.value.trim()) sendDM(userId,userName,inp); } });
   btn.onclick=function(){ sendDM(userId,userName,inp); };
   compose.appendChild(inp); compose.appendChild(btn); thread.appendChild(compose);
 }
@@ -6557,9 +6558,10 @@ function msgComposeMany(people){
   var thread=$('msg-thread');
   thread.innerHTML='<div class="msg-thread-head"><button class="msg-back" onclick="newMessage(true)">&#8249; Back</button><div class="grp-head-t"><span>Send separately</span><small>'+msgEsc(people.map(function(x){ return x.name.split(' ')[0]; }).join(', '))+'</small></div></div>'
     +'<div class="mm-note">Each person gets this in their own chat with you. They won’t see who else it went to.</div>'
-    +'<div style="flex:1;"></div><div class="msg-compose"><textarea class="msg-compose-input" id="mm-text" rows="1" placeholder="Write your message…"></textarea><button class="msg-send-btn" id="mm-send" disabled>Send to '+people.length+'</button></div>';
+    +'<div style="flex:1;"></div><div class="msg-compose"><textarea class="msg-compose-input" id="mm-text" rows="1" enterkeyhint="send" placeholder="Write your message…"></textarea><button class="msg-send-btn" id="mm-send" disabled>Send to '+people.length+'</button></div>';
   var t=$('mm-text'), b=$('mm-send');
   t.addEventListener('input',function(){ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,140)+'px'; b.disabled=!t.value.trim(); });
+  t.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); if(!b.disabled) b.click(); } });
   setTimeout(function(){ t.focus(); },50);
   b.onclick=async function(){
     var msg=t.value.trim(); if(!msg) return; b.disabled=true; b.textContent='Sending…';
