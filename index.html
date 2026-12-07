@@ -526,7 +526,36 @@ input, select, textarea { font-family: inherit; }
 .form-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; display: none; overflow-y: auto; padding: 2rem 1rem; }
 .form-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
 .form-sheet { background: white; border-radius: 20px; width: 100%; max-width: 780px; overflow: hidden; box-shadow:0 24px 60px rgba(15,23,42,0.25); }
-#form-sheet { max-width: 640px; display:flex; flex-direction:column; max-height:calc(100vh - 4rem); }
+#form-sheet { max-width: 640px; display:flex; flex-direction:column; max-height:calc(100vh - 4rem); position:relative; }
+/* Pinned photo tray (development form) */
+.ft-tray { position:absolute; left:0; right:0; z-index:6; background:rgba(255,255,255,0.97); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); box-shadow:0 6px 16px rgba(15,23,42,0.07); padding:0.45rem 1.25rem 0.55rem; transform:translateY(-8px); opacity:0; pointer-events:none; transition:opacity .16s, transform .16s; }
+.ft-tray.on { opacity:1; transform:none; pointer-events:auto; }
+.ft-tray.typing { opacity:0; pointer-events:none; transform:translateY(-8px); }
+.ft-top { display:flex; align-items:center; gap:0.6rem; min-height:26px; }
+.ft-tog { display:inline-flex; align-items:center; gap:0.4rem; border:none; background:none; padding:0; cursor:pointer; font-family:inherit; font-size:0.8rem; color:var(--ink); }
+.ft-n { background:#eef2ff; color:#4f46e5; border-radius:999px; font-size:0.68rem; font-weight:800; padding:0.05rem 0.45rem; }
+.ft-un { color:#b45309; font-size:0.7rem; font-weight:700; }
+.ft-chev { color:var(--ink4); font-size:0.7rem; }
+.ft-hint { margin-left:auto; font-size:0.72rem; color:var(--ink4); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.ft-tray.collapsed { padding-bottom:0.45rem; }
+#form-sheet.ft-picking .ft-hint { color:#4f46e5; font-weight:700; }
+.ft-row { display:flex; gap:0.45rem; overflow-x:auto; padding:0.4rem 0 0.1rem; scrollbar-width:none; }
+.ft-row::-webkit-scrollbar { display:none; }
+.ft-th { position:relative; flex-shrink:0; width:52px; height:52px; border-radius:10px; overflow:hidden; border:2px solid transparent; padding:0; background:#f4f5f7; cursor:pointer; box-shadow:0 0 0 1px var(--line); transition:transform .12s, border-color .12s; }
+.ft-th img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+.ft-th:not(.used) { box-shadow:0 0 0 1.5px #fbbf24; }
+.ft-th.pick { border-color:#6366f1; transform:scale(1.06); box-shadow:0 4px 12px rgba(99,102,241,0.35); }
+.ft-cov { position:absolute; left:0; right:0; bottom:0; background:rgba(12,15,20,0.6); color:white; font-size:0.52rem; font-weight:800; text-align:center; letter-spacing:0.04em; padding:1px 0; }
+.ft-u { position:absolute; top:2px; right:2px; min-width:15px; height:15px; border-radius:8px; background:#10b981; color:white; font-size:0.55rem; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 3px; }
+.ft-add { flex-shrink:0; width:52px; height:52px; border-radius:10px; border:1.5px dashed #c7d2fe; background:#f8f9ff; color:#4f46e5; font-size:0.62rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:inherit; }
+.ft-add span { font-size:1.1rem; line-height:1; }
+#form-sheet.ft-picking .pr-img { border-color:#6366f1 !important; background:#eef2ff !important; animation:ftpulse 1.1s ease-in-out infinite; }
+@keyframes ftpulse { 50% { box-shadow:0 0 0 4px rgba(99,102,241,0.18); } }
+.pr-img.ft-landed { animation:ftland .6s ease; }
+@keyframes ftland { 0% { transform:scale(1.15); box-shadow:0 0 0 4px rgba(16,185,129,0.4); } 100% { transform:none; } }
+.ft-big { border-radius:14px; overflow:hidden; background:#f4f5f7; max-height:55vh; display:flex; align-items:center; justify-content:center; }
+.ft-big img { max-width:100%; max-height:55vh; object-fit:contain; }
+@media (max-width:768px){ .ft-tray { padding:0.45rem 1rem 0.55rem; } .ft-hint { font-size:0.68rem; } }
 #form-sheet .form-body { flex:1 1 auto; min-height:0; overflow-y:auto; }
 #form-sheet .form-head, #form-sheet .form-foot { flex-shrink:0; }
 .fsec-h { font-size:0.95rem; font-weight:800; color:var(--ink); margin:1.6rem 0 0.75rem; display:flex; align-items:center; gap:0.45rem; }
@@ -3801,7 +3830,7 @@ function openEditDev(devId){
   $('form-overlay').classList.add('open');
   closeDetail();
 }
-function closeForm(){ $('form-overlay').classList.remove('open'); }
+function closeForm(){ $('form-overlay').classList.remove('open'); G._ftPick=null; var t=$('ft-tray'); if(t) t.classList.remove('on'); }
 function closeFormIfBg(e){ if(e.target===$('form-overlay')) closeForm(); }
 
 function renderFormBody(d){
@@ -3862,10 +3891,72 @@ function renderFormBody(d){
   renderFormProducts();
   if(!d&&!$('f-products').children.length) addProductRow();
   fStyleCount();
+  setTimeout(ftWire,0);
 }
 function fSetAllPack(n){ if(!n) return; var rows=$('f-products')?$('f-products').querySelectorAll('.product-row'):[]; [].forEach.call(rows,function(r){ if(r._pkSet) r._pkSet(+n); }); toast('All styles set to '+(+n===1?'Single':n+'-pack'),'success'); }
 function fStyleCount(){ var n=$('f-products')?$('f-products').querySelectorAll('.product-row').length:0, el=$('f-style-n'); if(el) el.textContent=n||''; }
 function triggerFileInput(){ var fi=$('f-file'); if(fi) fi.click(); }
+// ── Pinned photo tray ─────────────────────────────────────────────────────────
+// Once the Photos section scrolls out of view, the development's photos pin to the top of the form,
+// so you can give any style a photo (tap photo → tap the style's photo box, or drag on desktop),
+// add more photos, and see which ones haven't been used yet — without scrolling back up.
+G._ftPick=null;
+function ftCollapsed(){ try{ return localStorage.getItem('t_ft_c')==='1'; }catch(e){ return false; } }
+function ftEnsure(){
+  var sheet=$('form-sheet'); if(!sheet) return null; var t=$('ft-tray');
+  if(!t){ t=document.createElement('div'); t.id='ft-tray'; t.className='ft-tray'; sheet.appendChild(t); }
+  var head=sheet.querySelector('.form-head'); t.style.top=(head?head.offsetHeight:0)+'px';
+  return t;
+}
+function ftUses(url){ var n=0; document.querySelectorAll('#f-products .pr-img').forEach(function(w){ if(w.getAttribute('data-imgurl')===url) n++; }); return n; }
+function ftRender(){
+  var t=$('ft-tray'); if(!t) return; var files=G.uploadedFiles||[], col=ftCollapsed();
+  if(G._ftPick!=null&&!files[G._ftPick]) G._ftPick=null;
+  t.classList.toggle('collapsed',col);
+  var unused=files.filter(function(f){ return !ftUses(f.dataUrl); }).length;
+  t.innerHTML='<div class="ft-top"><button type="button" class="ft-tog" aria-expanded="'+(!col)+'"><b>Photos</b><span class="ft-n">'+files.length+'</span>'
+      +(unused&&files.length?'<span class="ft-un">'+unused+' not used</span>':'')+'<span class="ft-chev">'+(col?'&#9662;':'&#9652;')+'</span></button>'
+      +'<span class="ft-hint">'+(G._ftPick!=null?'Now tap a style’s photo box &darr;':(matchMedia('(hover:hover)').matches?'Tap a photo, then a style — or drag it onto a style':'Tap a photo, then tap a style’s photo box'))+'</span></div>'
+    +(col?'':'<div class="ft-row">'+files.map(function(f,i){ var u=ftUses(f.dataUrl);
+        return '<button type="button" class="ft-th'+(G._ftPick===i?' pick':'')+(u?' used':'')+'" data-i="'+i+'" draggable="true" title="'+(u?'Used by '+u+' style'+(u!==1?'s':''):'Not used yet')+'"><img src="'+imgThumb(f.dataUrl,160)+'" alt="">'
+          +(i===0?'<span class="ft-cov">Cover</span>':'')+(u?'<span class="ft-u">'+(u>1?u:'&#10003;')+'</span>':'')+'</button>'; }).join('')
+      +'<button type="button" class="ft-add" onclick="triggerFileInput()"><span>+</span>Add</button></div>');
+  var sheet=$('form-sheet'); if(sheet) sheet.classList.toggle('ft-picking',G._ftPick!=null);
+  t.querySelector('.ft-tog').onclick=function(){ try{ localStorage.setItem('t_ft_c',col?'0':'1'); }catch(e){} ftRender(); };
+  t.querySelectorAll('.ft-th').forEach(function(b){
+    var i=+b.dataset.i, timer=null;
+    b.onclick=function(){ if(b._lp){ b._lp=false; return; } G._ftPick=G._ftPick===i?null:i; ftRender(); };
+    b.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/x-ft',String(i)); e.dataTransfer.effectAllowed='copy'; });
+    // press and hold (phones): bigger look, use it, or make it the cover
+    b.addEventListener('touchstart',function(){ timer=setTimeout(function(){ b._lp=true; ftPreview(i); },450); },{passive:true});
+    ['touchend','touchmove','touchcancel'].forEach(function(ev){ b.addEventListener(ev,function(){ clearTimeout(timer); },{passive:true}); });
+  });
+}
+function ftPickClear(){ G._ftPick=null; ftRender(); }
+function ftPreview(i){
+  var f=G.uploadedFiles[i]; if(!f) return; var u=ftUses(f.dataUrl);
+  var bg=csSheet('<div class="ft-big"><img src="'+imgThumb(f.dataUrl,900)+'" alt=""></div><p class="sub" style="text-align:center;margin-top:0.5rem;">'+(i===0?'Cover photo · ':'')+(u?'Used by '+u+' style'+(u!==1?'s':''):'Not used by any style yet')+'</p>'
+    +'<div class="row"><button class="btn btn-ghost" data-a="cover"'+(i===0?' disabled':'')+'>Make cover</button><button class="btn btn-primary" data-a="use">Use for a style</button></div>');
+  bg.querySelector('[data-a="use"]').onclick=function(){ csCloseSheet(); G._ftPick=i; ftRender(); };
+  bg.querySelector('[data-a="cover"]').onclick=function(){ csCloseSheet(); makeCover(i); };
+}
+// Show the tray only while the Photos section is scrolled out of view (above)
+function ftWire(){
+  var body=$('form-body'), drop=$('f-drop'), t=ftEnsure(); if(!body||!drop||!t) return;
+  G._ftPick=null; ftRender();
+  var check=function(){
+    var br=body.getBoundingClientRect(), dr=drop.getBoundingClientRect();
+    t.classList.toggle('on',dr.bottom<br.top+8&&(G.uploadedFiles||[]).length>0);
+  };
+  if(body._ftScroll) body.removeEventListener('scroll',body._ftScroll);
+  body._ftScroll=check; body.addEventListener('scroll',check,{passive:true}); check();
+  // phones: tuck it away while typing so it doesn't crowd the keyboard
+  if(!body._ftFocus){ body._ftFocus=true;
+    body.addEventListener('focusin',function(e){ if(matchMedia('(max-width:768px)').matches&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) $('ft-tray')&&$('ft-tray').classList.add('typing'); });
+    body.addEventListener('focusout',function(){ setTimeout(function(){ var a=document.activeElement; if(!(a&&body.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))) $('ft-tray')&&$('ft-tray').classList.remove('typing'); },50); });
+  }
+}
+window.ftRender=ftRender; window.ftPickClear=ftPickClear;
 
 
 function esc(s){ return (s||'').replace(/"/g,'&quot;'); }
@@ -3892,6 +3983,7 @@ function renderFormPreviews(){
       +'<button type="button" class="ph-x" title="Remove photo" aria-label="Remove photo" onclick="removeUpload('+i+')">&#10005;</button></div>';
   }).join('')+'<button type="button" class="ph-add" onclick="triggerFileInput()"><span class="pa-plus">+</span><span>Add photos</span></button>';
   var n=$('f-photo-n'); if(n) n.textContent=G.uploadedFiles.length||'';
+  if(window.ftRender) ftRender();
 }
 function removeUpload(i){ G.uploadedFiles.splice(i,1); renderFormPreviews(); }
 function makeCover(i){ var f=G.uploadedFiles.splice(i,1)[0]; G.uploadedFiles.unshift(f); renderFormPreviews(); toast('Cover photo updated','success'); }
@@ -3956,7 +4048,9 @@ function addProductRow(data){
   function setImg(url){
     imgWrap.innerHTML=url?'<img src="'+imgThumb(url,240)+'" alt="">':PH_ICON; imgWrap.classList.toggle('has',!!url);
     imgWrap.setAttribute('data-imgurl',url||''); if(G.formProducts[pidx]) G.formProducts[pidx].image=url||null; imgWrap.appendChild(fi);
+    if(window.ftRender) ftRender();
   }
+  imgWrap._setImg=setImg;
   setImg(d.image||'');
   fi.addEventListener('change',function(){
     if(!this.files[0]) return;
@@ -3964,6 +4058,8 @@ function addProductRow(data){
   });
   imgWrap.addEventListener('click',function(e){
     if(e.target===fi) return;
+    // A photo picked in the pinned tray goes straight onto this style
+    if(G._ftPick!=null&&G.uploadedFiles[G._ftPick]){ setImg(G.uploadedFiles[G._ftPick].dataUrl); ftPickClear(); imgWrap.classList.add('ft-landed'); setTimeout(function(){ imgWrap.classList.remove('ft-landed'); },700); return; }
     var cur=imgWrap.getAttribute('data-imgurl');
     if(!G.uploadedFiles.length&&!cur){ fi.click(); return; }
     // Pick one of this development's photos, upload a new one, or remove
@@ -3976,7 +4072,9 @@ function addProductRow(data){
   });
   imgWrap.addEventListener('dragover',function(e){e.preventDefault();this.classList.add('drag');});
   imgWrap.addEventListener('dragleave',function(){this.classList.remove('drag');});
-  imgWrap.addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer.files[0]){fi.files=e.dataTransfer.files;fi.dispatchEvent(new Event('change'));}});
+  imgWrap.addEventListener('drop',function(e){e.preventDefault();this.classList.remove('drag');
+    var ti=e.dataTransfer.getData('text/x-ft'); if(ti!==''&&G.uploadedFiles[+ti]){ setImg(G.uploadedFiles[+ti].dataUrl); return; }
+    if(e.dataTransfer.files[0]){fi.files=e.dataTransfer.files;fi.dispatchEvent(new Event('change'));}});
 
   // Fields: 2 rows inside a flex column
   var fields=document.createElement('div');
