@@ -549,6 +549,7 @@ input, select, textarea { font-family: inherit; }
 .ft-u { position:absolute; top:2px; right:2px; min-width:15px; height:15px; border-radius:8px; background:#10b981; color:white; font-size:0.55rem; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 3px; }
 .ft-add { flex-shrink:0; width:52px; height:52px; border-radius:10px; border:1.5px dashed #c7d2fe; background:#f8f9ff; color:#4f46e5; font-size:0.62rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:inherit; }
 .ft-add span { font-size:1.1rem; line-height:1; }
+.ft-add.wide { width:auto; height:40px; flex-direction:row; gap:0.35rem; padding:0 0.9rem; font-size:0.78rem; }
 #form-sheet.ft-picking .pr-img { border-color:#6366f1 !important; background:#eef2ff !important; animation:ftpulse 1.1s ease-in-out infinite; }
 @keyframes ftpulse { 50% { box-shadow:0 0 0 4px rgba(99,102,241,0.18); } }
 .pr-img.ft-landed { animation:ftland .6s ease; }
@@ -3900,7 +3901,7 @@ function triggerFileInput(){ var fi=$('f-file'); if(fi) fi.click(); }
 // Once the Photos section scrolls out of view, the development's photos pin to the top of the form,
 // so you can give any style a photo (tap photo → tap the style's photo box, or drag on desktop),
 // add more photos, and see which ones haven't been used yet — without scrolling back up.
-G._ftPick=null;
+G._ftPick=null; // the picked photo's URL
 function ftCollapsed(){ try{ return localStorage.getItem('t_ft_c')==='1'; }catch(e){ return false; } }
 function ftEnsure(){
   var sheet=$('form-sheet'); if(!sheet) return null; var t=$('ft-tray');
@@ -3908,45 +3909,54 @@ function ftEnsure(){
   var head=sheet.querySelector('.form-head'); t.style.top=(head?head.offsetHeight:0)+'px';
   return t;
 }
+// Every image already in this development: its own photos first, then any style photo not among them
+function ftPhotos(){
+  var out=[], seen={};
+  (G.uploadedFiles||[]).forEach(function(f,i){ if(f&&f.dataUrl&&!seen[f.dataUrl]){ seen[f.dataUrl]=1; out.push({url:f.dataUrl,dev:i}); } });
+  document.querySelectorAll('#f-products .pr-img').forEach(function(w){ var u=w.getAttribute('data-imgurl'); if(u&&!seen[u]){ seen[u]=1; out.push({url:u,dev:-1}); } });
+  return out;
+}
 function ftUses(url){ var n=0; document.querySelectorAll('#f-products .pr-img').forEach(function(w){ if(w.getAttribute('data-imgurl')===url) n++; }); return n; }
 function ftRender(){
-  var t=$('ft-tray'); if(!t) return; var files=G.uploadedFiles||[], col=ftCollapsed();
-  if(G._ftPick!=null&&!files[G._ftPick]) G._ftPick=null;
+  var t=$('ft-tray'); if(!t) return; var ph=ftPhotos(), col=ftCollapsed();
+  if(G._ftPick&&!ph.some(function(x){ return x.url===G._ftPick; })) G._ftPick=null;
   t.classList.toggle('collapsed',col);
-  var unused=files.filter(function(f){ return !ftUses(f.dataUrl); }).length;
-  t.innerHTML='<div class="ft-top"><button type="button" class="ft-tog" aria-expanded="'+(!col)+'"><b>Photos</b><span class="ft-n">'+files.length+'</span>'
-      +(unused&&files.length?'<span class="ft-un">'+unused+' not used</span>':'')+'<span class="ft-chev">'+(col?'&#9662;':'&#9652;')+'</span></button>'
-      +'<span class="ft-hint">'+(G._ftPick!=null?'Now tap a style’s photo box &darr;':(matchMedia('(hover:hover)').matches?'Tap a photo, then a style — or drag it onto a style':'Tap a photo, then tap a style’s photo box'))+'</span></div>'
-    +(col?'':'<div class="ft-row">'+files.map(function(f,i){ var u=ftUses(f.dataUrl);
-        return '<button type="button" class="ft-th'+(G._ftPick===i?' pick':'')+(u?' used':'')+'" data-i="'+i+'" draggable="true" title="'+(u?'Used by '+u+' style'+(u!==1?'s':''):'Not used yet')+'"><img src="'+imgThumb(f.dataUrl,160)+'" alt="">'
-          +(i===0?'<span class="ft-cov">Cover</span>':'')+(u?'<span class="ft-u">'+(u>1?u:'&#10003;')+'</span>':'')+'</button>'; }).join('')
-      +'<button type="button" class="ft-add" onclick="triggerFileInput()"><span>+</span>Add</button></div>');
-  var sheet=$('form-sheet'); if(sheet) sheet.classList.toggle('ft-picking',G._ftPick!=null);
+  var unused=ph.filter(function(x){ return !ftUses(x.url); }).length;
+  t.innerHTML='<div class="ft-top"><button type="button" class="ft-tog" aria-expanded="'+(!col)+'"><b>Photos</b><span class="ft-n">'+ph.length+'</span>'
+      +(unused?'<span class="ft-un">'+unused+' not used</span>':'')+'<span class="ft-chev">'+(col?'&#9662;':'&#9652;')+'</span></button>'
+      +'<span class="ft-hint">'+(!ph.length?'No photos yet':G._ftPick?'Now tap a style’s photo box &darr;':(matchMedia('(hover:hover)').matches?'Tap a photo, then a style — or drag it onto a style':'Tap a photo, then tap a style’s photo box'))+'</span></div>'
+    +(col?'':'<div class="ft-row">'+ph.map(function(x,i){ var u=ftUses(x.url);
+        return '<button type="button" class="ft-th'+(G._ftPick===x.url?' pick':'')+(u?' used':'')+'" data-i="'+i+'" draggable="true" title="'+(u?'Used by '+u+' style'+(u!==1?'s':''):'Not used yet')+'"><img src="'+imgThumb(x.url,160)+'" alt="">'
+          +(x.dev===0?'<span class="ft-cov">Cover</span>':'')+(u?'<span class="ft-u">'+(u>1?u:'&#10003;')+'</span>':'')+'</button>'; }).join('')
+      +'<button type="button" class="ft-add'+(ph.length?'':' wide')+'" onclick="triggerFileInput()"><span>+</span>'+(ph.length?'Add':'Add photos')+'</button></div>');
+  var sheet=$('form-sheet'); if(sheet) sheet.classList.toggle('ft-picking',!!G._ftPick);
   t.querySelector('.ft-tog').onclick=function(){ try{ localStorage.setItem('t_ft_c',col?'0':'1'); }catch(e){} ftRender(); };
   t.querySelectorAll('.ft-th').forEach(function(b){
-    var i=+b.dataset.i, timer=null;
-    b.onclick=function(){ if(b._lp){ b._lp=false; return; } G._ftPick=G._ftPick===i?null:i; ftRender(); };
-    b.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/x-ft',String(i)); e.dataTransfer.effectAllowed='copy'; });
+    var x=ph[+b.dataset.i], timer=null;
+    b.onclick=function(){ if(b._lp){ b._lp=false; return; } G._ftPick=G._ftPick===x.url?null:x.url; ftRender(); };
+    b.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/x-ft',x.url); e.dataTransfer.effectAllowed='copy'; });
     // press and hold (phones): bigger look, use it, or make it the cover
-    b.addEventListener('touchstart',function(){ timer=setTimeout(function(){ b._lp=true; ftPreview(i); },450); },{passive:true});
+    b.addEventListener('touchstart',function(){ timer=setTimeout(function(){ b._lp=true; ftPreview(x); },450); },{passive:true});
     ['touchend','touchmove','touchcancel'].forEach(function(ev){ b.addEventListener(ev,function(){ clearTimeout(timer); },{passive:true}); });
   });
 }
 function ftPickClear(){ G._ftPick=null; ftRender(); }
-function ftPreview(i){
-  var f=G.uploadedFiles[i]; if(!f) return; var u=ftUses(f.dataUrl);
-  var bg=csSheet('<div class="ft-big"><img src="'+imgThumb(f.dataUrl,900)+'" alt=""></div><p class="sub" style="text-align:center;margin-top:0.5rem;">'+(i===0?'Cover photo · ':'')+(u?'Used by '+u+' style'+(u!==1?'s':''):'Not used by any style yet')+'</p>'
-    +'<div class="row"><button class="btn btn-ghost" data-a="cover"'+(i===0?' disabled':'')+'>Make cover</button><button class="btn btn-primary" data-a="use">Use for a style</button></div>');
-  bg.querySelector('[data-a="use"]').onclick=function(){ csCloseSheet(); G._ftPick=i; ftRender(); };
-  bg.querySelector('[data-a="cover"]').onclick=function(){ csCloseSheet(); makeCover(i); };
+function ftPreview(x){
+  var u=ftUses(x.url);
+  var bg=csSheet('<div class="ft-big"><img src="'+imgThumb(x.url,900)+'" alt=""></div><p class="sub" style="text-align:center;margin-top:0.5rem;">'+(x.dev===0?'Cover photo · ':'')+(u?'Used by '+u+' style'+(u!==1?'s':''):'Not used by any style yet')+'</p>'
+    +'<div class="row"><button class="btn btn-ghost" data-a="cover"'+(x.dev===0?' disabled':'')+'>Make cover</button><button class="btn btn-primary" data-a="use">Use for a style</button></div>');
+  bg.querySelector('[data-a="use"]').onclick=function(){ csCloseSheet(); G._ftPick=x.url; ftRender(); };
+  bg.querySelector('[data-a="cover"]').onclick=function(){ csCloseSheet();
+    if(x.dev>0) makeCover(x.dev);
+    else if(x.dev<0){ G.uploadedFiles.unshift({name:'cover.jpg',isImage:true,dataUrl:x.url}); renderFormPreviews(); toast('Cover photo updated','success'); } };
 }
-// Show the tray only while the Photos section is scrolled out of view (above)
+// Show the tray whenever the Photos section is scrolled out of view (above)
 function ftWire(){
   var body=$('form-body'), drop=$('f-drop'), t=ftEnsure(); if(!body||!drop||!t) return;
   G._ftPick=null; ftRender();
   var check=function(){
     var br=body.getBoundingClientRect(), dr=drop.getBoundingClientRect();
-    t.classList.toggle('on',dr.bottom<br.top+8&&(G.uploadedFiles||[]).length>0);
+    t.classList.toggle('on',dr.bottom<br.top+8);
   };
   if(body._ftScroll) body.removeEventListener('scroll',body._ftScroll);
   body._ftScroll=check; body.addEventListener('scroll',check,{passive:true}); check();
@@ -4059,7 +4069,7 @@ function addProductRow(data){
   imgWrap.addEventListener('click',function(e){
     if(e.target===fi) return;
     // A photo picked in the pinned tray goes straight onto this style
-    if(G._ftPick!=null&&G.uploadedFiles[G._ftPick]){ setImg(G.uploadedFiles[G._ftPick].dataUrl); ftPickClear(); imgWrap.classList.add('ft-landed'); setTimeout(function(){ imgWrap.classList.remove('ft-landed'); },700); return; }
+    if(G._ftPick){ setImg(G._ftPick); ftPickClear(); imgWrap.classList.add('ft-landed'); setTimeout(function(){ imgWrap.classList.remove('ft-landed'); },700); return; }
     var cur=imgWrap.getAttribute('data-imgurl');
     if(!G.uploadedFiles.length&&!cur){ fi.click(); return; }
     // Pick one of this development's photos, upload a new one, or remove
@@ -4073,7 +4083,7 @@ function addProductRow(data){
   imgWrap.addEventListener('dragover',function(e){e.preventDefault();this.classList.add('drag');});
   imgWrap.addEventListener('dragleave',function(){this.classList.remove('drag');});
   imgWrap.addEventListener('drop',function(e){e.preventDefault();this.classList.remove('drag');
-    var ti=e.dataTransfer.getData('text/x-ft'); if(ti!==''&&G.uploadedFiles[+ti]){ setImg(G.uploadedFiles[+ti].dataUrl); return; }
+    var tu=e.dataTransfer.getData('text/x-ft'); if(tu){ setImg(tu); return; }
     if(e.dataTransfer.files[0]){fi.files=e.dataTransfer.files;fi.dispatchEvent(new Event('change'));}});
 
   // Fields: 2 rows inside a flex column
