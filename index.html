@@ -966,6 +966,70 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; disp
 .rx-sum { cursor:pointer; }
 .rx-sum:hover { filter:brightness(0.97); box-shadow:0 0 0 2px #fde68a; }
 .rx-who-btn { background:none; border:none; color:var(--ink3); font:inherit; font-size:0.72rem; font-weight:700; cursor:pointer; padding:0.2rem 0.3rem; text-decoration:underline; text-underline-offset:2px; }
+.nt-btn.on { background:#eef2ff; border-color:#c7d2fe; color:#4f46e5; }
+.nt-wrap { display:grid; grid-template-columns:320px minmax(0,1fr); gap:0; max-width:1200px; margin:1.2rem auto 2rem; background:white; border:1px solid var(--line); border-radius:18px; overflow:hidden; min-height:calc(100vh - 150px); box-shadow:0 1px 3px rgba(15,23,42,0.04); }
+.nt-side { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; background:#fbfbfd; }
+.nt-side-head { display:flex; align-items:flex-start; justify-content:space-between; gap:0.6rem; padding:1.1rem 1rem 0.6rem; }
+.nt-side-head .csl-title { margin:0; }
+.nt-lockline { display:flex; align-items:center; gap:0.3rem; margin:0.15rem 0 0; }
+.nt-lockline svg { width:13px; height:13px; }
+.nt-new { border:none; background:#4f46e5; color:white; font:inherit; font-weight:700; font-size:0.85rem; padding:0.5rem 0.9rem; border-radius:10px; cursor:pointer; white-space:nowrap; }
+.nt-new:hover { background:#4338ca; } .nt-new:disabled { opacity:0.6; }
+.nt-search { position:relative; margin:0 1rem 0.5rem; }
+.nt-search svg { position:absolute; left:0.65rem; top:50%; transform:translateY(-50%); width:15px; height:15px; color:var(--ink4); }
+.nt-search input { width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:10px; padding:0.55rem 0.7rem 0.55rem 2rem; font:inherit; font-size:0.88rem; background:white; outline:none; }
+.nt-search input:focus { border-color:#a5b4fc; box-shadow:0 0 0 3px #eef2ff; }
+.nt-list { overflow-y:auto; padding:0 0.55rem 1rem; flex:1; }
+.nt-grp { font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink4); padding:0.7rem 0.5rem 0.3rem; }
+.nt-item { display:block; width:100%; text-align:left; border:none; background:none; border-radius:10px; padding:0.6rem 0.65rem; cursor:pointer; font:inherit; color:var(--ink); margin-bottom:2px; }
+.nt-item:hover { background:#f1f2f6; }
+.nt-item.on { background:#eef2ff; }
+.nt-it-t { font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:0.3rem; }
+.nt-it-s { font-size:0.78rem; color:var(--ink3); margin-top:0.15rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nt-it-s span { color:var(--ink2); font-weight:600; margin-right:0.45rem; }
+.nt-item mark { background:#fef08a; color:inherit; border-radius:2px; padding:0 1px; }
+.nt-pin-dot svg { width:12px; height:12px; color:#f59e0b; flex-shrink:0; display:block; }
+.nt-none { display:flex; flex-direction:column; align-items:center; text-align:center; gap:0.4rem; padding:2.5rem 1rem; color:var(--ink3); font-size:0.85rem; }
+.nt-none svg { width:34px; height:34px; color:#c7d2fe; } .nt-none b { color:var(--ink); font-size:0.95rem; } .nt-none .nt-new { margin-top:0.5rem; }
+.nt-main { display:flex; flex-direction:column; min-width:0; }
+.nt-blank { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.6rem; color:var(--ink4); font-size:0.9rem; }
+.nt-blank svg { width:40px; height:40px; color:#e0e7ff; }
+.nt-bar { display:flex; align-items:center; gap:0.25rem; padding:0.6rem 0.9rem; border-bottom:1px solid var(--line2); position:sticky; top:0; background:rgba(255,255,255,0.96); backdrop-filter:blur(6px); z-index:2; }
+.nt-back { display:none; border:none; background:none; font:inherit; font-weight:700; color:#4f46e5; font-size:0.95rem; cursor:pointer; padding:0.3rem 0.4rem 0.3rem 0; }
+.nt-meta { flex:1; min-width:0; display:flex; gap:0.75rem; font-size:0.75rem; color:var(--ink4); white-space:nowrap; overflow:hidden; }
+.nt-st.ok { color:#059669; font-weight:700; } .nt-st { color:var(--ink3); font-weight:700; } .nt-st.err { color:#dc2626; }
+.nt-tool { width:34px; height:34px; border-radius:9px; border:none; background:none; color:var(--ink3); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.nt-tool svg { width:18px; height:18px; } .nt-tool:hover { background:#f1f2f6; color:var(--ink); }
+.nt-tool.on { color:#f59e0b; background:#fffbeb; } .nt-tool.danger:hover { color:#dc2626; background:#fef2f2; }
+.nt-doc { padding:1.4rem 2rem 3rem; max-width:780px; width:100%; box-sizing:border-box; margin:0 auto; }
+.nt-title { width:100%; border:none; outline:none; font:inherit; font-size:1.55rem; font-weight:800; letter-spacing:-0.01em; color:var(--ink); padding:0; margin:0 0 0.6rem; background:none; }
+.nt-title::placeholder { color:#cbd0da; }
+.nt-body { width:100%; border:none; outline:none; resize:none; font:inherit; font-size:1rem; line-height:1.65; color:var(--ink2); padding:0; background:none; overflow:hidden; min-height:240px; }
+.nt-body::placeholder { color:#cbd0da; }
+.nt-empty-load { padding:3rem; text-align:center; color:var(--ink3); grid-column:1/-1; }
+.nt-lockwrap { display:flex; align-items:center; justify-content:center; grid-template-columns:none; }
+.nt-lock { max-width:340px; text-align:center; padding:2.5rem 1.5rem; display:flex; flex-direction:column; align-items:center; gap:0.6rem; }
+.nt-lock h2 { margin:0.3rem 0 0; font-size:1.25rem; } .nt-lock p { margin:0; color:var(--ink3); font-size:0.9rem; line-height:1.5; }
+.nt-lock-ic { width:54px; height:54px; border-radius:16px; background:#eef2ff; color:#4f46e5; display:flex; align-items:center; justify-content:center; } .nt-lock-ic svg { width:26px; height:26px; }
+.nt-lock input { width:160px; text-align:center; font:inherit; font-size:1.3rem; letter-spacing:0.4em; border:1px solid var(--line); border-radius:12px; padding:0.6rem; margin-top:0.5rem; outline:none; }
+.nt-lock input:focus { border-color:#a5b4fc; box-shadow:0 0 0 3px #eef2ff; }
+.nt-lock-err { color:#dc2626; font-size:0.82rem; min-height:1.1em; }
+.nt-undo { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#111827; color:white; border-radius:12px; padding:0.65rem 0.75rem 0.65rem 1rem; display:flex; align-items:center; gap:1rem; font-size:0.88rem; z-index:400; box-shadow:0 10px 30px rgba(0,0,0,0.25); }
+.nt-undo button { border:none; background:none; color:#a5b4fc; font:inherit; font-weight:800; cursor:pointer; }
+@media (max-width: 768px) {
+  .nt-wrap { display:block; margin:0; border:none; border-radius:0; min-height:calc(100vh - 140px); box-shadow:none; }
+  .nt-side { border:none; background:white; }
+  .nt-wrap .nt-main { display:none; }
+  .nt-wrap.nt-editing .nt-side { display:none; } .nt-wrap.nt-editing .nt-main { display:flex; }
+  .nt-back { display:inline-block; }
+  .nt-meta span:not(.nt-st) { display:none; }
+  .nt-bar { top:0; padding:0.5rem 0.6rem; }
+  .nt-doc { padding:1rem 1.1rem 6rem; }
+  .nt-doc .nt-title { font-size:1.4rem !important; }
+  .nt-body { font-size:16px; }
+  .nt-item { padding:0.75rem 0.65rem; border-bottom:1px solid var(--line2); border-radius:0; }
+  .nt-undo { bottom:calc(84px + env(safe-area-inset-bottom)); }
+}
 .rxw-mine { background:#f8f9ff; border:1px solid #e0e7ff; border-radius:14px; padding:0.55rem 0.6rem 0.5rem; margin:0 0 0.8rem; }
 .rxw-mine > span { display:block; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink3); margin:0 0 0.2rem 0.2rem; }
 .rxw-mine .rx-pop-row { justify-content:space-between; }
@@ -2068,6 +2132,7 @@ body.read-only .style-send { display:inline-flex; }
     <div class="topbar-right">
       <button class="gs-mbtn" id="gs-mbtn" onclick="gsOpenSheet()" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <span class="topbar-user" id="topbar-user"></span>
+      <button class="msg-btn nt-btn hidden" id="nt-topbar-btn" onclick="openNotes()" title="Notes" aria-label="Notes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg><span class="mb-label">Notes</span></button>
       <button class="msg-btn hidden" id="msg-topbar-btn" onclick="openMessages()" title="Messages" aria-label="Messages"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span class="mb-label">Messages</span><span class="msg-badge hidden" id="msg-badge">0</span></button>
       <button class="topbar-new hidden" id="new-dev-btn" onclick="openCreateDev()" title="New development">+ New</button>
       <div class="me-wrap"><button class="me-btn" id="me-btn" onclick="toggleMeMenu(event)" aria-label="Account" title="Account"></button>
@@ -2431,6 +2496,7 @@ window.doRegister = async function doRegister(){
 };
 function _npReset(){ G.edOpen=null; G.edits=[]; _npSeen=null; _dmPending=[]; G_cleared={}; clearInterval(_npFast); var st=$('np-stack'); if(st) st.remove(); }
 function doLogout(){
+  try{ ntFlush(); }catch(e){} G.notes=null; G.nt={sel:null,q:'',open:false};
   stopPolling(); _npReset();
   G.activeBrand=null; try{ sessionStorage.removeItem('t_brand'); sessionStorage.removeItem('t_user'); }catch(e){}
   localStorage.removeItem('t_user');
@@ -2692,7 +2758,7 @@ function startApp(){
   $('me-btn').textContent=ini; $('me-av2').textContent=ini;
   $('me-name').textContent=u.name||''; $('me-sub').textContent=isSupplier(u)?((u.company||'Supplier')+' \u00b7 View only'):(u.company||'Internal');
   buildTopbarNav(); gsInit(); npStartFast(); npSetMenu();
-  $('msg-topbar-btn').classList.remove('hidden');
+  $('msg-topbar-btn').classList.remove('hidden'); $('nt-topbar-btn').classList.remove('hidden');
   document.body.classList.toggle('read-only', isSupplier(u));
   if(u.type==='buyer'||u.type==='stakeholder'||isSupplier(u)){
     $('filter-bar').classList.remove('hidden');
@@ -2731,6 +2797,8 @@ function buildTopbarNav(){
 }
 
 function switchView(v){
+  if(G.view==='notes'&&v!=='notes'&&typeof ntFlush==='function'){ ntFlush(); ntPrune(); }
+  var ntb=$('nt-topbar-btn'); if(ntb) ntb.classList.toggle('on',v==='notes');
   if((v==='board'||v==='pipeline') && !G.activeBrand && !G.q) v='brands'; // pick a brand first (a search spans every brand)
   G.view=v;
   // Update nav buttons
@@ -2983,6 +3051,7 @@ function renderMainContent(){
   else if(G.view==='designers') renderDesigners(mc);
   else if(G.view==='edits') renderEdits(mc);
   else if(G.view==='briefs') renderBriefsPage(mc,null);
+  else if(G.view==='notes') renderNotes(mc);
 }
 
 // ── DESIGNERS: who designed each style, and everyone's collection ───────────
@@ -5836,6 +5905,183 @@ function edAddSheet(items){
 function edAddSelected(){ edAddSheet(briefItems().filter(function(it){ return it.p.sid; }).map(function(it){ return {devId:it.dev.id,sid:it.p.sid}; })); }
 window.edNew=edNew; window.edOpen=edOpen; window.edClose=edClose; window.edSet=edSet; window.edRename=edRename; window.edDescribe=edDescribe; window.edMenu=edMenu;
 window.edShare=edShare; window.edSend=edSend; window.edExport=edExport; window.edAddSheet=edAddSheet; window.edAddSelected=edAddSelected;
+
+// ── NOTES ────────────────────────────────────────────────────────────────────
+// A private notepad per account. Only reachable with the signed token issued on a
+// correct PIN — nobody else (admins included) can read another account's notes.
+G.notes=null; G.nt={sel:null,q:'',open:false};
+var NT_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
+var NT_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
+function ntSaveToken(tok){ G.user.token=tok; try{ if(localStorage.getItem('t_user')) localStorage.setItem('t_user',JSON.stringify(G.user)); else sessionStorage.setItem('t_user',JSON.stringify(G.user)); }catch(e){} }
+async function ntApi(method,path,body){
+  if(!G.user||!G.user.token) return {locked:true};
+  try{
+    var o={method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+G.user.token}}; if(body) o.body=JSON.stringify(body);
+    var r=await fetch(API+path,o), d=await r.json().catch(function(){ return {}; });
+    if(r.status===401){ G.user.token=null; ntSaveToken(null); return {locked:true}; }
+    if(!r.ok) return {error:d.error||'Something went wrong'};
+    return d;
+  }catch(e){ return {error:'Can’t reach Tenderable — check your connection'}; }
+}
+function ntTitle(n){ var t=(n.title||'').trim(); if(t) return t; var l=(n.body||'').split('\n').map(function(x){ return x.trim(); }).filter(Boolean)[0]; return l?l.slice(0,80):'New note'; }
+function ntSnippet(n){ var lines=(n.body||'').split('\n').map(function(x){ return x.trim(); }).filter(Boolean); if(!(n.title||'').trim()) lines.shift(); return lines.join(' · ').slice(0,140); }
+function ntWhen(d){ if(!d) return ''; var t=new Date(d), now=new Date(); if(t.toDateString()===now.toDateString()) return t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); var y=new Date(now); y.setDate(now.getDate()-1); if(t.toDateString()===y.toDateString()) return 'Yesterday'; if(now-t<6*864e5) return t.toLocaleDateString([], {weekday:'long'}); return t.toLocaleDateString([], {day:'numeric',month:'short',year:t.getFullYear()===now.getFullYear()?undefined:'numeric'}); }
+function ntSort(){ (G.notes||[]).sort(function(a,b){ return (b.pinned-a.pinned)||(new Date(b.updatedAt)-new Date(a.updatedAt)); }); }
+function ntHl(s,q){ s=msgEsc(s); if(!q) return s; var i=s.toLowerCase().indexOf(msgEsc(q).toLowerCase()); return i<0?s:s.slice(0,i)+'<mark>'+s.slice(i,i+q.length)+'</mark>'+s.slice(i+q.length); }
+function ntMatches(n,q){ if(!q) return true; q=q.toLowerCase(); return (n.title+'\n'+n.body).toLowerCase().indexOf(q)>=0; }
+
+async function renderNotes(mc){
+  if(!G.user) return;
+  if(!G.user.token){ return ntRenderLock(mc); }
+  if(G.notes===null){
+    mc.innerHTML='<div class="nt-wrap"><div class="nt-empty-load">Loading your notes…</div></div>';
+    var r=await ntApi('GET','/notes'); if(G.view!=='notes') return;
+    if(r.locked) return ntRenderLock(mc);
+    if(r.error){ mc.innerHTML='<div class="nt-wrap"><div class="nt-empty-load">'+msgEsc(r.error)+'</div></div>'; return; }
+    G.notes=r.notes||[];
+  }
+  ntSort();
+  var phone=matchMedia('(max-width:768px)').matches;
+  if(G.nt.sel&&!G.notes.some(function(n){ return n.id===G.nt.sel; })) G.nt.sel=null;
+  if(!phone&&!G.nt.sel&&G.notes.length) G.nt.sel=G.notes[0].id;
+  mc.innerHTML='<div class="nt-wrap'+(phone&&G.nt.open&&G.nt.sel?' nt-editing':'')+'">'
+    +'<aside class="nt-side"><div class="nt-side-head"><div><h2 class="csl-title">Notes</h2><p class="csl-sub nt-lockline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private to you</p></div>'
+    +'<button class="nt-new" onclick="ntNew()" title="New note (N)">+ New</button></div>'
+    +'<div class="nt-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="nt-q" type="search" placeholder="Search notes" value="'+msgEsc(G.nt.q)+'" autocomplete="off"></div>'
+    +'<div class="nt-list" id="nt-list"></div></aside>'
+    +'<section class="nt-main" id="nt-main"></section></div>';
+  var q=$('nt-q'); q.oninput=function(){ G.nt.q=q.value; ntDrawList(); };
+  ntDrawList(); ntDrawEditor();
+}
+function ntDrawList(){
+  var el=$('nt-list'); if(!el) return; var q=G.nt.q.trim();
+  var list=G.notes.filter(function(n){ return ntMatches(n,q); });
+  if(!G.notes.length){ el.innerHTML='<div class="nt-none">'+NT_IC+'<b>No notes yet</b><span>Jot down ideas, to-dos and anything else — only you can see them.</span><button class="nt-new" onclick="ntNew()">+ New note</button></div>'; return; }
+  if(!list.length){ el.innerHTML='<div class="nt-none"><b>No notes match “'+msgEsc(q)+'”</b></div>'; return; }
+  var pinned=list.filter(function(n){ return n.pinned; }), rest=list.filter(function(n){ return !n.pinned; });
+  function item(n){ return '<button class="nt-item'+(n.id===G.nt.sel?' on':'')+'" data-id="'+n.id+'"><div class="nt-it-t">'+(n.pinned?'<span class="nt-pin-dot">'+NT_PIN+'</span>':'')+ntHl(ntTitle(n),q)+'</div><div class="nt-it-s"><span>'+ntWhen(n.updatedAt)+'</span>'+ntHl(ntSnippet(n)||'No additional text',q)+'</div></button>'; }
+  el.innerHTML=(pinned.length?'<div class="nt-grp">Pinned</div>'+pinned.map(item).join('')+(rest.length?'<div class="nt-grp">Notes</div>':''):'')+rest.map(item).join('');
+  el.querySelectorAll('.nt-item').forEach(function(b){ b.onclick=function(){ ntFlush(); G.nt.sel=b.dataset.id; G.nt.open=true; if(matchMedia('(max-width:768px)').matches) renderMainContent(); else { ntDrawList(); ntDrawEditor(); } }; });
+}
+function ntCur(){ return (G.notes||[]).find(function(n){ return n.id===G.nt.sel; }); }
+function ntDrawEditor(){
+  var el=$('nt-main'); if(!el) return; var n=ntCur();
+  if(!n){ el.innerHTML='<div class="nt-blank">'+NT_IC+'<span>'+(G.notes.length?'Pick a note, or start a new one':'Your notes will appear here')+'</span></div>'; return; }
+  el.innerHTML='<div class="nt-bar"><button class="nt-back" onclick="ntBack()" aria-label="All notes">&#8249; Notes</button>'
+    +'<span class="nt-meta" id="nt-meta"></span>'
+    +'<button class="nt-tool'+(n.pinned?' on':'')+'" id="nt-pin" title="'+(n.pinned?'Unpin':'Pin to top')+'" aria-label="Pin">'+NT_PIN+'</button>'
+    +'<button class="nt-tool" id="nt-check" title="Add a checklist item" aria-label="Checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="6" rx="1.5"/><path d="M4.5 7l1 1 2-2"/><path d="M12 7h9M12 17h9"/><rect x="3" y="14" width="6" height="6" rx="1.5"/></svg></button>'
+    +'<button class="nt-tool" id="nt-copy" title="Copy note" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>'
+    +'<button class="nt-tool danger" id="nt-del" title="Delete note" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>'
+    +'<div class="nt-doc"><input class="nt-title" id="nt-title" placeholder="Title" maxlength="300" value="'+msgEsc(n.title||'')+'">'
+    +'<textarea class="nt-body" id="nt-body" placeholder="Start typing…">'+msgEsc(n.body||'')+'</textarea></div>';
+  var ti=$('nt-title'), bo=$('nt-body');
+  function grow(){ bo.style.height='auto'; bo.style.height=Math.max(bo.scrollHeight, 240)+'px'; }
+  grow(); ntMeta();
+  ti.oninput=function(){ n.title=ti.value; ntDirty(n); };
+  bo.oninput=function(){ n.body=bo.value; grow(); ntDirty(n); };
+  ti.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); bo.focus(); bo.setSelectionRange(0,0); } };
+  bo.onkeydown=function(e){ ntListKeys(e,bo,n,grow); };
+  bo.onclick=function(){ ntToggleCheck(bo,n,grow); };
+  ti.onblur=bo.onblur=function(){ ntFlush(); };
+  $('nt-pin').onclick=function(){ n.pinned=!n.pinned; ntSort(); ntApi('PUT','/notes/'+n.id,{pinned:n.pinned}); ntDrawList(); ntDrawEditor(); toast(n.pinned?'Pinned to the top':'Unpinned','success'); };
+  $('nt-check').onclick=function(){ ntInsertLinePrefix(bo,'☐ '); n.body=bo.value; grow(); ntDirty(n); };
+  $('nt-copy').onclick=function(){ var txt=((n.title||'').trim()?n.title.trim()+'\n\n':'')+(n.body||''); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){ toast('Note copied','success'); },function(){ toast('Couldn’t copy','error'); }); };
+  $('nt-del').onclick=function(){ ntDelete(n); };
+  if(G.nt._justMade){ G.nt._justMade=false; ti.focus(); }
+}
+function ntMeta(state){
+  var el=$('nt-meta'), n=ntCur(); if(!el||!n) return;
+  var words=((n.title||'')+' '+(n.body||'')).trim().split(/\s+/).filter(Boolean).length;
+  var s=state||n._state||'saved';
+  el.innerHTML=(s==='saving'?'<span class="nt-st">Saving…</span>':s==='error'?'<span class="nt-st err">Not saved — retrying</span>':'<span class="nt-st ok">Saved</span>')
+    +'<span>Edited '+ntWhen(n.updatedAt)+'</span><span>'+words+' word'+(words!==1?'s':'')+'</span>';
+}
+// Autosave: a short pause after typing, and straight away when you leave the note
+function ntDirty(n){ n._dirty=true; n.updatedAt=new Date().toISOString(); n._state='saving'; ntMeta('saving'); clearTimeout(G.nt._t); G.nt._t=setTimeout(function(){ ntSave(n); },700); ntRefreshItem(n); }
+function ntRefreshItem(n){ var b=document.querySelector('.nt-item[data-id="'+n.id+'"]'); if(!b) return; b.querySelector('.nt-it-t').innerHTML=(n.pinned?'<span class="nt-pin-dot">'+NT_PIN+'</span>':'')+msgEsc(ntTitle(n)); b.querySelector('.nt-it-s').innerHTML='<span>'+ntWhen(n.updatedAt)+'</span>'+msgEsc(ntSnippet(n)||'No additional text'); }
+async function ntSave(n){
+  if(!n||!n._dirty) return; if(n._saving){ n._again=true; return; }
+  n._dirty=false; n._saving=true;
+  var r=await ntApi('PUT','/notes/'+n.id,{title:n.title,body:n.body});
+  n._saving=false;
+  if(r.locked){ toast('Your notes locked — enter your PIN to keep saving','error'); n._dirty=true; renderMainContent(); return; }
+  if(r.error){ n._dirty=true; n._state='error'; ntMeta('error'); clearTimeout(G.nt._t); G.nt._t=setTimeout(function(){ ntSave(n); },4000); return; }
+  if(r.note) n.updatedAt=r.note.updatedAt;
+  n._state='saved'; if(n._again||n._dirty){ n._again=false; n._dirty=true; return ntSave(n); } ntMeta();
+}
+function ntFlush(){ clearTimeout(G.nt._t); (G.notes||[]).forEach(function(n){ if(n._dirty) ntSave(n); }); }
+// Lists keep going when you press Enter (•, -, 1., ☐); Enter on an empty item ends the list
+function ntListKeys(e,ta,n,grow){
+  if(e.key!=='Enter'||e.shiftKey||e.isComposing) return;
+  var v=ta.value, p=ta.selectionStart; if(p!==ta.selectionEnd) return;
+  var ls=v.lastIndexOf('\n',p-1)+1, line=v.slice(ls,p);
+  var m=line.match(/^(\s*)(☐ |☑ |• |- |\* |(\d+)\. )/); if(!m) return;
+  e.preventDefault();
+  if(line.trim()===m[2].trim()){ ta.value=v.slice(0,ls)+v.slice(p); ta.setSelectionRange(ls,ls); }
+  else { var nx=m[3]?(+m[3]+1)+'. ':(m[2]==='☑ '?'☐ ':m[2]); var ins='\n'+m[1]+nx; ta.value=v.slice(0,p)+ins+v.slice(p); ta.setSelectionRange(p+ins.length,p+ins.length); }
+  n.body=ta.value; grow(); ntDirty(n);
+}
+function ntInsertLinePrefix(ta,pre){
+  var v=ta.value, p=ta.selectionStart, ls=v.lastIndexOf('\n',p-1)+1;
+  if(v.slice(ls).match(/^(☐|☑) /)) return ta.focus();
+  if(v.slice(ls,p).trim()&&v.slice(ls).split('\n')[0].trim()){ var le=v.indexOf('\n',p); if(le<0) le=v.length; ta.value=v.slice(0,le)+'\n'+pre+v.slice(le); ta.setSelectionRange(le+1+pre.length,le+1+pre.length); }
+  else { ta.value=v.slice(0,ls)+pre+v.slice(ls); ta.setSelectionRange(p+pre.length,p+pre.length); }
+  ta.focus();
+}
+// Tap the box at the start of a checklist line to tick it
+function ntToggleCheck(ta,n,grow){
+  var p=ta.selectionStart; if(p!==ta.selectionEnd) return; var v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
+  if(p-ls>1) return; var c=v.charAt(ls); if(c!=='☐'&&c!=='☑') return;
+  ta.value=v.slice(0,ls)+(c==='☐'?'☑':'☐')+v.slice(ls+1); ta.setSelectionRange(ls+2,ls+2); n.body=ta.value; grow(); ntDirty(n);
+}
+async function ntNew(){
+  ntFlush();
+  var r=await ntApi('POST','/notes',{title:'',body:''});
+  if(r.locked) return renderMainContent(); if(r.error) return toast(r.error,'error');
+  G.notes.unshift(r.note); G.nt.sel=r.note.id; G.nt.open=true; G.nt.q=''; G.nt._justMade=true; renderMainContent();
+}
+function ntBack(){ ntFlush(); G.nt.open=false; ntPrune(); renderMainContent(); }
+// Empty notes you walked away from aren't kept
+function ntPrune(){ (G.notes||[]).filter(function(n){ return n.id!==G.nt.sel&&!(n.title||'').trim()&&!(n.body||'').trim()&&!n._dirty; }).forEach(function(n){ G.notes=G.notes.filter(function(x){ return x!==n; }); ntApi('DELETE','/notes/'+n.id); }); }
+async function ntDelete(n){
+  ntFlush(); var i=G.notes.indexOf(n); G.notes=G.notes.filter(function(x){ return x!==n; });
+  var next=G.notes[Math.min(i,G.notes.length-1)]; G.nt.sel=next&&!matchMedia('(max-width:768px)').matches?next.id:null; G.nt.open=false;
+  renderMainContent();
+  var r=await ntApi('DELETE','/notes/'+n.id);
+  if(r&&(r.error||r.locked)){ G.notes.splice(i,0,n); renderMainContent(); return toast('Couldn’t delete that note','error'); }
+  if(!(n.title||'').trim()&&!(n.body||'').trim()) return;
+  ntUndoToast(n,i);
+}
+function ntUndoToast(n,i){
+  var old=$('nt-undo'); if(old) old.remove();
+  var t=document.createElement('div'); t.id='nt-undo'; t.className='nt-undo'; t.innerHTML='<span>Note deleted</span><button>Undo</button>'; document.body.appendChild(t);
+  var kill=setTimeout(function(){ t.remove(); },6000);
+  t.querySelector('button').onclick=async function(){ clearTimeout(kill); t.remove(); var r=await ntApi('PUT','/notes/'+n.id,{restore:true}); if(r.note){ G.notes.splice(Math.min(i,G.notes.length),0,r.note); G.nt.sel=r.note.id; if(G.view==='notes') renderMainContent(); toast('Note restored','success'); } };
+}
+function ntRenderLock(mc){
+  mc.innerHTML='<div class="nt-wrap nt-lockwrap"><div class="nt-lock"><div class="nt-lock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>'
+    +'<h2>Your notes are private</h2><p>Enter your PIN to open them on this device. Only you can ever see your notes.</p>'
+    +'<input id="nt-pinbox" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="PIN" aria-label="PIN"><div class="nt-lock-err" id="nt-lock-err"></div>'
+    +'<button class="nt-new" id="nt-unlock">Open notes</button></div></div>';
+  var box=$('nt-pinbox'), go=$('nt-unlock');
+  async function unlock(){
+    var pin=box.value.trim(); if(pin.length<4){ $('nt-lock-err').textContent='Enter your PIN'; return; }
+    go.disabled=true; go.textContent='Checking…';
+    try{
+      var r=await fetch(API+'/notes/unlock',{method:'POST',headers:{'Content-Type':'application/json','X-User-Id':G.user.id},body:JSON.stringify({pin:pin})}); var d=await r.json().catch(function(){ return {}; });
+      if(!r.ok||!d.token){ go.disabled=false; go.textContent='Open notes'; box.value=''; box.focus(); $('nt-lock-err').textContent=d.error||'That PIN didn’t match'; return; }
+      ntSaveToken(d.token); G.notes=null; renderMainContent();
+    }catch(e){ go.disabled=false; go.textContent='Open notes'; $('nt-lock-err').textContent='Can’t reach Tenderable — check your connection'; }
+  }
+  go.onclick=unlock; box.onkeydown=function(e){ if(e.key==='Enter') unlock(); };
+  setTimeout(function(){ box.focus(); },50);
+}
+function openNotes(){ if(G.view==='notes'&&matchMedia('(max-width:768px)').matches&&G.nt.open){ return ntBack(); } switchView('notes'); }
+window.addEventListener('beforeunload',function(){ ntFlush(); });
+document.addEventListener('visibilitychange',function(){ if(document.hidden) ntFlush(); });
+document.addEventListener('keydown',function(e){ if(G.view!=='notes'||e.metaKey||e.ctrlKey||e.altKey) return; var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; if(e.key==='n'||e.key==='N'){ e.preventDefault(); ntNew(); } else if(e.key==='/'){ var q=$('nt-q'); if(q){ e.preventDefault(); q.focus(); } } });
+window.ntNew=ntNew; window.ntBack=ntBack; window.openNotes=openNotes;
 
 // ── SAVED BRIEFS ─────────────────────────────────────────────────────────────
 // Every brief is saved as a snapshot (so it can be re-opened exactly as sent) and each
