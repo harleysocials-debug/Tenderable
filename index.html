@@ -1007,13 +1007,6 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; disp
 .nt-body { width:100%; border:none; outline:none; resize:none; font:inherit; font-size:1rem; line-height:1.65; color:var(--ink2); padding:0; background:none; overflow:hidden; min-height:240px; }
 .nt-body::placeholder { color:#cbd0da; }
 .nt-empty-load { padding:3rem; text-align:center; color:var(--ink3); grid-column:1/-1; }
-.nt-lockwrap { display:flex; align-items:center; justify-content:center; grid-template-columns:none; }
-.nt-lock { max-width:340px; text-align:center; padding:2.5rem 1.5rem; display:flex; flex-direction:column; align-items:center; gap:0.6rem; }
-.nt-lock h2 { margin:0.3rem 0 0; font-size:1.25rem; } .nt-lock p { margin:0; color:var(--ink3); font-size:0.9rem; line-height:1.5; }
-.nt-lock-ic { width:54px; height:54px; border-radius:16px; background:#eef2ff; color:#4f46e5; display:flex; align-items:center; justify-content:center; } .nt-lock-ic svg { width:26px; height:26px; }
-.nt-lock input { width:160px; text-align:center; font:inherit; font-size:1.3rem; letter-spacing:0.4em; border:1px solid var(--line); border-radius:12px; padding:0.6rem; margin-top:0.5rem; outline:none; }
-.nt-lock input:focus { border-color:#a5b4fc; box-shadow:0 0 0 3px #eef2ff; }
-.nt-lock-err { color:#dc2626; font-size:0.82rem; min-height:1.1em; }
 .nt-undo { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#111827; color:white; border-radius:12px; padding:0.65rem 0.75rem 0.65rem 1rem; display:flex; align-items:center; gap:1rem; font-size:0.88rem; z-index:400; box-shadow:0 10px 30px rgba(0,0,0,0.25); }
 .nt-undo button { border:none; background:none; color:#a5b4fc; font:inherit; font-weight:800; cursor:pointer; }
 @media (max-width: 768px) {
@@ -5914,11 +5907,11 @@ var NT_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 var NT_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
 function ntSaveToken(tok){ G.user.token=tok; try{ if(localStorage.getItem('t_user')) localStorage.setItem('t_user',JSON.stringify(G.user)); else sessionStorage.setItem('t_user',JSON.stringify(G.user)); }catch(e){} }
 async function ntApi(method,path,body){
-  if(!G.user||!G.user.token) return {locked:true};
+  if(!G.user) return {error:'Sign in again'};
   try{
-    var o={method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+G.user.token}}; if(body) o.body=JSON.stringify(body);
+    var o={method:method,headers:{'Content-Type':'application/json','X-User-Id':G.user.id,'X-User-Name':G.user.name}}; if(G.user.token) o.headers['Authorization']='Bearer '+G.user.token; if(body) o.body=JSON.stringify(body);
     var r=await fetch(API+path,o), d=await r.json().catch(function(){ return {}; });
-    if(r.status===401){ G.user.token=null; ntSaveToken(null); return {locked:true}; }
+    if(r.status===401) return {error:'Sign out and back in to use Notes'};
     if(!r.ok) return {error:d.error||'Something went wrong'};
     return d;
   }catch(e){ return {error:'Can’t reach Tenderable — check your connection'}; }
@@ -5932,11 +5925,9 @@ function ntMatches(n,q){ if(!q) return true; q=q.toLowerCase(); return (n.title+
 
 async function renderNotes(mc){
   if(!G.user) return;
-  if(!G.user.token){ return ntRenderLock(mc); }
   if(G.notes===null){
     mc.innerHTML='<div class="nt-wrap"><div class="nt-empty-load">Loading your notes…</div></div>';
     var r=await ntApi('GET','/notes'); if(G.view!=='notes') return;
-    if(r.locked) return ntRenderLock(mc);
     if(r.error){ mc.innerHTML='<div class="nt-wrap"><div class="nt-empty-load">'+msgEsc(r.error)+'</div></div>'; return; }
     G.notes=r.notes||[];
   }
@@ -6005,7 +5996,6 @@ async function ntSave(n){
   n._dirty=false; n._saving=true;
   var r=await ntApi('PUT','/notes/'+n.id,{title:n.title,body:n.body});
   n._saving=false;
-  if(r.locked){ toast('Your notes locked — enter your PIN to keep saving','error'); n._dirty=true; renderMainContent(); return; }
   if(r.error){ n._dirty=true; n._state='error'; ntMeta('error'); clearTimeout(G.nt._t); G.nt._t=setTimeout(function(){ ntSave(n); },4000); return; }
   if(r.note) n.updatedAt=r.note.updatedAt;
   n._state='saved'; if(n._again||n._dirty){ n._again=false; n._dirty=true; return ntSave(n); } ntMeta();
@@ -6038,7 +6028,7 @@ function ntToggleCheck(ta,n,grow){
 async function ntNew(){
   ntFlush();
   var r=await ntApi('POST','/notes',{title:'',body:''});
-  if(r.locked) return renderMainContent(); if(r.error) return toast(r.error,'error');
+  if(r.error) return toast(r.error,'error');
   G.notes.unshift(r.note); G.nt.sel=r.note.id; G.nt.open=true; G.nt.q=''; G.nt._justMade=true; renderMainContent();
 }
 function ntBack(){ ntFlush(); G.nt.open=false; ntPrune(); renderMainContent(); }
@@ -6049,7 +6039,7 @@ async function ntDelete(n){
   var next=G.notes[Math.min(i,G.notes.length-1)]; G.nt.sel=next&&!matchMedia('(max-width:768px)').matches?next.id:null; G.nt.open=false;
   renderMainContent();
   var r=await ntApi('DELETE','/notes/'+n.id);
-  if(r&&(r.error||r.locked)){ G.notes.splice(i,0,n); renderMainContent(); return toast('Couldn’t delete that note','error'); }
+  if(r&&r.error){ G.notes.splice(i,0,n); renderMainContent(); return toast('Couldn’t delete that note','error'); }
   if(!(n.title||'').trim()&&!(n.body||'').trim()) return;
   ntUndoToast(n,i);
 }
@@ -6058,24 +6048,6 @@ function ntUndoToast(n,i){
   var t=document.createElement('div'); t.id='nt-undo'; t.className='nt-undo'; t.innerHTML='<span>Note deleted</span><button>Undo</button>'; document.body.appendChild(t);
   var kill=setTimeout(function(){ t.remove(); },6000);
   t.querySelector('button').onclick=async function(){ clearTimeout(kill); t.remove(); var r=await ntApi('PUT','/notes/'+n.id,{restore:true}); if(r.note){ G.notes.splice(Math.min(i,G.notes.length),0,r.note); G.nt.sel=r.note.id; if(G.view==='notes') renderMainContent(); toast('Note restored','success'); } };
-}
-function ntRenderLock(mc){
-  mc.innerHTML='<div class="nt-wrap nt-lockwrap"><div class="nt-lock"><div class="nt-lock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>'
-    +'<h2>Your notes are private</h2><p>Enter your PIN to open them on this device. Only you can ever see your notes.</p>'
-    +'<input id="nt-pinbox" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="PIN" aria-label="PIN"><div class="nt-lock-err" id="nt-lock-err"></div>'
-    +'<button class="nt-new" id="nt-unlock">Open notes</button></div></div>';
-  var box=$('nt-pinbox'), go=$('nt-unlock');
-  async function unlock(){
-    var pin=box.value.trim(); if(pin.length<4){ $('nt-lock-err').textContent='Enter your PIN'; return; }
-    go.disabled=true; go.textContent='Checking…';
-    try{
-      var r=await fetch(API+'/notes/unlock',{method:'POST',headers:{'Content-Type':'application/json','X-User-Id':G.user.id},body:JSON.stringify({pin:pin})}); var d=await r.json().catch(function(){ return {}; });
-      if(!r.ok||!d.token){ go.disabled=false; go.textContent='Open notes'; box.value=''; box.focus(); $('nt-lock-err').textContent=d.error||'That PIN didn’t match'; return; }
-      ntSaveToken(d.token); G.notes=null; renderMainContent();
-    }catch(e){ go.disabled=false; go.textContent='Open notes'; $('nt-lock-err').textContent='Can’t reach Tenderable — check your connection'; }
-  }
-  go.onclick=unlock; box.onkeydown=function(e){ if(e.key==='Enter') unlock(); };
-  setTimeout(function(){ box.focus(); },50);
 }
 function openNotes(){ if(G.view==='notes'&&matchMedia('(max-width:768px)').matches&&G.nt.open){ return ntBack(); } switchView('notes'); }
 window.addEventListener('beforeunload',function(){ ntFlush(); });
