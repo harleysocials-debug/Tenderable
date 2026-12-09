@@ -7023,13 +7023,13 @@ function renderCompShopList(wrap){
   var months=[];
   G.compShops.forEach(function(shop){ var k=csTripKey(shop); if(k&&months.indexOf(k)<0) months.push(k); });
   months.sort(function(a,b){return b.localeCompare(a);});
-  var fMonth=G.compFilters.month||'';
+  var fMonth=''; G.compFilters.month='';  // month tiles removed
   var mLabel=function(k){ var p=k.split('-'); var d=new Date(+p[0],+p[1]-1,1); return d.toLocaleDateString('en-GB',{month:'short'})+(d.getFullYear()!==new Date().getFullYear()?' '+String(d.getFullYear()).slice(2):''); };
 
   wrap.innerHTML='<div class="csl-head"><div><h2 class="csl-title">Comp Shop</h2><p class="csl-sub">Competitor trips &amp; inspiration</p></div>'
     +'<button class="btn btn-primary csl-new-desk" onclick="openNewCompShop()">+ New trip</button></div>'
     +(G.compShops.length?'<input class="cs-search csl-search" id="cs-list-search" placeholder="Search trips" value="'+msgEsc(G.csListQ||'')+'">'
-      +(months.length>1?'<div class="csl-months"><button class="filter-chip'+(!fMonth?' active':'')+'" data-m="">All</button>'+months.map(function(k){ return '<button class="filter-chip'+(fMonth===k?' active':'')+'" data-m="'+k+'">'+mLabel(k)+'</button>'; }).join('')+'</div>':''):'')
+      +'':'')
     +'<input type="file" id="cs-list-file" multiple accept="image/*" style="display:none">';
   wrap.querySelectorAll('.csl-months .filter-chip').forEach(function(b){ b.onclick=function(){ G.compFilters.month=b.dataset.m; renderMainContent(); }; });
   var si=document.getElementById('cs-list-search');
@@ -7046,7 +7046,7 @@ function renderCompShopList(wrap){
     return true;
   }).sort(function(a,b){ return String(b.trip_date||b.created_at||'').localeCompare(String(a.trip_date||a.created_at||'')); });
   if(!show.length){
-    wrap.insertAdjacentHTML('beforeend','<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon">&#128269;</div><h3>No trips match</h3><p>Try a different search or month.</p></div>');
+    wrap.insertAdjacentHTML('beforeend','<div class="empty-state" style="margin-top:2rem;"><div class="empty-state-icon">&#128269;</div><h3>No trips match</h3><p>Try a different search.</p></div>');
     return;
   }
   // Group: This month / Last 3 months / Earlier
