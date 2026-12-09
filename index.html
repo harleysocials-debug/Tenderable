@@ -3310,7 +3310,7 @@ function renderDesignerCollection(mc){
         +(isAll?'<span class="dsg-badge" title="'+msgEsc(s.who.name)+'">'+initials(s.who.name)+'</span>':'')+'</div>'
         +'<div class="dsg-tile-body"><div class="dsg-tile-name">'+msgEsc(s.p.description)+'</div>'
         +'<div class="dsg-tile-meta">'+[s.season,s.brand].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div>'
-        +'<div class="dsg-tile-tags"><span class="dsg-stage '+stageClass(s.stage)+'">'+STAGE_LABELS[s.stage]+'</span>'+rxSummary(s.d.id,s.p.description,'sm')+'</div>'+(briefDone(s.stage)?'':briefBadge(s.d.id,s.p.description,bmap,'sm'))+'</div></div>';
+        +'<div class="dsg-tile-tags"><span class="dsg-stage '+stageClass(s.stage)+'">'+STAGE_LABELS[s.stage]+'</span>'+rxSummary(s.d.id,rxRef(s.p),'sm')+'</div>'+(briefDone(s.stage)?'':briefBadge(s.d.id,s.p.description,bmap,'sm'))+'</div></div>';
     }).join('')+'</div>';
   });
   h+='</div>';
@@ -3411,7 +3411,7 @@ function renderBoard(mc){
     if(G.filters.designer&&G.filters.designer.length) prods=prods.filter(function(p){ var w=designerOf(p,dev); return w&&G.filters.designer.indexOf(w.name)>=0; });
     if(G.filters.briefed&&G.filters.briefed.length) prods=prods.filter(function(p){ var on=briefedFor(dev.id,p.description,briefMap()).length>0; return G.filters.briefed.indexOf(on?'yes':'no')>=0; });
     if(G.q) prods=prods.filter(function(p){ return styleMatches(dev,p); });
-    var _pkf=G.filters.pack||[]; if(_pkf.length) prods=prods.filter(function(p){ var n=packSize(p); return _pkf.indexOf(packKey(p))>=0||(n>1&&_pkf.indexOf('multi')>=0); }); var _lv=G.filters.loved||[]; if(_lv.indexOf('any')>=0) prods=prods.filter(function(p){ return rxCount(dev.id,p.description)>0; }); if(_lv.indexOf('mine')>=0) prods=prods.filter(function(p){ var e=rxFor(dev.id,p.description); return REACTIONS.some(function(x){ return (e.by[x]||[]).indexOf(G.user.name)>=0; }); });
+    var _pkf=G.filters.pack||[]; if(_pkf.length) prods=prods.filter(function(p){ var n=packSize(p); return _pkf.indexOf(packKey(p))>=0||(n>1&&_pkf.indexOf('multi')>=0); }); var _lv=G.filters.loved||[]; if(_lv.indexOf('any')>=0) prods=prods.filter(function(p){ return rxCount(dev.id,rxRef(p))>0; }); if(_lv.indexOf('mine')>=0) prods=prods.filter(function(p){ var e=rxFor(dev.id,rxRef(p)); return REACTIONS.some(function(x){ return (e.by[x]||[]).indexOf(G.user.name)>=0; }); });
     if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'development')>=0;});
     if(G.filters.retail&&G.filters.retail.length){
       prods=prods.filter(function(p){return G.filters.retail.some(function(band){var b=band.split('-');var lo=parseFloat(b[0]),hi=parseFloat(b[1]);var r=parseFloat(p.retailPrice||0);return r>=lo&&r<hi;});});
@@ -3440,7 +3440,7 @@ function renderBoard(mc){
   // Same view without the department filter, for the chip counts
   var _sd=G.filters.dept||[], deptAll=_sd.length?(function(){ G.filters.dept=[]; try{ return buildBoardStyles(filteredDevs()); } finally { G.filters.dept=_sd; } })():allStyles;
 
-  if((G.filters.loved||[]).indexOf('top')>=0){ allStyles=allStyles.map(function(x,i){ return [x,i]; }).sort(function(a,b){ var ca=a[0]._isPlaceholder?-1:rxCount(a[0]._dev.id,a[0].description), cb=b[0]._isPlaceholder?-1:rxCount(b[0]._dev.id,b[0].description); return (cb-ca)||(a[1]-b[1]); }).map(function(x){ return x[0]; }); }
+  if((G.filters.loved||[]).indexOf('top')>=0){ allStyles=allStyles.map(function(x,i){ return [x,i]; }).sort(function(a,b){ var ca=a[0]._isPlaceholder?-1:rxCount(a[0]._dev.id,rxRef(a[0])), cb=b[0]._isPlaceholder?-1:rxCount(b[0]._dev.id,rxRef(b[0])); return (cb-ca)||(a[1]-b[1]); }).map(function(x){ return x[0]; }); }
   if(allStyles.length===0&&G.q){ mc.innerHTML='<div class="range-board">'+gsBanner([])+gsEmpty()+'</div>'; return; }
   if(allStyles.length===0){ mc.innerHTML='<div class="range-board"><div class="empty-state"><div class="empty-state-icon">&#127912;</div><h3>Too niche? 🔍</h3><p>No styles match those filters. Try loosening them up a bit.</p></div></div>'; return; }
 
@@ -3535,7 +3535,7 @@ function styleCard(s,_si,_allStyles){
     '<div class="card-body">'+
     '<div class="card-name">'+s.description+'</div>'+
     '<div class="card-sub">'+(G.q?'<b class="card-brand">'+msgEsc(canonBrand(dev.brand)||'')+'</b> ':'')+[s.seasonCode||dev.seasonCode, s.department||dev.department].filter(Boolean).join(' &bull; ')+'</div>'+
-    '<div class="card-meta" style="display:flex;flex-wrap:wrap;gap:0.3rem 0.6rem;align-items:center;margin-top:0.35rem;">'+stageChip+rxSummary(dev.id,s.description)+'</div>'+
+    '<div class="card-meta" style="display:flex;flex-wrap:wrap;gap:0.3rem 0.6rem;align-items:center;margin-top:0.35rem;">'+stageChip+rxSummary(dev.id,rxRef(s))+'</div>'+
     (briefDone(s.stage)?'':briefBadge(dev.id,s.description,briefMap(),'card'))+
     '</div></div>';
 }
@@ -3593,7 +3593,7 @@ function renderPipeline(mc){
     if(G.filters.designer&&G.filters.designer.length) prods=prods.filter(function(p){ var w=designerOf(p,dev); return w&&G.filters.designer.indexOf(w.name)>=0; });
     if(G.filters.briefed&&G.filters.briefed.length) prods=prods.filter(function(p){ var on=briefedFor(dev.id,p.description,briefMap()).length>0; return G.filters.briefed.indexOf(on?'yes':'no')>=0; });
     if(G.q) prods=prods.filter(function(p){ return styleMatches(dev,p); });
-    var _pkf=G.filters.pack||[]; if(_pkf.length) prods=prods.filter(function(p){ var n=packSize(p); return _pkf.indexOf(packKey(p))>=0||(n>1&&_pkf.indexOf('multi')>=0); }); var _lv=G.filters.loved||[]; if(_lv.indexOf('any')>=0) prods=prods.filter(function(p){ return rxCount(dev.id,p.description)>0; }); if(_lv.indexOf('mine')>=0) prods=prods.filter(function(p){ var e=rxFor(dev.id,p.description); return REACTIONS.some(function(x){ return (e.by[x]||[]).indexOf(G.user.name)>=0; }); });
+    var _pkf=G.filters.pack||[]; if(_pkf.length) prods=prods.filter(function(p){ var n=packSize(p); return _pkf.indexOf(packKey(p))>=0||(n>1&&_pkf.indexOf('multi')>=0); }); var _lv=G.filters.loved||[]; if(_lv.indexOf('any')>=0) prods=prods.filter(function(p){ return rxCount(dev.id,rxRef(p))>0; }); if(_lv.indexOf('mine')>=0) prods=prods.filter(function(p){ var e=rxFor(dev.id,rxRef(p)); return REACTIONS.some(function(x){ return (e.by[x]||[]).indexOf(G.user.name)>=0; }); });
     if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'development')>=0;});
     if(G.filters.retail&&G.filters.retail.length){prods=prods.filter(function(p){return G.filters.retail.some(function(band){var b=band.split('-');var r=parseFloat(p.retailPrice||0);return r>=parseFloat(b[0])&&r<parseFloat(b[1]);});});}
     if(prods.length===0&&!(G.filters.pack||[]).length&&!(G.filters.stage||[]).length&&!(G.filters.designer||[]).length&&!(G.filters.briefed||[]).length&&!G.q&&!(G.filters.loved||[]).filter(function(x){return x!=='top';}).length&&!G.filters.colour.length&&!G.filters.intake.length&&!G.filters.stylegrade.length&&!G.filters.retail.length&&!G.filters.cat.length&&!G.filters.dept.length){
@@ -3635,7 +3635,7 @@ function renderPipeline(mc){
       if(imgSrc) html+='<img class="kb-card-img" src="'+imgThumb(imgSrc,480)+'">';
       else html+='<div class="kb-card-img-ph">&#127912;</div>';
       html+='<div class="kb-card-body">';
-      html+='<div class="kb-card-name">'+(item._isPlaceholder?dev.description:item.description)+(!item._isPlaceholder?rxSummary(dev.id,item.description,'xs'):'')+(!item._isPlaceholder&&!briefDone(item.stage)&&briefedFor(dev.id,item.description,briefMap()).length?'<span class="bf-dot" title="'+msgEsc(briefedLabel(briefedFor(dev.id,item.description,briefMap())))+'">'+BRIEF_IC+'</span>':'')+'</div>';
+      html+='<div class="kb-card-name">'+(item._isPlaceholder?dev.description:item.description)+(!item._isPlaceholder?rxSummary(dev.id,rxRef(item),'xs'):'')+(!item._isPlaceholder&&!briefDone(item.stage)&&briefedFor(dev.id,item.description,briefMap()).length?'<span class="bf-dot" title="'+msgEsc(briefedLabel(briefedFor(dev.id,item.description,briefMap())))+'">'+BRIEF_IC+'</span>':'')+'</div>';
       html+='<div class="kb-card-sub">'+[item.seasonCode||dev.seasonCode, item._isPlaceholder?'':item.department].filter(Boolean).join(' &bull; ')+'</div>';
       html+='</div></div>';
     });
@@ -3702,7 +3702,7 @@ function openDetail(devId){
     var _who=designerOf(p,d);
     prodHtml+='<button class="dsg-by" onclick="pickDesigner(\''+d.id+'\','+pIdx+')" title="Change designer">'+(_who?'<span class="dsg-mini" style="background:'+adminColour(_who.name)+';">'+initials(_who.name)+'</span><span>by '+msgEsc(_who.name)+'</span>':'<span class="dsg-mini add">+</span><span>Add designer</span>')+'</button>';
     prodHtml+='<div class="detail-product-sub">'+[p.seasonCode, p.department].filter(Boolean).join(' &bull; ')+'</div>'+packPanHtml(p);
-    var _rx=rxRowHtml(d.id,p.description);
+    var _rx=rxRowHtml(d.id,rxRef(p));
     var _bl=briefedFor(d.id,p.description); if(_bl.length) prodHtml+='<button class="bf-badge row" onclick="openStyleBriefs(\''+d.id+'\','+JSON.stringify(p.description).replace(/"/g,'&quot;')+')">'+BRIEF_IC+'<span>'+msgEsc(briefedLabel(_bl))+(_bl[0].x.sentByName?' · by '+msgEsc(_bl[0].x.sentByName.split(' ')[0]):'')+'</span></button>';
     prodHtml+=_rx;
     prodHtml+='</div>';
@@ -4616,7 +4616,7 @@ function exportRangePDF(){
     if(G.filters.designer&&G.filters.designer.length) prods=prods.filter(function(p){ var w=designerOf(p,dev); return w&&G.filters.designer.indexOf(w.name)>=0; });
     if(G.filters.briefed&&G.filters.briefed.length) prods=prods.filter(function(p){ var on=briefedFor(dev.id,p.description,briefMap()).length>0; return G.filters.briefed.indexOf(on?'yes':'no')>=0; });
     if(G.q) prods=prods.filter(function(p){ return styleMatches(dev,p); });
-    var _pkf=G.filters.pack||[]; if(_pkf.length) prods=prods.filter(function(p){ var n=packSize(p); return _pkf.indexOf(packKey(p))>=0||(n>1&&_pkf.indexOf('multi')>=0); }); var _lv=G.filters.loved||[]; if(_lv.indexOf('any')>=0) prods=prods.filter(function(p){ return rxCount(dev.id,p.description)>0; }); if(_lv.indexOf('mine')>=0) prods=prods.filter(function(p){ var e=rxFor(dev.id,p.description); return REACTIONS.some(function(x){ return (e.by[x]||[]).indexOf(G.user.name)>=0; }); });
+    var _pkf=G.filters.pack||[]; if(_pkf.length) prods=prods.filter(function(p){ var n=packSize(p); return _pkf.indexOf(packKey(p))>=0||(n>1&&_pkf.indexOf('multi')>=0); }); var _lv=G.filters.loved||[]; if(_lv.indexOf('any')>=0) prods=prods.filter(function(p){ return rxCount(dev.id,rxRef(p))>0; }); if(_lv.indexOf('mine')>=0) prods=prods.filter(function(p){ var e=rxFor(dev.id,rxRef(p)); return REACTIONS.some(function(x){ return (e.by[x]||[]).indexOf(G.user.name)>=0; }); });
     if(G.filters.stage&&G.filters.stage.length) prods=prods.filter(function(p){return G.filters.stage.indexOf(p.stage||'development')>=0;});
     if(G.filters.colour&&G.filters.colour.length) prods=prods.filter(function(p){return G.filters.colour.indexOf(p.colour)>=0;});
     if(prods.length===0) return; // skip devs with no matching styles after all filters
@@ -5263,6 +5263,11 @@ window.npToggle=npToggle;
 // Anyone on the team can react to a style; counts show which designs are favourites.
 var REACTIONS=['🔥','😍','👍','💯','👀','🤔'];
 G.reactions=G.reactions||[];
+// Reactions belong to one style: keyed by its style id (so two colourways with the same
+// name in one development are separate). Styles without an id fall back to their name.
+function rxRef(p){ return p&&p.sid?'#'+p.sid:String((p&&p.description)||''); }
+function rxLabel(devId,ref){ ref=String(ref||''); if(ref.charAt(0)!=='#') return ref; var d=(G.devs||[]).find(function(x){ return x.id===devId; }), sid=ref.slice(1).toLowerCase();
+  var all=d?(d.products||[]).concat(d._vault||[]):[]; var p=all.find(function(x){ return String(x.sid||'').toLowerCase()===sid; }); return p?(p.description||'Style'):'Style'; }
 function rxKey(devId,name){ return devId+'|'+String(name||'').trim().toLowerCase(); }
 function rxMap(){
   if(G._rxRef===G.reactions&&G._rxN===G.reactions.length) return G._rx;
@@ -5336,7 +5341,7 @@ function rxWho(devId,name,ev){
     var em=REACTIONS.filter(function(x){ return by[x]; }).sort(function(a,b){ return by[b].length-by[a].length; });
     if(f&&!by[f]) f='';
     var ppl=Object.keys(rows.reduce(function(o,r){ o[r.userName]=1; return o; },{})).length;
-    bg.querySelector('#rxw-sub').textContent=name+' · '+(rows.length?rows.length+' reaction'+(rows.length!==1?'s':'')+' from '+ppl+' '+(ppl!==1?'people':'person'):'No reactions yet');
+    bg.querySelector('#rxw-sub').textContent=rxLabel(devId,name)+' · '+(rows.length?rows.length+' reaction'+(rows.length!==1?'s':'')+' from '+ppl+' '+(ppl!==1?'people':'person'):'No reactions yet');
     var mine=(rows.find(function(r){ return r.userName===me; })||{}).emoji;
     bg.querySelectorAll('[data-me]').forEach(function(b){ b.classList.toggle('mine',b.dataset.me===mine); });
     var hint=bg.querySelector('#rxw-hint'); if(hint) hint.textContent=mine?'Tap '+mine+' again to remove it, or pick another to change it':'Tap one to react';
@@ -5531,7 +5536,7 @@ function vaultResultsHtml(who){
         +(vt.sel?'<span class="br-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':'')+'</div>'
         +'<div class="dsg-tile-body"><div class="dsg-tile-name">'+msgEsc(it.p.description)+'</div>'
         +'<div class="dsg-tile-meta">'+[it.p.seasonCode||it.d.seasonCode,packLabel(it.p)||it.p.pantone].filter(Boolean).map(msgEsc).join(' &bull; ')+'</div>'
-        +'<div class="dsg-tile-tags">'+(v.reason?'<span class="vt-pill">'+msgEsc(v.reason)+'</span>':'')+rxSummary(it.d.id,it.p.description,'sm')+'</div>'
+        +'<div class="dsg-tile-tags">'+(v.reason?'<span class="vt-pill">'+msgEsc(v.reason)+'</span>':'')+rxSummary(it.d.id,rxRef(it.p),'sm')+'</div>'
         +'<div class="vt-when">Vaulted '+shortDate(v.at)+(v.byName?' · '+msgEsc(v.byName.split(' ')[0]):'')+'</div></div></div>';
     }).join('')+'</div>';
   });
@@ -5701,7 +5706,7 @@ function edCardHtml(e,x,can,dragOk){
     +(can?'<button class="ed-more" data-more="'+msgEsc(k)+'" aria-label="Options">&#8943;</button>':'')+'</div>'
     +'<div class="ed-body"><div class="ed-name">'+msgEsc(p?p.description:'Style no longer exists')+'</div>'
     +(meta?'<div class="ed-m">'+meta+'</div>':'')+(pan?'<div class="ed-pan">'+msgEsc(pan)+'</div>':'')
-    +(p?'<div class="ed-rx">'+rxSummary(d.id,p.description,'sm')+'</div>':'')
+    +(p?'<div class="ed-rx">'+rxSummary(d.id,rxRef(p),'sm')+'</div>':'')
     +(it.note?'<div class="ed-note'+(can?' can':'')+'" data-note="'+msgEsc(k)+'">'+msgEsc(it.note)+'</div>':(can&&p?'<button class="ed-addnote" data-note="'+msgEsc(k)+'">+ Note</button>':''))
     +'</div></div>';
 }
