@@ -567,7 +567,7 @@ input, select, textarea { font-family: inherit; }
 .ph-drop { border-radius:14px; transition:background .15s; }
 .ph-drop.drag { background:#eef2ff; outline:2px dashed #6366f1; outline-offset:4px; }
 .ph-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:0.6rem; }
-.ph-tile { position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:white; }
+.ph-tile { cursor:grab; position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:white; }
 .ph-tile img { width:100%; height:100%; object-fit:contain; }
 .ph-x { position:absolute; top:5px; right:5px; width:26px; height:26px; border-radius:50%; border:none; background:rgba(12,15,20,0.6); color:white; font-size:0.72rem; display:flex; align-items:center; justify-content:center; cursor:pointer; }
 .ph-cover { position:absolute; left:5px; bottom:5px; background:#4f46e5; color:white; font-size:0.62rem; font-weight:800; padding:0.15rem 0.45rem; border-radius:8px; letter-spacing:0.02em; }
@@ -3935,13 +3935,29 @@ function ftRender(){
   t.querySelectorAll('.ft-th').forEach(function(b){
     var x=ph[+b.dataset.i], timer=null;
     b.onclick=function(){ if(b._lp){ b._lp=false; return; } G._ftPick=G._ftPick===x.url?null:x.url; ftRender(); };
-    b.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/x-ft',x.url); e.dataTransfer.effectAllowed='copy'; });
+    b.addEventListener('dragstart',function(e){ ftSetDrag(e,x.url); });
     // press and hold (phones): bigger look, use it, or make it the cover
     b.addEventListener('touchstart',function(){ timer=setTimeout(function(){ b._lp=true; ftPreview(x); },450); },{passive:true});
     ['touchend','touchmove','touchcancel'].forEach(function(ev){ b.addEventListener(ev,function(){ clearTimeout(timer); },{passive:true}); });
   });
 }
 function ftPickClear(){ G._ftPick=null; ftRender(); }
+// Dragging a photo onto a style: works from the pinned tray, the Photos section or another style's photo
+var FT_TAG='tenderable-photo:';
+function ftSetDrag(e,url){ try{ e.dataTransfer.setData('text/x-ft',url); }catch(x){} e.dataTransfer.setData('text/plain',FT_TAG+url); e.dataTransfer.effectAllowed='copy'; }
+function ftDragStart(e,i){ var f=G.uploadedFiles[i]; if(f) ftSetDrag(e,f.dataUrl); }
+function ftDropUrl(e){
+  var dt=e.dataTransfer, u='';
+  try{ u=dt.getData('text/x-ft'); }catch(x){}
+  if(u) return u;
+  var t=dt.getData('text/plain')||''; if(t.indexOf(FT_TAG)===0) return t.slice(FT_TAG.length);
+  // a plain image dragged by the browser: match it back to one of this development's photos
+  var raw=(dt.getData('text/uri-list')||t||'').split('\n')[0].trim(); if(!raw) return '';
+  var key=function(v){ return String(v||'').split('?')[0]; };
+  var all=ftPhotos().map(function(x){ return x.url; });
+  return all.find(function(v){ return v===raw||key(v)===key(raw)||imgThumb(v,320)===raw||imgThumb(v,160)===raw||imgThumb(v,240)===raw; })||'';
+}
+window.ftDragStart=ftDragStart;
 function ftPreview(x){
   var u=ftUses(x.url);
   var bg=csSheet('<div class="ft-big"><img src="'+imgThumb(x.url,900)+'" alt=""></div><p class="sub" style="text-align:center;margin-top:0.5rem;">'+(x.dev===0?'Cover photo · ':'')+(u?'Used by '+u+' style'+(u!==1?'s':''):'Not used by any style yet')+'</p>'
@@ -3990,7 +4006,7 @@ function fProcessFiles(files){
 function renderFormPreviews(){
   var el=$('f-previews'); if(!el) return;
   el.innerHTML=G.uploadedFiles.map(function(f,i){
-    return '<div class="ph-tile"><img src="'+imgThumb(f.dataUrl,320)+'" alt="">'
+    return '<div class="ph-tile" draggable="true" ondragstart="ftDragStart(event,'+i+')" title="Drag onto a style to use this photo"><img src="'+imgThumb(f.dataUrl,320)+'" alt="" draggable="false">'
       +(i===0?'<span class="ph-cover">Cover</span>':'<button type="button" class="ph-star" title="Make this the cover photo" onclick="makeCover('+i+')">&#9733;</button>')
       +'<button type="button" class="ph-x" title="Remove photo" aria-label="Remove photo" onclick="removeUpload('+i+')">&#10005;</button></div>';
   }).join('')+'<button type="button" class="ph-add" onclick="triggerFileInput()"><span class="pa-plus">+</span><span>Add photos</span></button>';
@@ -4058,11 +4074,13 @@ function addProductRow(data){
   var PH_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 15.5l-4.5-4.5L8 19"/></svg><span>Photo</span>';
   var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.style.display='none';
   function setImg(url){
-    imgWrap.innerHTML=url?'<img src="'+imgThumb(url,240)+'" alt="">':PH_ICON; imgWrap.classList.toggle('has',!!url);
+    imgWrap.innerHTML=url?'<img src="'+imgThumb(url,240)+'" alt="" draggable="false">':PH_ICON; imgWrap.classList.toggle('has',!!url);
+    imgWrap.draggable=!!url;
     imgWrap.setAttribute('data-imgurl',url||''); if(G.formProducts[pidx]) G.formProducts[pidx].image=url||null; imgWrap.appendChild(fi);
     if(window.ftRender) ftRender();
   }
   imgWrap._setImg=setImg;
+  imgWrap.addEventListener('dragstart',function(e){ var u=imgWrap.getAttribute('data-imgurl'); if(u) ftSetDrag(e,u); });
   setImg(d.image||'');
   fi.addEventListener('change',function(){
     if(!this.files[0]) return;
@@ -4085,7 +4103,7 @@ function addProductRow(data){
   imgWrap.addEventListener('dragover',function(e){e.preventDefault();this.classList.add('drag');});
   imgWrap.addEventListener('dragleave',function(){this.classList.remove('drag');});
   imgWrap.addEventListener('drop',function(e){e.preventDefault();this.classList.remove('drag');
-    var tu=e.dataTransfer.getData('text/x-ft'); if(tu){ setImg(tu); return; }
+    var tu=ftDropUrl(e); if(tu){ setImg(tu); return; }
     if(e.dataTransfer.files[0]){fi.files=e.dataTransfer.files;fi.dispatchEvent(new Event('change'));}});
 
   // Fields: 2 rows inside a flex column
