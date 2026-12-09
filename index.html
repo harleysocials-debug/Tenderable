@@ -265,6 +265,7 @@ input, select, textarea { font-family: inherit; }
 }
 .nav-btn:hover { background: var(--line2); color: var(--ink); }
 .nav-btn.active { background: #eef2ff; color: #6366f1; }
+.nav-btn .nl-short { display:none; }
 .topbar-right { display: flex; align-items: center; gap: 0.75rem; }
 .topbar-user { font-size: 0.8rem; color: var(--ink3); }
 .topbar-new {
@@ -1975,7 +1976,8 @@ body.read-only .style-send { display:inline-flex; }
   .topbar-nav:not(:empty) { display: flex !important; position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
     background: rgba(255,255,255,0.97); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
     padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom)); gap: 0.25rem; justify-content: space-around; }
-  .topbar-nav .nav-btn { flex: 1; padding: 0.6rem 0.3rem; font-size: 0.8rem; border-radius: 10px; }
+  .topbar-nav .nav-btn { flex: 1; min-width:0; white-space:nowrap; padding: 0.6rem 0.2rem; font-size: 0.8rem; border-radius: 10px; }
+  .nav-btn .nl-long { display:none; } .nav-btn .nl-short { display:inline; }
   .main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .brief-bar { bottom: calc(72px + env(safe-area-inset-bottom)); left:0.5rem; right:0.5rem; transform:none; width:auto; max-width:none; flex-direction:column; align-items:stretch; gap:0.45rem; padding:0.75rem 0.8rem; border-radius:16px; }
   .brief-bar .bb-top { display:flex; justify-content:space-between; }
@@ -2588,7 +2590,7 @@ function gsAct(el,q,after){
     if(!G.q&&(G.activeBrand!==devBrandKey(d)||(G.view!=='board'&&G.view!=='pipeline'))) enterBrand(devBrandKey(d));
     setTimeout(function(){ openDetail(d.id); if(a==='style') setTimeout(function(){ var r=document.getElementById('prodrow-'+el.dataset.i); if(r){ r.scrollIntoView({behavior:'smooth',block:'center'}); r.classList.add('flash'); setTimeout(function(){ r.classList.remove('flash'); },1600); } },250); },60);
   } else if(a==='trip'){ switchView('compshop'); setTimeout(function(){ openCompShop(el.dataset.id); },80); }
-  else if(a==='brief'){ G.dsg.who=null; G.dsg.tab='briefs'; switchView('designers'); setTimeout(function(){ openBriefSheet(el.dataset.id); },80); }
+  else if(a==='brief'){ switchView('briefs'); setTimeout(function(){ openBriefSheet(el.dataset.id); },80); }
 }
 // "See all": filter the Range Board to the matches, across every brand
 function gsApply(q){
@@ -2709,12 +2711,12 @@ function isAdminUser(u){ return !!u && ADMIN_NAMES.indexOf(String(u.name||'').tr
 function buildTopbarNav(){
   var u=G.user; var nav=$('topbar-nav'); nav.innerHTML='';
   var tabs = isSupplier(u) ? [{id:'board',label:'Range Board'}]
-    : [{id:'board',label:'Range Board'},{id:'edits',label:'Edits'},{id:'compshop',label:'Comp Shop'},{id:'designers',label:'Designers'},{id:'admin',label:'Admin',admin:true}];
+    : [{id:'board',label:'Range Board',short:'Board'},{id:'edits',label:'Edits'},{id:'briefs',label:'Briefs'},{id:'compshop',label:'Comp Shop',short:'Comp'},{id:'designers',label:'Designers'},{id:'admin',label:'Admin',admin:true}];
   tabs.forEach(function(t){
     if(t.admin && !isAdminUser(u)) return;
     var b=document.createElement('button');
     b.className='nav-btn'+(G.view===t.id?' active':'');
-    b.textContent=t.label; b.dataset.view=t.id;
+    if(t.short) b.innerHTML='<span class="nl-long">'+t.label+'</span><span class="nl-short">'+t.short+'</span>'; else b.textContent=t.label; b.dataset.view=t.id;
     b.onclick=function(){
       document.querySelectorAll('.nav-btn').forEach(function(x){x.classList.remove('active');});
       b.classList.add('active');
@@ -2976,6 +2978,7 @@ function renderMainContent(){
   else if(G.view==='admin') renderAdmin(mc);
   else if(G.view==='designers') renderDesigners(mc);
   else if(G.view==='edits') renderEdits(mc);
+  else if(G.view==='briefs') renderBriefsPage(mc,null);
 }
 
 // ── DESIGNERS: who designed each style, and everyone's collection ───────────
@@ -3012,9 +3015,8 @@ function isMine(s){ return G.user && (s.who.id===G.user.id || (!s.who.id && s.wh
 G.dsg={who:null, f:{season:'',brand:'',stage:'',dept:''}, q:'', group:'all'};
 // ── Briefs in Designers ──
 function dsgTabs(){
-  var n=(G.briefs||[]).length, t=G.dsg.tab||'people', nv=vaultItems().length;
-  return '<div class="seg dsg-tabs"><button class="view-btn'+(t!=='briefs'&&t!=='vault'?' active':'')+'" onclick="G.dsg.tab=\'people\';renderMainContent()">Designers</button>'
-    +'<button class="view-btn'+(t==='briefs'?' active':'')+'" onclick="G.dsg.tab=\'briefs\';renderMainContent()">Briefs'+(n?' <span class="tab-n">'+n+'</span>':'')+'</button>'
+  var t=G.dsg.tab||'people', nv=vaultItems().length;
+  return '<div class="seg dsg-tabs"><button class="view-btn'+(t!=='vault'?' active':'')+'" onclick="G.dsg.tab=\'people\';renderMainContent()">Designers</button>'
     +'<button class="view-btn'+(t==='vault'?' active':'')+'" onclick="G.dsg.tab=\'vault\';renderMainContent()">Vault'+(nv?' <span class="tab-n">'+nv+'</span>':'')+'</button></div>';
 }
 var BRIEF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14.5l2 2 4-4.5"/></svg>';
@@ -3072,7 +3074,7 @@ function renderBriefsPage(mc,who,embedded){
     if(q&&[b.title,b.brand,b.createdByName,b.note].concat((b.sends||[]).map(function(x){return x.supplier;})).concat((b.styles||[]).map(function(st){return st.name;})).join(' ').toLowerCase().indexOf(q)<0) return false;
     return true;
   });
-  var h=embedded?'':'<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Briefs sent to suppliers, and the styles in them</p></div></div>'+dsgTabs();
+  var h=embedded?'':'<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Briefs</h2><p class="csl-sub">Supplier and buyer briefs, the styles in them and who they went to</p></div></div>';
   h+='<div class="dsg-tools"><input class="cs-search" id="bf-q" placeholder="Search briefs, styles or suppliers" value="'+msgEsc(G.bf.q)+'">'
     +'<div class="dsg-seg">'+[['all','All'],['sent','Sent'],['draft','Drafts']].concat(embedded?[]:[['mine','Mine']]).map(function(o){ return '<button class="'+(G.bf.f===o[0]?'on':'')+'" data-bf="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>'
     +(hasBuyer?'<div class="dsg-seg">'+[['all','All types'],['supplier','Supplier · PDF'],['buyer','Buyer · Excel']].map(function(o){ return '<button class="'+(G.bf.k===o[0]?'on':'')+'" data-bk="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>':'')+'</div>';
@@ -3159,7 +3161,6 @@ function renderDesigners(mc){
   styles.forEach(function(s){ (by[s.key]=by[s.key]||{who:s.who, list:[]}).list.push(s); });
   var people=Object.keys(by).map(function(k){ return by[k]; });
   people.sort(function(a,b){ var am=isMine(a.list[0])?0:1, bm=isMine(b.list[0])?0:1; return am-bm || a.who.name.localeCompare(b.who.name); });
-  if(G.dsg.tab==='briefs') return renderBriefsPage(mc,null);
   if(G.dsg.tab==='vault') return renderVaultPage(mc,null);
   var h='<div class="dsg-wrap"><div class="csl-head"><div><h2 class="csl-title">Designers</h2><p class="csl-sub">Every style the team has designed</p></div></div>'+dsgTabs();
   if(!people.length){ h+='<div class="empty-state" style="margin-top:3rem;"><div class="empty-state-icon">&#127912;</div><h3>No designs yet</h3><p>Styles appear here once a designer adds a development.</p></div></div>'; mc.innerHTML=h; return; }
@@ -3180,6 +3181,7 @@ function dsgCollectionStyles(){
   return G.dsg.who==='__all'? all : all.filter(function(s){ return s.key===G.dsg.who; });
 }
 function renderDesignerCollection(mc){
+  if(G.dsg.ctab==='briefs') G.dsg.ctab='designs';  // briefs now live on their own tab
   var base=dsgCollectionStyles(), f=G.dsg.f, q=(G.dsg.q||'').trim().toLowerCase();
   var isAll=G.dsg.who==='__all', who=!isAll&&base[0]?base[0].who:null;
   if(!isAll&&!who){ var p=personById(G.dsg.who); who=p?{id:p.id,name:p.name}:{name:'Designer'}; }
@@ -3198,12 +3200,9 @@ function renderDesignerCollection(mc){
     +'<div style="min-width:0;flex:1;"><h2 class="csl-title" style="font-size:1.2rem;">'+title+'</h2><div class="csl-sub">'+(isAll?'Everyone’s styles, newest first':msgEsc(who.name))+'</div></div>'
     +(show.length&&G.dsg.ctab!=='briefs'&&G.dsg.ctab!=='vault'?'<button class="btn btn-ghost btn-sm" onclick="dsgPdf()">&#128196; PDF</button>':'')+'</div>';
   var bmap=briefMap(), nBriefed=base.filter(function(s){ return briefedFor(s.d.id,s.p.description,bmap).length; }).length;
-  var nB=(G.briefs||[]).filter(function(b){ return isAll||String(b.createdById)===String(who.id)||b.createdByName===who.name||(b.sends||[]).some(function(x){ return x.sentByName===who.name; }); }).length;
   var nV=vaultItems(isAll?null:who).length;
   h+='<div class="seg dsg-tabs"><button class="view-btn'+(G.dsg.ctab!=='briefs'&&G.dsg.ctab!=='vault'?' active':'')+'" onclick="G.dsg.ctab=\'designs\';renderMainContent()">Designs <span class="tab-n">'+base.length+'</span></button>'
-    +'<button class="view-btn'+(G.dsg.ctab==='briefs'?' active':'')+'" onclick="G.dsg.ctab=\'briefs\';renderMainContent()">Briefs <span class="tab-n">'+nB+'</span></button>'
     +'<button class="view-btn'+(G.dsg.ctab==='vault'?' active':'')+'" onclick="G.dsg.ctab=\'vault\';renderMainContent()">Vault <span class="tab-n">'+nV+'</span></button></div>';
-  if(G.dsg.ctab==='briefs'){ h+=renderBriefsPage(mc,isAll?null:who,true)+'</div>'; mc.innerHTML=h; wireBriefsPage(mc); return; }
   if(G.dsg.ctab==='vault'){ h+=renderVaultPage(mc,isAll?null:who,true)+'</div>'; mc.innerHTML=h; wireVaultPage(mc); return; }
   if(mine){
     var latest=seasons[0]||'', week=Date.now()-7*864e5;
@@ -6066,7 +6065,7 @@ function briefAfterView(b,o){
 function briefsSig(){ return (G.briefs||[]).map(function(b){ return b.id+':'+(b.sends||[]).length; }).join(','); }
 // A refresh found brief changes (e.g. from a colleague): redraw the Briefs list if it's on screen and you're not typing
 function briefsRefreshIfShown(){
-  if(G.view!=='designers'||!(G.dsg.tab==='briefs'||G.dsg.ctab==='briefs')) return;
+  if(G.view!=='briefs') return;
   var a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
   if(document.querySelector('.cs-sheet-bg,.ask-bg')) return;
   renderMainContent();
