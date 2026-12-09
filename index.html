@@ -1023,6 +1023,8 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; disp
   .nt-item { padding:0.75rem 0.65rem; border-bottom:1px solid var(--line2); border-radius:0; }
   .nt-undo { bottom:calc(84px + env(safe-area-inset-bottom)); }
 }
+.cs-dept-chips { margin:0.2rem 0 0.9rem; }
+.cse-guess { font-weight:600; text-transform:none; letter-spacing:0; color:#6366f1; font-size:0.7rem; margin-left:0.3rem; }
 .rxw-mine { background:#f8f9ff; border:1px solid #e0e7ff; border-radius:14px; padding:0.55rem 0.6rem 0.5rem; margin:0 0 0.8rem; }
 .rxw-mine > span { display:block; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink3); margin:0 0 0.2rem 0.2rem; }
 .rxw-mine .rx-pop-row { justify-content:space-between; }
@@ -7251,9 +7253,28 @@ function renderCompShopDetail(mc){
       +'<p><strong>Drop photos here</strong> or click to browse &bull; add several at once &bull; Ctrl+V to paste</p></div>';
   } else if(!total){
   } else if(show.length){
-    var grid=document.createElement('div'); grid.className='cs-masonry';
-    show.forEach(function(img){ grid.appendChild(buildCompImageCard(img)); });
-    imagesWrap.appendChild(grid);
+    // Sectioned by department, like the Range Board (chips to focus on one)
+    var dg={}; show.forEach(function(img){ var k=csDept(img)||'__other'; (dg[k]=dg[k]||[]).push(img); });
+    var dkeys=Object.keys(dg).filter(function(k){ return k!=='__other'; }).sort().concat(dg.__other?['__other']:[]);
+    var dsel=f.dept||'';
+    if(dkeys.length>1||dsel){
+      var chips=document.createElement('div'); chips.className='dept-chips cs-dept-chips';
+      var allKeys=dkeys.slice(); if(dsel&&allKeys.indexOf(dsel)<0) allKeys.push(dsel);
+      chips.innerHTML='<button class="dept-chip'+(!dsel?' on':'')+'" data-d="">All <b>'+show.length+'</b></button>'+allKeys.map(function(k){ return '<button class="dept-chip'+(dsel===k?' on':'')+'" data-d="'+msgEsc(k)+'">'+msgEsc(k==='__other'?'No department':k)+' <b>'+(dg[k]||[]).length+'</b></button>'; }).join('');
+      chips.querySelectorAll('.dept-chip').forEach(function(b){ b.onclick=function(){ G.compFilters.dept=b.dataset.d; renderMainContent(); window.scrollTo({top:0}); }; });
+      imagesWrap.appendChild(chips);
+    }
+    var showKeys=dsel?[dsel]:dkeys, order=[];
+    showKeys.forEach(function(k){
+      var list=dg[k]||[]; if(!list.length) return;
+      if(dkeys.length>1&&!dsel){ var hd=document.createElement('div'); hd.className='section-header dept-head'; hd.innerHTML='<span class="section-title">'+msgEsc(k==='__other'?'No department':k)+'</span><span class="section-count">'+list.length+' photo'+(list.length!==1?'s':'')+'</span>'; imagesWrap.appendChild(hd); }
+      var grid=document.createElement('div'); grid.className='cs-masonry';
+      list.forEach(function(img){ grid.appendChild(buildCompImageCard(img)); order.push(img.id); });
+      imagesWrap.appendChild(grid);
+    });
+    if(!order.length) imagesWrap.innerHTML+='<div class="empty-state" style="margin-top:1rem;"><h3>Nothing in this department</h3></div>';
+    G._csOrder=order;
+    if(typeof deptStickTop==='function') deptStickTop();
   } else {
     imagesWrap.innerHTML='<div class="empty-state" style="margin-top:1rem;"><div class="empty-state-icon">&#128269;</div><h3>No photos match</h3><p>Try adjusting your filters.</p></div>';
   }
@@ -7274,6 +7295,12 @@ function csEnablePageDrop(){
   document.addEventListener('drop',function(e){ if(!onTrip(e)) return; e.preventDefault(); depth=0; ov.classList.remove('on'); csProcessFiles(e.dataTransfer.files); });
 }
 
+// Departments are the same list as the Range Board. A photo without one is placed by
+// its category/type (e.g. "Swim shorts" → Mens Swim Shorts) until someone picks one.
+var DEPT_LIST=['Mens Accessories','Mens Branded Stock Buy','Mens Golfwear','Mens Jackets','Mens Jeans','Mens Joggers','Mens Knitwear','Mens Loungewear','Mens Marketing & Events','Mens Polo Shirts','Mens Shirts','Mens Shorts','Mens Smart/Formal Trousers','Mens Socks','Mens Sportswear','Mens Sweatshirts','Mens Swim Shorts','Mens Tailoring','Mens Trousers','Mens T Shirts/Vests','Mens Underwear','Mens Workwear','SB Mens'];
+var DEPT_GUESS=[[/swim/,'Mens Swim Shorts'],[/golf/,'Mens Golfwear'],[/polo/,'Mens Polo Shirts'],[/sweat|hood|crew ?neck/,'Mens Sweatshirts'],[/t-?shirt|\btees?\b|vest|graphic/,'Mens T Shirts/Vests'],[/short/,'Mens Shorts'],[/jean|denim/,'Mens Jeans'],[/jogger|track ?pant|trackie/,'Mens Joggers'],[/knit|jumper|cardigan/,'Mens Knitwear'],[/lounge|pyjama|pajama|nightwear/,'Mens Loungewear'],[/suit|blazer|tailor/,'Mens Tailoring'],[/formal trouser|smart trouser/,'Mens Smart/Formal Trousers'],[/trouser|chino|cargo|pant/,'Mens Trousers'],[/jacket|coat|gilet|outerwear|parka|puffer|overshirt/,'Mens Jackets'],[/shirt/,'Mens Shirts'],[/sock/,'Mens Socks'],[/underwear|boxer|brief|trunk/,'Mens Underwear'],[/gym|sport|active|training/,'Mens Sportswear'],[/workwear|hi-?vis/,'Mens Workwear'],[/accessor|\bcap\b|\bhat\b|beanie|\bbag\b|belt|scarf|glove|wallet|sunglass/,'Mens Accessories']];
+function deptGuess(img){ var src=[img.category,img.type]; for(var j=0;j<src.length;j++){ var t=String(src[j]||'').toLowerCase(); if(!t.trim()) continue; for(var i=0;i<DEPT_GUESS.length;i++) if(DEPT_GUESS[i][0].test(t)) return DEPT_GUESS[i][1]; } return ''; }  // category first, then type
+function csDept(img){ return img.department||deptGuess(img); }
 function buildCompImageCard(img){
   var card=document.createElement('div');
   card.className='cs-img-card';
@@ -7358,16 +7385,17 @@ function csOpenTagSheet(ids, fresh){
     +'<input class="form-input" id="cst-store" placeholder="'+(stores.length?'Or type a new store':'e.g. Primark, Zara, H&M')+'">'
     +'<div class="lbl">Category <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div>'+(cats.length?'<div class="chips" id="cst-cats">'+cats.map(function(v){ return '<button class="filter-chip" data-v="'+msgEsc(v)+'">'+msgEsc(v)+'</button>'; }).join('')+'</div>':'')
     +'<input class="form-input" id="cst-cat" placeholder="'+(cats.length?'Or type a new category':'e.g. Shorts, Swim, Tees')+'">'
+    +'<div class="lbl">Department <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div><select class="form-input" id="cst-dept"><option value="">'+(fresh?'Work it out from the category':'Keep as is')+'</option>'+DEPT_LIST.map(function(d){ return '<option>'+msgEsc(d)+'</option>'; }).join('')+'</select>'
     +'<div class="row"><button class="btn btn-ghost" id="cst-skip">'+(fresh?'Skip':'Cancel')+'</button><button class="btn btn-primary" id="cst-save">Save</button></div>');
   var pick=function(wrapId,inpId){ var w=bg.querySelector('#'+wrapId); if(!w) return; w.querySelectorAll('.filter-chip').forEach(function(b){ b.onclick=function(){ w.querySelectorAll('.filter-chip').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); bg.querySelector('#'+inpId).value=b.dataset.v; }; }); bg.querySelector('#'+inpId).addEventListener('input',function(){ w.querySelectorAll('.filter-chip').forEach(function(x){ x.classList.toggle('active', x.dataset.v===this.value); },this); }); };
   pick('cst-stores','cst-store'); pick('cst-cats','cst-cat');
   bg.querySelector('#cst-skip').onclick=csCloseSheet;
   bg.querySelector('#cst-save').onclick=async function(){
-    var st=bg.querySelector('#cst-store').value.trim(), ca=bg.querySelector('#cst-cat').value.trim();
-    if(!st&&!ca){ csCloseSheet(); return; }
-    var body={}; if(st) body.store=st; if(ca) body.category=ca;
+    var st=bg.querySelector('#cst-store').value.trim(), ca=bg.querySelector('#cst-cat').value.trim(), dp=bg.querySelector('#cst-dept').value;
+    if(!st&&!ca&&!dp){ csCloseSheet(); return; }
+    var body={}; if(st) body.store=st; if(ca) body.category=ca; if(dp) body.department=dp;
     this.disabled=true; this.textContent='Saving…';
-    var ok=0; await Promise.all(ids.map(function(id){ return api('PUT','/comp-shop-images/'+id,body).then(function(r){ if(r){ ok++; var im=G.compImages.find(function(x){return x.id===id;}); if(im){ if(st) im.store=st; if(ca) im.category=ca; } } }); }));
+    var ok=0; await Promise.all(ids.map(function(id){ return api('PUT','/comp-shop-images/'+id,body).then(function(r){ if(r){ ok++; var im=G.compImages.find(function(x){return x.id===id;}); if(im){ if(st) im.store=st; if(ca) im.category=ca; if(dp) im.department=dp; } } }); }));
     csCloseSheet(); toast(ok===ids.length?'Tagged '+ok+' photo'+(ok!==1?'s':''):'Tagged '+ok+' of '+ids.length+' — try the rest again',ok===ids.length?'success':'error');
     renderMainContent();
   };
@@ -7408,7 +7436,7 @@ function csImg(id){ return G.compImages.find(function(i){return i.id===id;}); }
 function csUniq(k){ var seen={},out=[]; G.compImages.forEach(function(i){ var v=(i[k]||'').trim(); if(v&&!seen[v.toLowerCase()]){ seen[v.toLowerCase()]=1; out.push(v); } }); return out.sort(function(a,b){return a.localeCompare(b);}); }
 function csTripMonth(){ var t=G.activeCompShop&&G.activeCompShop.trip_date; if(!t) return ''; var d=new Date(t); return isNaN(d)?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 function csSaveState(state){ var el=document.getElementById('cse-state'); if(!el) return; el.className='save-state '+state; el.textContent=state==='saving'?'Saving…':state==='saved'?'Saved ✓':state==='failed'?'Not saved':''; if(state==='saved') setTimeout(function(){ if(el.textContent==='Saved ✓') el.textContent=''; },2000); }
-var API_KEYS={store:'store',category:'category',colour:'colour',type:'type',theme:'theme',price:'price',fabric:'fabric',notes:'notes',action_flag:'actionFlag',visit_month:'visitMonth'};
+var API_KEYS={store:'store',category:'category',department:'department',colour:'colour',type:'type',theme:'theme',price:'price',fabric:'fabric',notes:'notes',action_flag:'actionFlag',visit_month:'visitMonth'};
 async function csSave(id, changes){
   var img=csImg(id); if(!img) return;
   var body={}, prev={};
@@ -7468,6 +7496,7 @@ function csEditRender(){
         +(prevImg&&(prevImg.store||prevImg.category)?'<button class="cse-copy" onclick="csCopyPrev()">&#8635; Same tags as previous photo <span>('+msgEsc([prevImg.store,prevImg.category].filter(Boolean).join(' · '))+')</span></button>':'')
         +field('store','Store','e.g. Primark, Zara')
         +field('category','Category','e.g. Shorts, Swim')
+        +'<div class="cse-field"><div class="cse-lbl">Department'+(!img.department&&deptGuess(img)?' <span class="cse-guess">auto from category</span>':'')+'</div><select class="form-input" data-f="department"><option value="">'+(deptGuess(img)?'Auto — '+msgEsc(deptGuess(img)):'Choose department')+'</option>'+DEPT_LIST.map(function(d){ return '<option'+(img.department===d?' selected':'')+'>'+msgEsc(d)+'</option>'; }).join('')+'</select></div>'
         +'<div class="cse-field"><div class="cse-lbl">Comments</div><textarea class="form-input" data-f="notes" rows="2" placeholder="What you liked, notes for the team…">'+msgEsc(img.notes||'')+'</textarea></div>'
         +'<button class="cse-more-toggle" onclick="G._csMoreDetails=!G._csMoreDetails;csEditRender()">'+(moreOpen?'Hide details &#9652;':'More details &#9662;')+'<span>'+msgEsc([img.colour,img.price,img.type,img.theme,img.fabric].filter(Boolean).join(' · '))+'</span></button>'
         +(moreOpen?'<div class="cse-more">'
@@ -7496,7 +7525,7 @@ function csEditRender(){
 }
 function csEditStep(d){ var ord=G._csOrder||[], at=ord.indexOf(_csEditId), nx=ord[at+d]; if(!nx) return; csFlushSaves(); G._cseMenu=false; csEditOpen(nx); }
 function csCopyPrev(){ var ord=G._csOrder||[], at=ord.indexOf(_csEditId); var p=at>0?csImg(ord[at-1]):null; if(!p) return;
-  var o={}; ['store','category','colour','type','theme'].forEach(function(k){ if(p[k]) o[k]=p[k]; }); csSave(_csEditId,o); csEditRender(); }
+  var o={}; ['store','category','department','colour','type','theme'].forEach(function(k){ if(p[k]) o[k]=p[k]; }); csSave(_csEditId,o); csEditRender(); }
 function csZoom(){
   var img=csImg(_csEditId); if(!img||!img.image_data) return;
   var z=document.createElement('div'); z.className='cse-zoom'; z.id='cse-zoom';
@@ -7552,7 +7581,7 @@ async function deleteCompShop(shopId){
   }
 }
 
-function csDetailClearFilters(){ G.compFilters=Object.assign(G.compFilters,{store:'',flag:'',cat:'',colour:'',fabric:'',type:'',theme:'',imgMonth:''}); renderMainContent(); }
+function csDetailClearFilters(){ G.compFilters=Object.assign(G.compFilters,{dept:'',store:'',flag:'',cat:'',colour:'',fabric:'',type:'',theme:'',imgMonth:''}); renderMainContent(); }
 window.csDetailClearFilters=csDetailClearFilters;
 function csListClearMonth(){ G.compFilters.month=''; renderMainContent(); }
 window.csListClearMonth=csListClearMonth;
