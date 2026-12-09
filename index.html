@@ -3149,6 +3149,7 @@ function dsgStrip(imgs,name){
   return '<div class="dsg-strip n'+imgs.length+'">'+imgs.map(function(u){ return '<div><img src="'+imgThumb(u,320)+'" loading="lazy" alt=""></div>'; }).join('')+'</div>';
 }
 function renderDesigners(mc){
+  if(G.dsg.who==='__all') G.dsg.who=null;
   if(G.dsg.who) return renderDesignerCollection(mc);
   var styles=allDesignerStyles(), by={};
   styles.forEach(function(s){ (by[s.key]=by[s.key]||{who:s.who, list:[]}).list.push(s); });
@@ -3166,9 +3167,6 @@ function renderDesigners(mc){
       +'<div class="dsg-person-body"><div class="dsg-av" style="background:'+adminColour(g.who.name)+';">'+initials(g.who.name)+'</div><div style="min-width:0;"><div class="dsg-name">'+msgEsc(g.who.name)+(mine?' <span class="dsg-you">You</span>':'')+'</div>'
       +'<div class="dsg-meta">'+g.list.length+' style'+(g.list.length!==1?'s':'')+'</div></div><span class="dsg-go">&#8250;</span></div></div>';
   });
-  var mixed=[]; people.forEach(function(g){ var im=g.list.find(function(x){ return isImgSrc(x.p.image); }); if(im&&mixed.length<4) mixed.push(im.p.image); });
-  styles.forEach(function(x){ if(mixed.length<4&&isImgSrc(x.p.image)&&mixed.indexOf(x.p.image)<0) mixed.push(x.p.image); });
-  h+='<div class="dsg-person dsg-all" data-k="__all">'+dsgStrip(mixed,'')+'<div class="dsg-person-body"><div class="dsg-av dsg-all-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.2 5 2.2 5 5.3"/></svg></div><div style="min-width:0;"><div class="dsg-name">All designers</div><div class="dsg-meta">'+styles.length+' styles in one place</div></div><span class="dsg-go">&#8250;</span></div></div>';
   h+='</div></div>';
   mc.innerHTML=h;
   mc.querySelectorAll('.dsg-person').forEach(function(el){ el.onclick=function(){ G.dsg.who=el.dataset.k; G.dsg.f={season:'',brand:'',stage:'',dept:''}; G.dsg.q=''; renderMainContent(); window.scrollTo(0,0); }; });
@@ -3191,7 +3189,7 @@ function renderDesignerCollection(mc){
   var uniq=function(k){ var o=[]; base.forEach(function(s){ if(s[k]&&o.indexOf(s[k])<0) o.push(s[k]); }); return o; };
   var seasons=uniq('season').sort(seasonSortDesc), brands=uniq('brand').sort(), depts=uniq('dept').sort(), stages=STAGES.filter(function(st){ return base.some(function(s){return s.stage===st;}); });
   var title=isAll?'All designers':(mine?'Your designs':msgEsc(who.name.split(' ')[0])+'’s designs');
-  var h='<div class="dsg-wrap"><div class="dsg-head"><button class="cs-back" onclick="G.dsg.who=null;renderMainContent()" title="All designers">&#8249;</button>'
+  var h='<div class="dsg-wrap"><div class="dsg-head"><button class="cs-back" onclick="G.dsg.who=null;renderMainContent()" title="Designers">&#8249;</button>'
     +(isAll?'<div class="dsg-av lg dsg-all-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.2 5 2.2 5 5.3"/></svg></div>':'<div class="dsg-av lg" style="background:'+adminColour(who.name)+';">'+initials(who.name)+'</div>')
     +'<div style="min-width:0;flex:1;"><h2 class="csl-title" style="font-size:1.2rem;">'+title+'</h2><div class="csl-sub">'+(isAll?'Everyone’s styles, newest first':msgEsc(who.name))+'</div></div>'
     +(show.length&&G.dsg.ctab!=='briefs'&&G.dsg.ctab!=='vault'?'<button class="btn btn-ghost btn-sm" onclick="dsgPdf()">&#128196; PDF</button>':'')+'</div>';
